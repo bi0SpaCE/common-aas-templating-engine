@@ -1,0 +1,216 @@
+// CongoCC Grammar for AAS Templating Language
+// Based on user specification
+
+PARSER_PACKAGE = "eu.bi0space.aas.templating.parser";
+NODE_PACKAGE = "eu.bi0space.aas.templating.parser.ast";
+BASE_NODE_CLASS = "TemplateNode";
+TREE_BUILDING_ENABLED = true;
+
+SKIP : 
+  <[ " ", "\t", "\n", "\r" ]>
+;
+
+TOKEN : 
+    <SERVICE_PREFIX : "${service:">
+  | <DOLLAR_BRACE  : "${">
+  | <KW_FOREACH : "foreach">
+  | <KW_IN      : "in">
+  | <KW_TRUE  : "true">
+  | <KW_FALSE : "false">
+  | <KW_THIS    : "this">
+  | <KW_PROCESS : "process">
+  | <KW_BATCH   : "batch">
+  | <KW_DPP     : "dpp">
+  | <KW_VAR     : "var">
+  | <BIF_YEAR     : "YEAR">
+  | <BIF_MONTH    : "MONTH">
+  | <BIF_DAY      : "DAY">
+  | <BIF_HOURS    : "HOURS">
+  | <BIF_MINUTES  : "MINUTES">
+  | <BIF_SECONDS  : "SECONDS">
+  | <BIF_NOW      : "NOW">
+  | <BIF_ID       : "ID">
+  | <BIF_MIN      : "MIN">
+  | <BIF_MAX      : "MAX">
+  | <BIF_AVG      : "AVG">
+  | <BIF_INTERVAL : "INTERVAL">
+  | <BIF_CONCAT   : "CONCAT">
+  | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
+  | <NUMBER  : ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+>
+  | <INTEGER : "0" | ["1"-"9"] (["0"-"9"])*>
+  | <STRING : "'" (~["'"])* "'">
+  | <LPAREN   : "(">
+  | <RPAREN   : ")">
+  | <LBRACKET : "[" >
+  | <RBRACKET : "]">
+  | <RBRACE   : "}">
+  | <COMMA    : ",">
+  | <DOT      : ".">
+  | <SLASH    : "/">
+  | <QUESTION : "?">
+  | <COLON    : ":">
+  | <HASH     : "#">
+  | <GTE   : ">=">
+  | <LTE   : "<=">
+  | <GT    : ">">
+  | <LT    : "<">
+  | <EQ    : "=">
+  | <PLUS  : "+">
+  | <MINUS : "-">
+  | <STAR  : "*">
+  | <PCT   : "%">
+  | <AMP   : "&">
+  | <PIPE  : "|">
+  | <BANG  : "!">
+  | <TILDE : "~">
+;
+
+Expression :
+    ForEach
+  | TernaryExpression
+;
+
+TernaryExpression :
+    OrExpression [ <QUESTION> OrExpression <COLON> OrExpression ]
+;
+
+OrExpression :
+    AndExpression ( <PIPE> AndExpression )*
+;
+
+AndExpression :
+    RelationalExpression ( <AMP> RelationalExpression )*
+;
+
+RelationalExpression :
+    AdditiveExpression [ RelationalOperator AdditiveExpression ]
+;
+
+RelationalOperator :
+    <EQ> | <GTE> | <LTE> | <GT> | <LT>
+;
+
+AdditiveExpression :
+    MultiplicativeExpression ( AdditiveOperator MultiplicativeExpression )*
+;
+
+AdditiveOperator :
+    <PLUS> | <MINUS>
+;
+
+MultiplicativeExpression :
+    UnaryExpression ( MultiplicativeOperator UnaryExpression )*
+;
+
+MultiplicativeOperator :
+    <STAR> | <SLASH> | <PCT>
+;
+
+UnaryExpression :
+    UnaryOperator UnaryExpression
+  | PrimaryExpression
+;
+
+UnaryOperator :
+    <BANG> | <MINUS> | <TILDE>
+;
+
+PrimaryExpression :
+    ServiceCall
+  | AASReference
+  | BuiltInCall
+  | FunctionCall
+  | Constant
+  | <LPAREN> Expression <RPAREN>
+;
+
+AASReference :
+    <DOLLAR_BRACE> AASContext <COLON> AttributePath <RBRACE>
+;
+
+AASContext :
+    <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR>
+;
+
+ServiceCall :
+    <SERVICE_PREFIX>
+        <IDENTIFIER> <LPAREN> [ NamedArgumentList ] <RPAREN>
+        <COLON> AttributePath
+    <RBRACE>
+;
+
+FunctionCall :
+    <IDENTIFIER> <LPAREN> [ ArgumentList ] <RPAREN>
+;
+
+BuiltInCall :
+    DateTimeBuiltIn
+  | NullaryBuiltIn
+  | AggregateBuiltIn
+;
+
+DateTimeBuiltIn :
+    ( <BIF_YEAR> | <BIF_MONTH> | <BIF_DAY>
+    | <BIF_HOURS> | <BIF_MINUTES> | <BIF_SECONDS> )
+    <LPAREN> Expression <RPAREN>
+;
+
+NullaryBuiltIn :
+    ( <BIF_NOW> | <BIF_ID> ) <LPAREN> <RPAREN>
+;
+
+AggregateBuiltIn :
+    ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_INTERVAL> | <BIF_CONCAT> )
+    <LPAREN> ArgumentList <RPAREN>
+;
+
+ForEach :
+    <KW_FOREACH> IterationVariable <KW_IN> PrimaryExpression
+;
+
+IterationVariable :
+    Variable [ <LBRACKET> Variable <RBRACKET> ]
+;
+
+Variable :
+    <IDENTIFIER>
+;
+
+ArgumentList :
+    Expression ( <COMMA> Expression )*
+;
+
+NamedArgumentList :
+    NamedArgument ( <COMMA> NamedArgument )*
+;
+
+NamedArgument :
+    <IDENTIFIER> <EQ> Expression
+;
+
+AttributePath :
+    IdShortPath [ <HASH> AttributeName ]
+;
+
+IdShortPath :
+    PathSegment ( <SLASH> PathSegment )*
+;
+
+PathSegment :
+    <IDENTIFIER> ( <LBRACKET> ( <INTEGER> | <IDENTIFIER> ) <RBRACKET> )*
+;
+
+AttributeName :
+    <IDENTIFIER>
+;
+
+Constant :
+    <NUMBER>
+  | <INTEGER>
+  | <STRING>
+  | BooleanLiteral
+;
+
+BooleanLiteral :
+    <KW_TRUE> | <KW_FALSE>
+;

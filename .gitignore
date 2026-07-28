@@ -1,23 +1,33 @@
+# Exclude generated sources
+src/generated
+generated-sources
+
 # Compiled class file
 *.class
 
 # Log file
 *.log
 
-# BlueJ files
-*.ctxt
+*~
+*.autosave
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+### IntelliJ ###
+*.iml
+.idea/
+out/
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+### Netbeans ###
+**/nbproject/*
+**/nb-configuration.xml
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+s[0-9]*/
+
+### Maven ###
+target/
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
