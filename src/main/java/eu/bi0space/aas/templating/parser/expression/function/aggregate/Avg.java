@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
-import eu.bi0space.aas.templating.parser.expression.value.NumberConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 
 import java.util.List;
 
@@ -10,28 +10,28 @@ import java.util.List;
 public class Avg extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Constant> parameters) {
+    protected boolean validate(List<TemplateConstant> parameters) {
         if (!super.validate(parameters)) {
             return false;
         }
-        Constant first = parameters.getFirst();
+        TemplateConstant first = parameters.get(0);
         return first.isNumber();
     }
 
 
     @Override
-    protected Constant eval(EvaluationContext context, List<Constant> parameters) {
-        return avgNumber(parameters.stream().map(Constant::asNumberConstant).toList());
+    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+        return avgNumber(parameters.stream().map(TemplateConstant::asNumberConstant).toList());
     }
 
 
-    private NumberConstant avgNumber(List<NumberConstant> numbers) {
+    private NumberTemplateConstant avgNumber(List<NumberTemplateConstant> numbers) {
         return numbers.stream()
-                .map(NumberConstant::value)
+                .map(NumberTemplateConstant::value)
                 .map(Number::doubleValue)
                 .reduce(Double::sum)
                 .map(d -> d / numbers.size())
-                .map(NumberConstant::new)
+                .map(NumberTemplateConstant::new)
                 .orElseThrow();
     }
 }

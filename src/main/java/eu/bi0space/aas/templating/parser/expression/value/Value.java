@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 public interface Value {
-    default boolean isSameAs(Constant other) {
+    default boolean isSameAs(TemplateConstant other) {
         return this.isNumber() && other.isNumber() || this.isString() && other.isString() || this.isBoolean() && other.isBoolean() || this.isServiceCall() && other.isServiceCall()
                 || this.isAASReference() && other.isAASReference() || this.isTimeSeries() && other.isTimeSeries();
     }
@@ -40,37 +40,37 @@ public interface Value {
     default boolean isDateTime() {return false;}
 
 
-    default NumberConstant asNumberConstant() {
+    default NumberTemplateConstant asNumberConstant() {
         return doThrow("Number");
     }
 
 
-    default StringConstant asStringConstant() {
+    default StringTemplateConstant asStringConstant() {
         return doThrow("String");
     }
 
 
-    default BooleanConstant asBooleanConstant() {
+    default BooleanTemplateConstant asBooleanConstant() {
         return doThrow("Boolean");
     }
 
 
-    default TimeSeriesConstant<?> asTimeSeriesConstant() {
+    default TimeSeriesTemplateConstant<?> asTimeSeriesConstant() {
         return doThrow("Time Series");
     }
 
 
-    default ServiceCallConstant asServiceCallConstant() {
+    default ServiceCallTemplateConstant asServiceCallConstant() {
         return doThrow("ServiceCall");
     }
 
 
-    default AASReferenceConstant asAASReferenceConstant() {
+    default AASReferenceTemplateConstant asAASReferenceConstant() {
         return doThrow("AAS Reference");
     }
 
 
-    default DateTimeConstant asDateTimeConstant() {
+    default DateTimeTemplateConstant asDateTimeConstant() {
         return doThrow("DateTimeConstant");
     }
 

@@ -3,7 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import java.util.Map;
 
 
-public record TimeSeriesConstant<T>(Map<Long, T> value) implements Constant {
+public record TimeSeriesTemplateConstant<T>(Map<Long, T> value) implements TemplateConstant {
     @Override
     public boolean isTimeSeries() {
         return true;
@@ -11,7 +11,7 @@ public record TimeSeriesConstant<T>(Map<Long, T> value) implements Constant {
 
 
     @Override
-    public TimeSeriesConstant<?> asTimeSeriesConstant() {
+    public TimeSeriesTemplateConstant<?> asTimeSeriesConstant() {
         return this;
     }
 }

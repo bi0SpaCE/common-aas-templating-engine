@@ -2,28 +2,28 @@ package eu.bi0space.aas.templating.parser.expression.function.arithmetic;
 
 import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
-import eu.bi0space.aas.templating.parser.expression.value.NumberConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 
 import java.util.List;
 
 
 public abstract class ArithmeticFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<Constant> parameters) {
-        return parameters.stream().allMatch(Constant::isNumber) && parameters.size() > 1;
+    protected boolean validate(List<TemplateConstant> parameters) {
+        return parameters.stream().allMatch(TemplateConstant::isNumber) && parameters.size() > 1;
     }
 
 
     @Override
-    protected Constant eval(EvaluationContext context, List<Constant> parameters) {
+    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
         List<Double> numbers = parameters.stream()
-                .map(Constant::asNumberConstant)
-                .map(NumberConstant::value)
+                .map(TemplateConstant::asNumberConstant)
+                .map(NumberTemplateConstant::value)
                 .map(Number::doubleValue)
                 .toList();
 
-        return new NumberConstant(compute(numbers));
+        return new NumberTemplateConstant(compute(numbers));
     }
 
 

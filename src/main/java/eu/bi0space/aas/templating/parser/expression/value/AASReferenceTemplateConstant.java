@@ -3,7 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import java.util.List;
 
 
-public record AASReferenceConstant(String aasContext, List<String> idShortPath, String attributeName) implements Constant {
+public record AASReferenceTemplateConstant(String aasContext, List<String> idShortPath, String attributeName) implements TemplateConstant {
     @Override
     public boolean isAASReference() {
         return true;
@@ -11,7 +11,7 @@ public record AASReferenceConstant(String aasContext, List<String> idShortPath, 
 
 
     @Override
-    public AASReferenceConstant asAASReferenceConstant() {
+    public AASReferenceTemplateConstant asAASReferenceConstant() {
         return this;
     }
 }

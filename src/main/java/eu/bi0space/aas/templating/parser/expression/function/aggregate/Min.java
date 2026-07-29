@@ -1,9 +1,9 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeConstant;
-import eu.bi0space.aas.templating.parser.expression.value.NumberConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 
 import java.util.List;
 
@@ -11,39 +11,39 @@ import java.util.List;
 public class Min extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Constant> parameters) {
+    protected boolean validate(List<TemplateConstant> parameters) {
         if (!super.validate(parameters)) {
             return false;
         }
-        Constant first = parameters.getFirst();
+        TemplateConstant first = parameters.get(0);
         return first.isNumber() || first.isDateTime();
     }
 
 
     @Override
-    protected Constant eval(EvaluationContext context, List<Constant> parameters) {
-        return parameters.getFirst().isNumber()
-                ? minNumber(parameters.stream().map(Constant::asNumberConstant).toList())
-                : minDateTime(parameters.stream().map(Constant::asDateTimeConstant).toList());
+    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+        return parameters.get(0).isNumber()
+                ? minNumber(parameters.stream().map(TemplateConstant::asNumberConstant).toList())
+                : minDateTime(parameters.stream().map(TemplateConstant::asDateTimeConstant).toList());
     }
 
 
-    private NumberConstant minNumber(List<NumberConstant> numbers) {
+    private NumberTemplateConstant minNumber(List<NumberTemplateConstant> numbers) {
         return numbers.stream()
-                .map(NumberConstant::value)
+                .map(NumberTemplateConstant::value)
                 .map(Number::doubleValue)
                 .reduce(Math::min)
-                .map(NumberConstant::new)
+                .map(NumberTemplateConstant::new)
                 .orElseThrow();
     }
 
 
-    private DateTimeConstant minDateTime(List<DateTimeConstant> dateTimes) {
+    private DateTimeTemplateConstant minDateTime(List<DateTimeTemplateConstant> dateTimes) {
         return dateTimes.stream()
-                .map(DateTimeConstant::dateTime)
+                .map(DateTimeTemplateConstant::dateTime)
                 .sorted()
                 .findFirst()
-                .map(DateTimeConstant::new)
+                .map(DateTimeTemplateConstant::new)
                 .orElseThrow();
     }
 

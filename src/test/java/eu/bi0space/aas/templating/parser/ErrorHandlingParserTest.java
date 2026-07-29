@@ -12,28 +12,28 @@ public class ErrorHandlingParserTest {
     @Test
     public void testEmptyInput() {
         assertThrows(Exception.class, () -> {
-            var parser = new TemplateInterpreter(null, "");
+            var parser = new TemplateExpressionParser(new GrammarParser(""));
         });
     }
 
     @Test
     public void testInvalidSyntax() {
         assertThrows(Exception.class, () -> {
-            var parser = new TemplateInterpreter(null, "1 +");
+            var parser = new TemplateExpressionParser(new GrammarParser("1 +"));
         });
     }
 
     @Test
     public void testUnclosedParen() {
         assertThrows(Exception.class, () -> {
-            var parser = new TemplateInterpreter(null, "(1 + 2");
+            var parser = new TemplateExpressionParser(new GrammarParser("(1 + 2"));
         });
     }
 
     @Test
     public void testUnclosedBrace() {
         assertThrows(Exception.class, () -> {
-            var parser = new TemplateInterpreter(null, "${this:Value");
+            var parser = new TemplateExpressionParser(new GrammarParser("${this:Value"));
         });
     }
 }

@@ -1,14 +1,14 @@
 package eu.bi0space.aas.templating.parser.expression;
 
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 
 public interface TemplateExpression {
-    Constant evaluate(EvaluationContext context);
+    TemplateConstant evaluate(EvaluationContext context);
 
 
     default void addParameter(TemplateExpression parameter) {
-        throw new UnsupportedOperationException("%s does not allow adding parameters");
+        throw new UnsupportedOperationException(String.format("%s does not allow adding parameters", this.getClass().getSimpleName()));
     }
 
 }

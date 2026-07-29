@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
-import eu.bi0space.aas.templating.parser.expression.value.StringConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
@@ -13,7 +13,7 @@ import java.lang.reflect.Method;
 
 public abstract class AASFunction extends UnconditionalFunction {
 
-    protected Constant getAndCast(SubmodelElement submodelElement, String attributeName) {
+    protected TemplateConstant getAndCast(SubmodelElement submodelElement, String attributeName) {
         // Could also be done by serializing...
         if (attributeName.equals("value") && submodelElement instanceof Property property) {
             return cast(property.getValue(), property.getValueType());
@@ -22,7 +22,7 @@ public abstract class AASFunction extends UnconditionalFunction {
         for (Method method: methods) {
             if (method.getName().equals(attributeName)) {
                 try {
-                    return new StringConstant((String) method.invoke(this));
+                    return new StringTemplateConstant((String) method.invoke(this));
                 }
                 catch (IllegalAccessException | InvocationTargetException e) {
                     throw new RuntimeException("Halp");
@@ -33,8 +33,8 @@ public abstract class AASFunction extends UnconditionalFunction {
     }
 
 
-    private Constant cast(String value, DataTypeDefXsd valueType) {
+    private TemplateConstant cast(String value, DataTypeDefXsd valueType) {
         // TODO
-        return new StringConstant(valueType.name().concat("::").concat(value));
+        return new StringTemplateConstant(valueType.name().concat("::").concat(value));
     }
 }

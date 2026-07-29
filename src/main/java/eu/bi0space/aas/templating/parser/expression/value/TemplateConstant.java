@@ -4,9 +4,9 @@ import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 
 
-public interface Constant extends TemplateExpression, Value {
+public interface TemplateConstant extends TemplateExpression, Value {
     @Override
-    default Constant evaluate(EvaluationContext context) {
+    default TemplateConstant evaluate(EvaluationContext context) {
         return this;
     }
 }

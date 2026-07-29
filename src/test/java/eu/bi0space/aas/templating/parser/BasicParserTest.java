@@ -11,7 +11,7 @@ public class BasicParserTest {
 
     @Test
     public void testIntegerLiteral() {
-        var parser = new TemplateInterpreter(null, "42");
+        var parser = new TemplateExpressionParser(new GrammarParser("42"));
 
         assertTrue(true);
     }

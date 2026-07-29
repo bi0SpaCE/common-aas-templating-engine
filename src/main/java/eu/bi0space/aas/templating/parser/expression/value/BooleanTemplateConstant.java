@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-public record BooleanConstant(Boolean value) implements Constant {
+public record BooleanTemplateConstant(Boolean value) implements TemplateConstant {
 
     @Override
     public boolean isBoolean() {
@@ -9,7 +9,7 @@ public record BooleanConstant(Boolean value) implements Constant {
 
 
     @Override
-    public BooleanConstant asBooleanConstant() {
+    public BooleanTemplateConstant asBooleanConstant() {
         return this;
     }
 }

@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-public record StringConstant(String value) implements Constant {
+public record StringTemplateConstant(String value) implements TemplateConstant {
     @Override
     public boolean isString() {
         return true;
@@ -8,7 +8,7 @@ public record StringConstant(String value) implements Constant {
 
 
     @Override
-    public StringConstant asStringConstant() {
+    public StringTemplateConstant asStringConstant() {
         return this;
     }
 }

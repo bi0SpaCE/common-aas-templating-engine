@@ -1,52 +1,51 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.Constant;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeConstant;
-import eu.bi0space.aas.templating.parser.expression.value.NumberConstant;
+import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 public class Max extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Constant> parameters) {
+    protected boolean validate(List<TemplateConstant> parameters) {
         if (!super.validate(parameters)) {
             return false;
         }
-        Constant first = parameters.getFirst();
+        TemplateConstant first = parameters.get(0);
         return first.isNumber() || first.isDateTime();
     }
 
 
     @Override
-    protected Constant eval(EvaluationContext context, List<Constant> parameters) {
-        return parameters.getFirst().isNumber()
-                ? maxNumber(parameters.stream().map(Constant::asNumberConstant).toList())
-                : maxDateTime(parameters.stream().map(Constant::asDateTimeConstant).toList());
+    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+        return parameters.get(0).isNumber()
+                ? maxNumber(parameters.stream().map(TemplateConstant::asNumberConstant).toList())
+                : maxDateTime(parameters.stream().map(TemplateConstant::asDateTimeConstant).toList());
     }
 
 
-    private NumberConstant maxNumber(List<NumberConstant> numbers) {
+    private NumberTemplateConstant maxNumber(List<NumberTemplateConstant> numbers) {
         return numbers.stream()
-                .map(NumberConstant::value)
+                .map(NumberTemplateConstant::value)
                 .map(Number::doubleValue)
                 .reduce(Math::max)
-                .map(NumberConstant::new)
+                .map(NumberTemplateConstant::new)
                 .orElseThrow();
     }
 
 
-    private DateTimeConstant maxDateTime(List<DateTimeConstant> dateTimes) {
+    private DateTimeTemplateConstant maxDateTime(List<DateTimeTemplateConstant> dateTimes) {
         return dateTimes.stream()
-                .map(DateTimeConstant::dateTime)
-                .sorted()
-                .toList()
-                .reversed().stream()
-                .findFirst()
-                .map(DateTimeConstant::new)
-                .orElseThrow();
-    }
+                .map(DateTimeTemplateConstant::dateTime)
+                .max(LocalDateTime::compareTo)
+                .map(DateTimeTemplateConstant::new)
+                .orElseThrow();    }
 
 }

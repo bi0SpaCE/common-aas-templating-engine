@@ -11,25 +11,25 @@ public class ServiceCallParserTest {
 
     @Test
     public void testSimpleServiceCall() {
-        var parser = new TemplateInterpreter(null, "${service:myService():path/to/result}");
+        var parser = new TemplateExpressionParser(new GrammarParser("${service:myService():path/to/result}"));
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallWithArgs() {
-        var parser = new TemplateInterpreter(null, "${service:calc(a, b):result}");
+        var parser = new TemplateExpressionParser(new GrammarParser("${service:calc(a, b):result}"));
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallWithNamedArgs() {
-        var parser = new TemplateInterpreter(null, "${service:func(x=1, y=2):result}");
+        var parser = new TemplateExpressionParser(new GrammarParser("${service:func(x=1, y=2):result}"));
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallComplex() {
-        var parser = new TemplateInterpreter(null, "${service:getItem(id):Submodel/data}");
+        var parser = new TemplateExpressionParser(new GrammarParser("${service:getItem(id):Submodel/data}"));
         assertTrue(true);
     }
 }
