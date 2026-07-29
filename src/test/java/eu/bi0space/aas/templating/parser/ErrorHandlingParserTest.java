@@ -12,32 +12,28 @@ public class ErrorHandlingParserTest {
     @Test
     public void testEmptyInput() {
         assertThrows(Exception.class, () -> {
-            var parser = new AasTemplateParser("");
-            parser.parse();
+            var parser = new TemplateInterpreter(null, "");
         });
     }
 
     @Test
     public void testInvalidSyntax() {
         assertThrows(Exception.class, () -> {
-            var parser = new AasTemplateParser("1 +");
-            parser.parse();
+            var parser = new TemplateInterpreter(null, "1 +");
         });
     }
 
     @Test
     public void testUnclosedParen() {
         assertThrows(Exception.class, () -> {
-            var parser = new AasTemplateParser("(1 + 2");
-            parser.parse();
+            var parser = new TemplateInterpreter(null, "(1 + 2");
         });
     }
 
     @Test
     public void testUnclosedBrace() {
         assertThrows(Exception.class, () -> {
-            var parser = new AasTemplateParser("${this:Value");
-            parser.parse();
+            var parser = new TemplateInterpreter(null, "${this:Value");
         });
     }
 }

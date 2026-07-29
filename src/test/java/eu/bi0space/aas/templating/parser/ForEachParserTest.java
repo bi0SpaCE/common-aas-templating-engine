@@ -11,22 +11,19 @@ public class ForEachParserTest {
 
     @Test
     public void testSimpleForEach() {
-        var parser = new AasTemplateParser("foreach item in collection");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "foreach item in collection");
         assertTrue(true);
     }
 
     @Test
     public void testForEachWithVariableIndex() {
-        var parser = new AasTemplateParser("foreach item[ idx ] in items");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "foreach item[ idx ] in items");
         assertTrue(true);
     }
 
     @Test
     public void testForEachWithComplexCollection() {
-        var parser = new AasTemplateParser("foreach x in this:Data/Items");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "foreach x in this:Data/Items");
         assertTrue(true);
     }
 }

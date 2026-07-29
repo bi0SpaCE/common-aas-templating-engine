@@ -11,8 +11,8 @@ public class BasicParserTest {
 
     @Test
     public void testIntegerLiteral() {
-        var parser = new AasTemplateParser("42");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "42");
+
         assertTrue(true);
     }
 }

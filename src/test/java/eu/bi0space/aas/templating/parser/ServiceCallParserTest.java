@@ -11,29 +11,25 @@ public class ServiceCallParserTest {
 
     @Test
     public void testSimpleServiceCall() {
-        var parser = new AasTemplateParser("${service:myService():path/to/result}");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "${service:myService():path/to/result}");
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallWithArgs() {
-        var parser = new AasTemplateParser("${service:calc(a, b):result}");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "${service:calc(a, b):result}");
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallWithNamedArgs() {
-        var parser = new AasTemplateParser("${service:func(x=1, y=2):result}");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "${service:func(x=1, y=2):result}");
         assertTrue(true);
     }
 
     @Test
     public void testServiceCallComplex() {
-        var parser = new AasTemplateParser("${service:getItem(id):Submodel/data}");
-        parser.parse();
+        var parser = new TemplateInterpreter(null, "${service:getItem(id):Submodel/data}");
         assertTrue(true);
     }
 }

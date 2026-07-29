@@ -1,102 +1,141 @@
 package eu.bi0space.aas.templating.parser;
 
+import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
+import eu.bi0space.aas.templating.parser.ast.ArgumentList;
+import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
+import eu.bi0space.aas.templating.parser.ast.NullaryBuiltIn;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 /**
  * Tests for built-in function parsing.
  */
 public class BuiltInFunctionParserTest {
 
+    private final String LPAREN = "(";
+    private final String RPAREN = ")";
+    private final String COMMA = ",";
+    private final String testString = "'my-string-constant'";
+
+
     @Test
     public void testYearFunction() {
-        var parser = new AasTemplateParser("YEAR(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("YEAR", LPAREN, testString, RPAREN);
+
     }
+
 
     @Test
     public void testMonthFunction() {
-        var parser = new AasTemplateParser("MONTH(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("MONTH", LPAREN, testString, RPAREN);
     }
+
 
     @Test
     public void testDayFunction() {
-        var parser = new AasTemplateParser("DAY(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("DAY", LPAREN, testString, RPAREN);
     }
+
 
     @Test
     public void testHoursFunction() {
-        var parser = new AasTemplateParser("HOURS(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("HOURS", LPAREN, testString, RPAREN);
     }
+
 
     @Test
     public void testMinutesFunction() {
-        var parser = new AasTemplateParser("MINUTES(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("MINUTES", LPAREN, testString, RPAREN);
     }
+
 
     @Test
     public void testSecondsFunction() {
-        var parser = new AasTemplateParser("SECONDS(expression)");
-        parser.parse();
-        assertTrue(true);
+        assertDateTimeTemplate("SECONDS", LPAREN, testString, RPAREN);
     }
+
 
     @Test
     public void testNowFunction() {
-        var parser = new AasTemplateParser("NOW()");
-        parser.parse();
-        assertTrue(true);
+        assertNullaryTemplate("NOW", LPAREN, RPAREN);
     }
+
 
     @Test
     public void testIdFunction() {
-        var parser = new AasTemplateParser("ID()");
-        parser.parse();
-        assertTrue(true);
+        assertNullaryTemplate("ID", LPAREN, RPAREN);
     }
+
 
     @Test
     public void testMinFunction() {
-        var parser = new AasTemplateParser("MIN(values)");
-        parser.parse();
-        assertTrue(true);
+        assertAggregateBuiltIn("MIN", LPAREN, testString, COMMA, testString, COMMA, testString, RPAREN);
     }
+
 
     @Test
     public void testMaxFunction() {
-        var parser = new AasTemplateParser("MAX(values)");
-        parser.parse();
-        assertTrue(true);
+        assertAggregateBuiltIn("MAX", LPAREN, testString, COMMA, testString, COMMA, testString, RPAREN);
     }
+
 
     @Test
     public void testAvgFunction() {
-        var parser = new AasTemplateParser("AVG(values)");
-        parser.parse();
-        assertTrue(true);
+        assertAggregateBuiltIn("AVG", LPAREN, testString, COMMA, testString, COMMA, testString, RPAREN);
     }
+
 
     @Test
     public void testIntervalFunction() {
-        var parser = new AasTemplateParser("INTERVAL(values)");
-        parser.parse();
-        assertTrue(true);
+        assertAggregateBuiltIn("INTERVAL", LPAREN, testString, COMMA, testString, COMMA, testString, RPAREN);
     }
 
+
     @Test
-    public void testConcatFunction() {
-        var parser = new AasTemplateParser("CONCAT(str1, str2)");
-        parser.parse();
-        assertTrue(true);
+    public void assertAggregateTemplate() {
+        assertAggregateBuiltIn("CONCAT", LPAREN, testString, COMMA, testString, COMMA, testString, RPAREN);
+    }
+
+
+    private void assertDateTimeTemplate(String... nodes) {
+        assertTerminalBuiltIn(DateTimeBuiltIn.class, nodes);
+    }
+
+
+    private void assertNullaryTemplate(String... nodes) {
+        assertTerminalBuiltIn(NullaryBuiltIn.class, nodes);
+    }
+
+
+    private void assertAggregateBuiltIn(String... nodes) {
+        assertTerminalBuiltIn(AggregateBuiltIn.class, nodes);
+    }
+
+
+    private void assertTerminalBuiltIn(Class<?> clazz, String... nodes) {
+        String template = Arrays.stream(nodes).reduce(String::concat).orElseThrow();
+        var parser = new GrammarParser(template);
+        parser.Expression();
+        var expression = parser.rootNode();
+
+        assertEquals(clazz, expression.getClass());
+        var children = expression.children().stream()
+                .flatMap(child -> child instanceof ArgumentList
+                        ? child.children().stream()
+                        : Stream.of(child))
+                .toList();
+
+        // FunctionName, LPAREN, ArgumentList[], RPAREN
+        assertEquals(nodes.length, children.size());
+
+        for (int i = 0; i < nodes.length; i++) {
+            assertEquals(nodes[i], children.get(i).getSource());
+        }
+
     }
 }
