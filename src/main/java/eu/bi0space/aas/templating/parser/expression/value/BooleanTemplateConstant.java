@@ -12,4 +12,10 @@ public record BooleanTemplateConstant(Boolean value) implements TemplateConstant
     public BooleanTemplateConstant asBooleanConstant() {
         return this;
     }
+
+
+    public static BooleanTemplateConstant parse(String string) {
+        return new BooleanTemplateConstant(Boolean.parseBoolean(string));
+    }
+
 }

@@ -8,10 +8,10 @@ import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import java.util.List;
 
 
-public class AASReference extends AASFunction {
+public class AASReferenceFunction extends AASFunction {
     @Override
     protected boolean validate(List<TemplateConstant> parameters) {
-        return parameters.size() == 1 && parameters.get(0).isAASReference();
+        return parameters.size() == 2 && parameters.get(0).isString() && parameters.get(1).isAttributePath();
     }
 
 

@@ -160,7 +160,8 @@ NullaryBuiltIn :
 ;
 
 AggregateBuiltIn :
-    ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_INTERVAL> | <BIF_CONCAT> )
+    ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
+    | <BIF_INTERVAL> | <BIF_CONCAT> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 
@@ -193,7 +194,7 @@ AttributePath :
 ;
 
 IdShortPath :
-    PathSegment ( <SLASH> PathSegment )*
+    <IDENTIFIER> ( <DOT> <IDENTIFIER> )*
 ;
 
 PathSegment :

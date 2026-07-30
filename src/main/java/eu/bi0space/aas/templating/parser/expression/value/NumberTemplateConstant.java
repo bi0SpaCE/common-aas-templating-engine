@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-public record NumberTemplateConstant(java.lang.Number value) implements TemplateConstant {
+public record NumberTemplateConstant(Number value) implements TemplateConstant {
 
     @Override
     public boolean isNumber() {

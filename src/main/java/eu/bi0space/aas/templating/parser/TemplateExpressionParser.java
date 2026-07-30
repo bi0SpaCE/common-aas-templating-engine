@@ -1,40 +1,50 @@
 package eu.bi0space.aas.templating.parser;
 
+import eu.bi0space.aas.templating.parser.ast.AASReference;
 import eu.bi0space.aas.templating.parser.ast.AdditiveExpression;
+import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.AndExpression;
-import eu.bi0space.aas.templating.parser.ast.EQ;
-import eu.bi0space.aas.templating.parser.ast.GT;
-import eu.bi0space.aas.templating.parser.ast.GTE;
+import eu.bi0space.aas.templating.parser.ast.AttributePath;
+import eu.bi0space.aas.templating.parser.ast.BANG;
+import eu.bi0space.aas.templating.parser.ast.BooleanLiteral;
+import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
+import eu.bi0space.aas.templating.parser.ast.FunctionCall;
 import eu.bi0space.aas.templating.parser.ast.INTEGER;
-import eu.bi0space.aas.templating.parser.ast.LT;
-import eu.bi0space.aas.templating.parser.ast.LTE;
+import eu.bi0space.aas.templating.parser.ast.IdShortPath;
 import eu.bi0space.aas.templating.parser.ast.MINUS;
+import eu.bi0space.aas.templating.parser.ast.MultiplicativeExpression;
 import eu.bi0space.aas.templating.parser.ast.NUMBER;
+import eu.bi0space.aas.templating.parser.ast.NamedArgument;
+import eu.bi0space.aas.templating.parser.ast.NamedArgumentList;
+import eu.bi0space.aas.templating.parser.ast.NullaryBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.OrExpression;
-import eu.bi0space.aas.templating.parser.ast.PLUS;
 import eu.bi0space.aas.templating.parser.ast.RelationalExpression;
 import eu.bi0space.aas.templating.parser.ast.STRING;
+import eu.bi0space.aas.templating.parser.ast.ServiceCall;
+import eu.bi0space.aas.templating.parser.ast.TILDE;
 import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
+import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
+import eu.bi0space.aas.templating.parser.expression.function.Function;
+import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
 import eu.bi0space.aas.templating.parser.expression.function.TernaryFunction;
-import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Add;
-import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Subtract;
-import eu.bi0space.aas.templating.parser.expression.function.comparison.Equal;
-import eu.bi0space.aas.templating.parser.expression.function.comparison.GreaterThan;
-import eu.bi0space.aas.templating.parser.expression.function.comparison.GreaterThanEqual;
-import eu.bi0space.aas.templating.parser.expression.function.comparison.LessThan;
-import eu.bi0space.aas.templating.parser.expression.function.comparison.LessThanEqual;
+import eu.bi0space.aas.templating.parser.expression.function.aas.AASReferenceFunction;
+import eu.bi0space.aas.templating.parser.expression.function.aas.AASServiceCall;
+import eu.bi0space.aas.templating.parser.expression.function.aas.AttributePathCombiner;
 import eu.bi0space.aas.templating.parser.expression.function.logical.And;
 import eu.bi0space.aas.templating.parser.expression.function.logical.Or;
+import eu.bi0space.aas.templating.parser.expression.function.unary.NegateBoolean;
+import eu.bi0space.aas.templating.parser.expression.function.unary.NegateNumber;
+import eu.bi0space.aas.templating.parser.expression.value.BooleanTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
+
+import static eu.bi0space.aas.templating.parser.util.OperatorExpressionFactory.getFor;
 
 
 public class TemplateExpressionParser extends Node.Visitor {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TemplateExpressionParser.class.getName());
     private final GrammarParser grammarParser;
 
     private TemplateExpression currentExpression;
@@ -102,14 +112,179 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     public void visit(RelationalExpression node) {
         if (node.children().size() != 1 && node.children().size() != 3) {
-            throw new IllegalArgumentException("RelationExpression malformed");
+            throw new IllegalArgumentException("RelationExpression malformed. Can only have one or two operands");
         }
-        delimitedNode(node, toTemplateExpression(node.get(1)));
+        delimitedNode(node, getFor(node.get(1)));
     }
 
 
     public void visit(AdditiveExpression node) {
-        delimitedNode(node, toTemplateExpression(node.get(1)));
+        delimitedNode(node, getFor(node.get(1)));
+    }
+
+
+    public void visit(MultiplicativeExpression node) {
+        delimitedNode(node, getFor(node.get(1)));
+    }
+
+
+    public void visit(UnaryExpression node) {
+        if (node.children().size() == 1) {
+            visit(node.getFirstChild());
+            return;
+        }
+        else if (node.children().size() != 2) {
+            throw new IllegalArgumentException("UnaryExpression malformed. Must be <!|-|~> <EXP>");
+        }
+
+        TemplateExpression previousExpression = currentExpression;
+        TemplateExpression unaryExpression;
+        if (node.getFirstChild() instanceof BANG) {
+            unaryExpression = new NegateBoolean();
+        }
+        else if (node.getFirstChild() instanceof MINUS) {
+            unaryExpression = new NegateNumber();
+        }
+        else if (node.getFirstChild() instanceof TILDE) {
+            throw new UnsupportedOperationException("Not implemented");
+        }
+        else {
+            throw new IllegalArgumentException(String.format("UnaryExpression encountered unknown operator: %s", node.get(1).toString()));
+        }
+        currentExpression = unaryExpression;
+        visit(node.getLastChild());
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(unaryExpression);
+    }
+
+
+    public void visit(ServiceCall node) {
+        // ${service: identifier ( NamedArgumentList ) : AttributePath }
+        //     0          1      2        3          4 5     6         7
+        // ${service: identifier ( ) : AttributePath }
+        //     0          1      2 3 4      5        6
+        int nChildren = node.children().size();
+        boolean hasArgumentList = nChildren == 8;
+
+        TemplateExpression previousExpression = currentExpression;
+
+        AASServiceCall aasServiceCall = new AASServiceCall();
+        currentExpression = aasServiceCall;
+
+        // Identifier
+        visit(node.get(1));
+
+        if (hasArgumentList) {
+            visit(node.get(3));
+            visit(node.get(6));
+        }
+        else {
+            visit(node.get(5));
+        }
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(aasServiceCall);
+    }
+
+
+    public void visit(AASReference node) {
+        // ${ context : AttributePath }
+        //  0    1    2       3       4
+        TemplateExpression previousExpression = currentExpression;
+
+        AASReferenceFunction aasReferenceFunction = new AASReferenceFunction();
+        currentExpression = aasReferenceFunction;
+
+        visit(node.get(1));
+        visit(node.get(3));
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(aasReferenceFunction);
+    }
+
+
+    public void visit(FunctionCall node) {
+        throw new UnsupportedOperationException("Don't remember what this was for...");
+    }
+
+
+    public void visit(DateTimeBuiltIn node) {
+        // FUN ( EXP )
+        //  0  1  2  3
+        TemplateExpression previousExpression = currentExpression;
+
+        Function builtInDateTimeFunction = BuiltInFunctionFactory.getFor(node.get(0));
+        currentExpression = builtInDateTimeFunction;
+
+        visit(node.get(2));
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(builtInDateTimeFunction);
+    }
+
+
+    public void visit(NullaryBuiltIn node) {
+        // FUN (  )
+        //  0  1  2
+        Function builtInNullaryFunction = BuiltInFunctionFactory.getFor(node.get(0));
+        addToCurrentExpression(builtInNullaryFunction);
+    }
+
+
+    public void visit(AggregateBuiltIn node) {
+        // FUN ( EXP )
+        //  0  1  2  3
+        TemplateExpression previousExpression = currentExpression;
+
+        Function builtInAggregateFunction = BuiltInFunctionFactory.getFor(node.get(0));
+        currentExpression = builtInAggregateFunction;
+
+        visit(node.get(2));
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(builtInAggregateFunction);
+    }
+
+
+    // Unsure if needed. Need to debug with NamedArgumentList and see if this code is reached.
+    public void visit(NamedArgumentList node) {
+        node.children().stream()
+                .filter(n -> n instanceof NamedArgument)
+                .forEach(this::visit);
+    }
+
+
+    public void visit(NamedArgument node) {
+        TemplateExpression previousExpression = currentExpression;
+
+        NamedArgumentFunction namedArgumentFunction = new NamedArgumentFunction();
+        currentExpression = namedArgumentFunction;
+        if (node.children().size() != 3) {
+            throw new IllegalArgumentException("NamedArgument needs name and expression");
+        }
+        visit(node.get(0));
+        visit(node.get(2));
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(namedArgumentFunction);
+    }
+
+
+    public void visit(AttributePath node) {
+        TemplateExpression previousExpression = currentExpression;
+
+        AttributePathCombiner attributePathCombiner = new AttributePathCombiner();
+        currentExpression = attributePathCombiner;
+        visit(node.get(0));
+        visit(node.get(1));
+        currentExpression = previousExpression;
+        addToCurrentExpression(attributePathCombiner);
+    }
+
+
+    public void visit(IdShortPath node) {
+        delimitedNode(node, getFor(node.get(1)));
     }
 
 
@@ -128,24 +303,8 @@ public class TemplateExpressionParser extends Node.Visitor {
     }
 
 
-    private TemplateExpression toTemplateExpression(Node operator) {
-        if (operator instanceof PLUS)
-            return new Add();
-        if (operator instanceof MINUS)
-            return new Subtract();
-        if (operator instanceof EQ)
-            return new Equal();
-        if (operator instanceof GTE)
-            return new GreaterThanEqual();
-        if (operator instanceof GT)
-            return new GreaterThan();
-        if (operator instanceof LTE)
-            return new LessThanEqual();
-        if (operator instanceof LT)
-            return new LessThan();
-
-        throw new IllegalArgumentException(
-                "Operator %s not supported".formatted(operator));
+    public void visit(BooleanLiteral node) {
+        addToCurrentExpression(BooleanTemplateConstant.parse(node.toString()));
     }
 
 

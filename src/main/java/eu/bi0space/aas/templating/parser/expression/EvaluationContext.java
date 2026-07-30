@@ -17,8 +17,8 @@ public class EvaluationContext {
     /**
      * Something like this shall execute the operation request in the future. Unsure how to handle async though.
      */
-    public OperationResult service(String serviceIdentifier, Map<String, String> arguments) {
-        // TODO
+    public OperationResult service(String serviceIdentifier, Map<String, Object> arguments) {
+        // TODO problematic "Object" -> need serializer in each constant impl?
         return new DefaultOperationResult.Builder().build();
     }
 

@@ -14,7 +14,7 @@ public class AASReferenceParserTest {
 
     @Test
     public void test42() {
-        var parser = new TemplateExpressionParser(new GrammarParser("1=3"));
+        var parser = new TemplateExpressionParser(new GrammarParser("${service:test(a=42):res/body#value}"));
         TemplateExpression templateExpression = parser.parseExpression();
         var result = templateExpression.evaluate(null);
         assertEquals(42, 42);

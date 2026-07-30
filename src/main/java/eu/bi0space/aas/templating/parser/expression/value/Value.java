@@ -1,10 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 public interface Value {
-    default boolean isSameAs(TemplateConstant other) {
-        return this.isNumber() && other.isNumber() || this.isString() && other.isString() || this.isBoolean() && other.isBoolean() || this.isServiceCall() && other.isServiceCall()
-                || this.isAASReference() && other.isAASReference() || this.isTimeSeries() && other.isTimeSeries();
-    }
 
 
     default boolean isNumber() {
@@ -27,11 +23,6 @@ public interface Value {
     }
 
 
-    default boolean isServiceCall() {
-        return false;
-    }
-
-
     default boolean isAASReference() {
         return false;
     }
@@ -39,6 +30,21 @@ public interface Value {
 
     default boolean isDateTime() {return false;}
 
+
+    default boolean isNamedArgument() {
+        return false;
+    }
+
+    default boolean isAttributePath() {
+        return false;
+    }
+    default boolean isIdShortPath() {
+        return false;
+    }
+
+    default Object value() {
+        throw new UnsupportedOperationException("No direct value");
+    }
 
     default NumberTemplateConstant asNumberConstant() {
         return doThrow("Number");
@@ -60,11 +66,6 @@ public interface Value {
     }
 
 
-    default ServiceCallTemplateConstant asServiceCallConstant() {
-        return doThrow("ServiceCall");
-    }
-
-
     default AASReferenceTemplateConstant asAASReferenceConstant() {
         return doThrow("AAS Reference");
     }
@@ -72,6 +73,18 @@ public interface Value {
 
     default DateTimeTemplateConstant asDateTimeConstant() {
         return doThrow("DateTimeConstant");
+    }
+
+
+    default NamedArgumentTemplateConstant asNamedArgumentConstant() {
+        return doThrow("StringConstantTupleConstant");
+    }
+
+    default AttributePathTemplateConstant asAttributePathConstant() {
+        return doThrow("AttributePathConstant");
+    }
+    default IdShortPathTemplateConstant asIdShortPathConstant() {
+        return doThrow("IdShortPathConstant");
     }
 
 
