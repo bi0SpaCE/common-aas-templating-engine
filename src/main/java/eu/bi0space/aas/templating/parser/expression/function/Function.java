@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 

@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 import java.util.List;
 
@@ -17,6 +17,10 @@ public class NegateNumber extends UnaryFunction {
 
     @Override
     protected NumberTemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new NumberTemplateConstant(-parameters.get(0).asNumberConstant().value().doubleValue());
+        Number n = parameters.get(0).asNumber();
+        if (n.longValue() == n.doubleValue()) {
+            return new NumberTemplateConstant(-n.longValue());
+        }
+        return new NumberTemplateConstant(-n.doubleValue());
     }
 }

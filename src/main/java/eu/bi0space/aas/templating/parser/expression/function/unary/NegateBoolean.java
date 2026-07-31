@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.BooleanTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
@@ -17,6 +17,6 @@ public class NegateBoolean extends UnaryFunction {
 
     @Override
     protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new BooleanTemplateConstant(!parameters.get(0).asBooleanConstant().value());
+        return new BooleanTemplateConstant(!parameters.get(0).asBoolean());
     }
 }

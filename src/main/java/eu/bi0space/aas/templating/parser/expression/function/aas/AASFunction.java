@@ -1,14 +1,15 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Optional;
 
 
 public abstract class AASFunction extends UnconditionalFunction {
@@ -35,6 +36,8 @@ public abstract class AASFunction extends UnconditionalFunction {
 
     private TemplateConstant cast(String value, DataTypeDefXsd valueType) {
         // TODO
-        return new StringTemplateConstant(valueType.name().concat("::").concat(value));
+        return new StringTemplateConstant(Optional.ofNullable(valueType).map(Enum::name).orElse("unknown")
+                .concat("::")
+                .concat(Optional.ofNullable(value).orElse("todo")));
     }
 }

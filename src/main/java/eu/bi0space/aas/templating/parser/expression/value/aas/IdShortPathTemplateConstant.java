@@ -1,6 +1,7 @@
-package eu.bi0space.aas.templating.parser.expression.value;
+package eu.bi0space.aas.templating.parser.expression.value.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 
 public record IdShortPathTemplateConstant(IdShortPath value) implements TemplateConstant {
@@ -11,7 +12,7 @@ public record IdShortPathTemplateConstant(IdShortPath value) implements Template
 
 
     @Override
-    public IdShortPathTemplateConstant asIdShortPathConstant() {
-        return this;
+    public IdShortPath asIdShortPath() {
+        return value;
     }
 }

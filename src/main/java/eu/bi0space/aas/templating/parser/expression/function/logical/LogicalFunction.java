@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.logical;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.parser.expression.value.BooleanTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
@@ -18,8 +18,7 @@ public abstract class LogicalFunction extends UnconditionalFunction {
     @Override
     protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
         List<Boolean> booleans = parameters.stream()
-                .map(TemplateConstant::asBooleanConstant)
-                .map(BooleanTemplateConstant::value)
+                .map(TemplateConstant::asBoolean)
                 .toList();
 
         return new BooleanTemplateConstant(compute(booleans));

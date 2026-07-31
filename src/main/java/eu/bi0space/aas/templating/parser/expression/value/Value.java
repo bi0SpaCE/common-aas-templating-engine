@@ -1,7 +1,14 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-public interface Value {
+import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentTemplateConstant;
 
+import java.time.LocalDateTime;
+import java.util.Map;
+
+
+public interface Value {
 
     default boolean isNumber() {
         return false;
@@ -23,11 +30,6 @@ public interface Value {
     }
 
 
-    default boolean isAASReference() {
-        return false;
-    }
-
-
     default boolean isDateTime() {return false;}
 
 
@@ -35,55 +37,58 @@ public interface Value {
         return false;
     }
 
+
     default boolean isAttributePath() {
         return false;
     }
+
+
     default boolean isIdShortPath() {
         return false;
     }
+
 
     default Object value() {
         throw new UnsupportedOperationException("No direct value");
     }
 
-    default NumberTemplateConstant asNumberConstant() {
+
+    default Number asNumber() {
         return doThrow("Number");
     }
 
 
-    default StringTemplateConstant asStringConstant() {
+    default String asString() {
         return doThrow("String");
     }
 
 
-    default BooleanTemplateConstant asBooleanConstant() {
+    default Boolean asBoolean() {
         return doThrow("Boolean");
     }
 
 
-    default TimeSeriesTemplateConstant<?> asTimeSeriesConstant() {
+    default Map<Long, Object> asTimeSeries() {
         return doThrow("Time Series");
     }
 
 
-    default AASReferenceTemplateConstant asAASReferenceConstant() {
-        return doThrow("AAS Reference");
-    }
-
-
-    default DateTimeTemplateConstant asDateTimeConstant() {
+    default LocalDateTime asLocalDateTime() {
         return doThrow("DateTimeConstant");
     }
 
 
-    default NamedArgumentTemplateConstant asNamedArgumentConstant() {
+    default NamedArgumentTemplateConstant asNamedArgumentTemplateConstant() {
         return doThrow("StringConstantTupleConstant");
     }
+
 
     default AttributePathTemplateConstant asAttributePathConstant() {
         return doThrow("AttributePathConstant");
     }
-    default IdShortPathTemplateConstant asIdShortPathConstant() {
+
+
+    default IdShortPath asIdShortPath() {
         return doThrow("IdShortPathConstant");
     }
 

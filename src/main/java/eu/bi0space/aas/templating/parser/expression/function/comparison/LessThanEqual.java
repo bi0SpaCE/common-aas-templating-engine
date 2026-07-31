@@ -15,7 +15,7 @@ public class LessThanEqual extends ComparisonFunction {
 
 
     @Override
-    protected <T> boolean compare(Comparable<T> left, T right) {
-        return left.compareTo(right) <= 0;
+    protected boolean compare(TemplateConstant left, TemplateConstant right) {
+        return left.asNumber().doubleValue() <= right.asNumber().doubleValue();
     }
 }

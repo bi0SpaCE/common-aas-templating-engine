@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 import java.util.List;
@@ -12,11 +12,14 @@ import java.util.List;
 public abstract class UnconditionalFunction extends Function {
 
     public final TemplateConstant evaluate(EvaluationContext context) {
-        List<TemplateConstant> evaluatedParameters = getParameters().stream().map(param -> param.evaluate(context)).toList();
+        List<TemplateConstant> evaluatedParameters = getParameters().stream()
+                .map(param -> param.evaluate(context))
+                .toList();
+
         if (validate(evaluatedParameters)) {
             return eval(context, evaluatedParameters);
         }
-        throw new IllegalArgumentException("todo");
+        throw new IllegalArgumentException(String.format("Function '%s' does not support parameters %s", this.getClass().getSimpleName(), evaluatedParameters));
     }
 
 

@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
@@ -17,10 +17,10 @@ public class TernaryFunction extends Function {
         }
         else if (getParameters().size() == 3) {
             TemplateConstant conditionResult = getCondition().evaluate(context);
-            if (conditionResult.isBoolean() && conditionResult.asBooleanConstant().value().equals(Boolean.TRUE)) {
+            if (conditionResult.isBoolean() && conditionResult.asBoolean().equals(Boolean.TRUE)) {
                 return getFirstOption().evaluate(context);
             }
-            else if (conditionResult.isBoolean() && conditionResult.asBooleanConstant().value().equals(Boolean.FALSE)) {
+            else if (conditionResult.isBoolean() && conditionResult.asBoolean().equals(Boolean.FALSE)) {
                 return getSecondOption().evaluate(context);
             }
         }
@@ -41,7 +41,7 @@ public class TernaryFunction extends Function {
 
 
     private TemplateExpression getSecondOption() {
-        return getParameters().get(1);
+        return getParameters().get(2);
     }
 
 }

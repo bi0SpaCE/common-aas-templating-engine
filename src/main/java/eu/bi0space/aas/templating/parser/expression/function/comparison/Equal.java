@@ -1,9 +1,12 @@
 package eu.bi0space.aas.templating.parser.expression.function.comparison;
 
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+
+
 public class Equal extends ComparisonFunction {
 
     @Override
-    protected <T> boolean compare(Comparable<T> left, T right) {
-        return left.compareTo(right) == 0;
+    protected boolean compare(TemplateConstant left, TemplateConstant right) {
+        return left.equals(right);
     }
 }

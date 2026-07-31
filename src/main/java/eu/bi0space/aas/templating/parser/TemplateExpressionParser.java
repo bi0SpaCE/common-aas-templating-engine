@@ -6,16 +6,17 @@ import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.AndExpression;
 import eu.bi0space.aas.templating.parser.ast.AttributePath;
 import eu.bi0space.aas.templating.parser.ast.BANG;
-import eu.bi0space.aas.templating.parser.ast.BooleanLiteral;
 import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.FunctionCall;
+import eu.bi0space.aas.templating.parser.ast.IDENTIFIER;
 import eu.bi0space.aas.templating.parser.ast.INTEGER;
 import eu.bi0space.aas.templating.parser.ast.IdShortPath;
+import eu.bi0space.aas.templating.parser.ast.KW_FALSE;
+import eu.bi0space.aas.templating.parser.ast.KW_TRUE;
 import eu.bi0space.aas.templating.parser.ast.MINUS;
 import eu.bi0space.aas.templating.parser.ast.MultiplicativeExpression;
 import eu.bi0space.aas.templating.parser.ast.NUMBER;
 import eu.bi0space.aas.templating.parser.ast.NamedArgument;
-import eu.bi0space.aas.templating.parser.ast.NamedArgumentList;
 import eu.bi0space.aas.templating.parser.ast.NullaryBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.OrExpression;
 import eu.bi0space.aas.templating.parser.ast.RelationalExpression;
@@ -40,6 +41,8 @@ import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant
 import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
 
+import java.util.List;
+
 import static eu.bi0space.aas.templating.parser.util.OperatorExpressionFactory.getFor;
 
 
@@ -56,11 +59,16 @@ public class TemplateExpressionParser extends Node.Visitor {
     }
 
 
+    /**
+     * Top-down translation of the congo-cc AST to the local AST, containing evaluation logic.
+     *
+     * @return local AST with evaluation logic
+     */
     public TemplateExpression parseExpression() {
         Node node = grammarParser.rootNode();
 
         currentExpression = null;
-        // This is a top-down translation of congo-cc model to ours.
+
         visit(node);
         return currentExpression;
     }
@@ -119,12 +127,37 @@ public class TemplateExpressionParser extends Node.Visitor {
 
 
     public void visit(AdditiveExpression node) {
-        delimitedNode(node, getFor(node.get(1)));
+        stepDown(node);
     }
 
 
     public void visit(MultiplicativeExpression node) {
-        delimitedNode(node, getFor(node.get(1)));
+        stepDown(node);
+    }
+
+
+    private void stepDown(Node node) {
+        List<Node> children = node.children();
+        calcRec(children.subList(0, children.size() - 2), children.get(children.size() - 2), children.get(children.size() - 1));
+    }
+
+
+    private void calcRec(List<Node> left, Node operator, Node right) {
+        TemplateExpression templateExpression = getFor(operator);
+
+        TemplateExpression previousExpression = currentExpression;
+        currentExpression = templateExpression;
+
+        if (left.size() > 1) {
+            calcRec(left.subList(0, left.size() - 2), left.get(left.size() - 2), left.get(left.size() - 1));
+        }
+        else {
+            visit(left.get(0));
+        }
+        visit(right);
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(templateExpression);
     }
 
 
@@ -247,14 +280,6 @@ public class TemplateExpressionParser extends Node.Visitor {
     }
 
 
-    // Unsure if needed. Need to debug with NamedArgumentList and see if this code is reached.
-    public void visit(NamedArgumentList node) {
-        node.children().stream()
-                .filter(n -> n instanceof NamedArgument)
-                .forEach(this::visit);
-    }
-
-
     public void visit(NamedArgument node) {
         TemplateExpression previousExpression = currentExpression;
 
@@ -294,17 +319,27 @@ public class TemplateExpressionParser extends Node.Visitor {
 
 
     public void visit(INTEGER node) {
-        addToCurrentExpression(NumberTemplateConstant.parseInteger(node.toString()));
+        addToCurrentExpression(NumberTemplateConstant.parseLong(node.toString()));
     }
 
 
     public void visit(STRING node) {
+        addToCurrentExpression(new StringTemplateConstant(node.toString().substring(1, node.toString().length() - 1)));
+    }
+
+
+    public void visit(IDENTIFIER node) {
         addToCurrentExpression(new StringTemplateConstant(node.toString()));
     }
 
 
-    public void visit(BooleanLiteral node) {
-        addToCurrentExpression(BooleanTemplateConstant.parse(node.toString()));
+    public void visit(KW_FALSE node) {
+        addToCurrentExpression(BooleanTemplateConstant.FALSE());
+    }
+
+
+    public void visit(KW_TRUE node) {
+        addToCurrentExpression(BooleanTemplateConstant.TRUE());
     }
 
 

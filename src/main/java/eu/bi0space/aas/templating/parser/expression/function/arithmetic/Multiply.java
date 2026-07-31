@@ -1,12 +1,12 @@
 package eu.bi0space.aas.templating.parser.expression.function.arithmetic;
 
-import java.util.List;
+import java.util.function.BinaryOperator;
 
 
 public class Multiply extends ArithmeticFunction {
 
     @Override
-    protected Double compute(List<Double> numbers) {
-        return numbers.stream().reduce(1.0, (x, y) -> x * y);
+    protected BinaryOperator<Double> getFunction() {
+        return (x, y) -> x * y;
     }
 }

@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 import java.time.LocalDateTime;
 import java.util.List;

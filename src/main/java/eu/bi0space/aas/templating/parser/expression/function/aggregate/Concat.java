@@ -1,25 +1,37 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesTemplateConstant;
 
 import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
 
 
 public class Concat extends AggregateFunction {
 
     @Override
     protected boolean validate(List<TemplateConstant> parameters) {
-        TemplateConstant first = parameters.get(0);
-        // TODO support more types if needed
-        return first.isString();
+        return super.validate(parameters);
     }
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new StringTemplateConstant(parameters.stream().map(Value::asStringConstant).map(StringTemplateConstant::value).reduce("", String::concat));
+    protected Function<List<Double>, TemplateConstant> numberAggregateFunction() {
+        return x -> new StringTemplateConstant(x.stream().reduce("", (a, b) -> a.concat(b.toString()), String::concat));
     }
+
+
+    @Override
+    protected BinaryOperator<TimeSeriesTemplateConstant<?>> timeSeriesAggregateFunction() {
+        return null; // TODO
+    }
+
+
+    @Override
+    protected BinaryOperator<Object> aggregateFunction() {
+        return (x, y) -> x.toString().concat(y.toString());
+    }
+
 }

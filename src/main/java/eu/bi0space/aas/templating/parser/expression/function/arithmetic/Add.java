@@ -1,12 +1,12 @@
 package eu.bi0space.aas.templating.parser.expression.function.arithmetic;
 
-import java.util.List;
+import java.util.function.BinaryOperator;
 
 
 public class Add extends ArithmeticFunction {
 
     @Override
-    protected Double compute(List<Double> numbers) {
-        return numbers.stream().reduce(Double::sum).orElseThrow();
+    protected BinaryOperator<Double> getFunction() {
+        return Double::sum;
     }
 }

@@ -8,7 +8,7 @@ public record StringTemplateConstant(String value) implements TemplateConstant {
 
 
     @Override
-    public StringTemplateConstant asStringConstant() {
-        return this;
+    public String asString() {
+        return value;
     }
 }

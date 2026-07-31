@@ -1,51 +1,32 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
 
 
 public class Max extends AggregateFunction {
 
     @Override
     protected boolean validate(List<TemplateConstant> parameters) {
-        if (!super.validate(parameters)) {
-            return false;
-        }
-        TemplateConstant first = parameters.get(0);
-        return first.isNumber() || first.isDateTime();
+        return super.validate(parameters) &&
+                parameters.stream().map(Object::getClass).distinct().count() == 1 &&
+                (parameters.get(0).isNumber() || parameters.get(0).isDateTime());
     }
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return parameters.get(0).isNumber()
-                ? maxNumber(parameters.stream().map(TemplateConstant::asNumberConstant).toList())
-                : maxDateTime(parameters.stream().map(TemplateConstant::asDateTimeConstant).toList());
+    protected Function<List<Double>, TemplateConstant> numberAggregateFunction() {
+        return x -> new NumberTemplateConstant(x.stream().reduce(Math::max).orElseThrow());
     }
 
 
-    private NumberTemplateConstant maxNumber(List<NumberTemplateConstant> numbers) {
-        return numbers.stream()
-                .map(NumberTemplateConstant::value)
-                .map(Number::doubleValue)
-                .reduce(Math::max)
-                .map(NumberTemplateConstant::new)
-                .orElseThrow();
+    @Override
+    protected BinaryOperator<LocalDateTime> localDateTimeAggregateFunction() {
+        return (x, y) -> x.isAfter(y) ? x : y;
     }
-
-
-    private DateTimeTemplateConstant maxDateTime(List<DateTimeTemplateConstant> dateTimes) {
-        return dateTimes.stream()
-                .map(DateTimeTemplateConstant::dateTime)
-                .max(LocalDateTime::compareTo)
-                .map(DateTimeTemplateConstant::new)
-                .orElseThrow();    }
-
 }

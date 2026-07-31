@@ -6,6 +6,7 @@ import java.util.List;
 public class Or extends LogicalFunction {
     @Override
     protected Boolean compute(List<Boolean> booleans) {
-        return booleans.stream().reduce(false, (x, y) -> x || y);
+        return booleans.subList(1, booleans.size()).stream()
+                .reduce(booleans.get(0), (x, y) -> x || y);
     }
 }

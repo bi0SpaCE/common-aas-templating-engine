@@ -1,11 +1,12 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
-import eu.bi0space.aas.templating.parser.expression.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.AASReferenceTemplateConstant;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 import java.util.List;
+import java.util.Optional;
 
 
 public class AASReferenceFunction extends AASFunction {
@@ -17,9 +18,11 @@ public class AASReferenceFunction extends AASFunction {
 
     @Override
     protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        AASReferenceTemplateConstant aasReferenceConstant = parameters.get(0).asAASReferenceConstant();
-        SubmodelElement result = context.reference(aasReferenceConstant.aasContext(), aasReferenceConstant.idShortPath());
+        String stringContext = parameters.get(0).asString();
+        AttributePathTemplateConstant attributePath = parameters.get(1).asAttributePathConstant();
+        SubmodelElement result = context.reference(stringContext, attributePath.idShortPath());
 
-        return getAndCast(result, aasReferenceConstant.attributeName());
+        // TODO where to put default of attribute name?
+        return getAndCast(result, Optional.ofNullable(attributePath.attributeName()).orElse("value"));
     }
 }

@@ -11,7 +11,7 @@ public record TimeSeriesTemplateConstant<T>(Map<Long, T> value) implements Templ
 
 
     @Override
-    public TimeSeriesTemplateConstant<?> asTimeSeriesConstant() {
-        return this;
+    public Map<Long, Object> asTimeSeries() {
+        return (Map<Long, Object>) value;
     }
 }
