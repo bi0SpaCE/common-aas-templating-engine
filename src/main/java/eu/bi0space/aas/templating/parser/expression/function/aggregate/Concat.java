@@ -24,12 +24,6 @@ public class Concat extends AggregateFunction {
 
 
     @Override
-    protected BinaryOperator<TimeSeriesTemplateConstant<?>> timeSeriesAggregateFunction() {
-        return null; // TODO
-    }
-
-
-    @Override
     protected BinaryOperator<Object> aggregateFunction() {
         return (x, y) -> x.toString().concat(y.toString());
     }

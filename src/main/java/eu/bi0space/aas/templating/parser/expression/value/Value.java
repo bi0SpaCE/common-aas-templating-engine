@@ -68,7 +68,7 @@ public interface Value {
     }
 
 
-    default Map<Long, Object> asTimeSeries() {
+    default Map<Double, Object> asTimeSeries() {
         return doThrow("Time Series");
     }
 

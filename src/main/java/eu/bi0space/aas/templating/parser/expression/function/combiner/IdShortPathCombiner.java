@@ -1,4 +1,4 @@
-package eu.bi0space.aas.templating.parser.expression.function.aas;
+package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.parser.EvaluationContext;

@@ -24,6 +24,8 @@ import eu.bi0space.aas.templating.parser.ast.STRING;
 import eu.bi0space.aas.templating.parser.ast.ServiceCall;
 import eu.bi0space.aas.templating.parser.ast.TILDE;
 import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
+import eu.bi0space.aas.templating.parser.ast.TimeSeries;
+import eu.bi0space.aas.templating.parser.ast.TimeSeriesItem;
 import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
@@ -31,7 +33,8 @@ import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFuncti
 import eu.bi0space.aas.templating.parser.expression.function.TernaryFunction;
 import eu.bi0space.aas.templating.parser.expression.function.aas.AASReferenceFunction;
 import eu.bi0space.aas.templating.parser.expression.function.aas.AASServiceCall;
-import eu.bi0space.aas.templating.parser.expression.function.aas.AttributePathCombiner;
+import eu.bi0space.aas.templating.parser.expression.function.combiner.AttributePathCombiner;
+import eu.bi0space.aas.templating.parser.expression.function.combiner.TimeSeriesCombiner;
 import eu.bi0space.aas.templating.parser.expression.function.logical.And;
 import eu.bi0space.aas.templating.parser.expression.function.logical.Or;
 import eu.bi0space.aas.templating.parser.expression.function.unary.NegateBoolean;
@@ -285,9 +288,7 @@ public class TemplateExpressionParser extends Node.Visitor {
 
         NamedArgumentFunction namedArgumentFunction = new NamedArgumentFunction();
         currentExpression = namedArgumentFunction;
-        if (node.children().size() != 3) {
-            throw new IllegalArgumentException("NamedArgument needs name and expression");
-        }
+
         visit(node.get(0));
         visit(node.get(2));
 
@@ -310,6 +311,29 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     public void visit(IdShortPath node) {
         delimitedNode(node, getFor(node.get(1)));
+    }
+
+
+    public void visit(TimeSeries node) {
+        TemplateExpression previousExpression = currentExpression;
+
+        TimeSeriesCombiner timeSeriesCombiner = new TimeSeriesCombiner();
+        currentExpression = timeSeriesCombiner;
+        for (Node child: node.children()) {
+            visit(child);
+        }
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(timeSeriesCombiner);
+
+    }
+
+
+    public void visit(TimeSeriesItem node) {
+        // ( INT , NUM )
+        // 0  1  2  3  4
+        visit(node.get(1));
+        visit(node.get(3));
     }
 
 

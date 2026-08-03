@@ -33,11 +33,11 @@ TOKEN :
   | <BIF_MIN      : "MIN">
   | <BIF_MAX      : "MAX">
   | <BIF_AVG      : "AVG">
-  | <BIF_INTERVAL : "INTERVAL">
+  | <BIF_INTEGRAL : "INTEGRAL">
   | <BIF_CONCAT   : "CONCAT">
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
-  | <NUMBER  : ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+>
-  | <INTEGER : "0" | ["1"-"9"] (["0"-"9"])*>
+  | <NUMBER : ("-")? ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
+  | <INTEGER : ("-")? "0" | ["1"-"9"] (["0"-"9"])*>
   | <STRING : "'" (~["'"])* "'">
   | <LPAREN   : "(">
   | <RPAREN   : ")">
@@ -161,7 +161,7 @@ NullaryBuiltIn :
 
 AggregateBuiltIn :
     ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
-    | <BIF_INTERVAL> | <BIF_CONCAT> )
+    | <BIF_INTEGRAL> | <BIF_CONCAT> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 
@@ -197,6 +197,14 @@ IdShortPath :
     <IDENTIFIER> ( <DOT> <IDENTIFIER> )*
 ;
 
+TimeSeries :
+    <LBRACKET>
+        [ TimeSeriesItem ( <COMMA> TimeSeriesItem )* ]
+    <RBRACKET>
+;
+
+TimeSeriesItem : <LPAREN> (<NUMBER> | <INTEGER>) <COMMA> Constant <RPAREN> ;
+
 PathSegment :
     <IDENTIFIER> ( <LBRACKET> ( <INTEGER> | <IDENTIFIER> ) <RBRACKET> )*
 ;
@@ -209,6 +217,7 @@ Constant :
     <NUMBER>
   | <INTEGER>
   | <STRING>
+  | TimeSeries
   | BooleanLiteral
 ;
 

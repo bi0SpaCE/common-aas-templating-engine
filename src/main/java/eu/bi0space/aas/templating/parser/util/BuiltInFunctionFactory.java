@@ -5,7 +5,7 @@ import eu.bi0space.aas.templating.parser.ast.BIF_AVG;
 import eu.bi0space.aas.templating.parser.ast.BIF_CONCAT;
 import eu.bi0space.aas.templating.parser.ast.BIF_DAY;
 import eu.bi0space.aas.templating.parser.ast.BIF_ID;
-import eu.bi0space.aas.templating.parser.ast.BIF_INTERVAL;
+import eu.bi0space.aas.templating.parser.ast.BIF_INTEGRAL;
 import eu.bi0space.aas.templating.parser.ast.BIF_MAX;
 import eu.bi0space.aas.templating.parser.ast.BIF_MIN;
 import eu.bi0space.aas.templating.parser.ast.BIF_MINUTES;
@@ -16,7 +16,7 @@ import eu.bi0space.aas.templating.parser.ast.BIF_YEAR;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Concat;
-import eu.bi0space.aas.templating.parser.expression.function.aggregate.Interval;
+import eu.bi0space.aas.templating.parser.expression.function.aggregate.Integral;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Max;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Min;
 import eu.bi0space.aas.templating.parser.expression.function.datetime.Day;
@@ -48,7 +48,7 @@ public class BuiltInFunctionFactory {
                     Map.entry(BIF_MIN.class, Min::new),
                     Map.entry(BIF_MAX.class, Max::new),
                     Map.entry(BIF_AVG.class, Avg::new),
-                    Map.entry(BIF_INTERVAL.class, Interval::new),
+                    Map.entry(BIF_INTEGRAL.class, Integral::new),
                     Map.entry(BIF_CONCAT.class, Concat::new));
 
 

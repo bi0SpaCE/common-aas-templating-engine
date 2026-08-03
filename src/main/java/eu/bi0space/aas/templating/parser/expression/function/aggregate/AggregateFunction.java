@@ -6,7 +6,6 @@ import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConsta
 import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesTemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.time.LocalDateTime;
@@ -14,14 +13,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 public abstract class AggregateFunction extends UnconditionalFunction {
 
     @Override
     protected boolean validate(List<TemplateConstant> parameters) {
-        return                 // Only support aggregation of  time series if they have the same type
-                parameters.stream().allMatch(p -> !p.isTimeSeries() || p.asTimeSeries().values().stream().map(Object::getClass).distinct().count() == 1);
+        // Only support aggregation of  time series if they have the same type
+        return parameters.stream().allMatch(p -> !p.isTimeSeries() || p.asTimeSeries().values().stream().map(Object::getClass).distinct().count() == 1);
     }
 
 
@@ -34,7 +34,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
             return new DateTimeTemplateConstant(aggregateLocalDateTimes(parameters));
         }
         else if (parameters.stream().allMatch(Value::isTimeSeries)) {
-            return new TimeSeriesTemplateConstant<>(aggregateTimeSeries(parameters));
+            return new NumberTemplateConstant(aggregateTimeSeries(parameters.get(0)));
         }
         else {
             return aggregateAnything(parameters);
@@ -63,23 +63,11 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     }
 
 
-    private Map<Long, ?> aggregateTimeSeries(List<TemplateConstant> constants) {
-        throw new UnsupportedOperationException("Aggregating time series not yet supported");
-        /*List<? extends Map<Long, ?>> timeSeriesUntyped = constants.stream().map(Value::asTimeSeries).toList();
-        Class<?> clazz = timeSeriesUntyped.get(0).values().stream().findFirst().orElseThrow().getClass();
-        List<? extends Map<Long, ?>> timeSeries = timeSeriesUntyped.stream()
-                .map(ts ->
-                        ts.entrySet().stream()
-                                .map(entry -> new AbstractMap.SimpleEntry<>((Long)entry.getKey(), clazz.cast(entry.getValue()))))
-                .collect(Collectors.toMap(e->e, Map.Entry::getValue))
-                .toList();
-
-        List<Map<Long, ?>> timeSeriesSingleType = timeSeries.
-
-        return timeSeries
-                .stream()
-                .reduce(timeSeriesAggregateFunction()).stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));*/
+    private Number aggregateTimeSeries(TemplateConstant constant) {
+        Map<Double, Number> ts = constant.asTimeSeries().entrySet().stream()
+                .map(e -> Map.entry(e.getKey(), (double) e.getValue()))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return timeSeriesAggregateFunction().apply(ts);
     }
 
 
@@ -94,16 +82,17 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     }
 
 
-    protected abstract Function<List<Double>, TemplateConstant> numberAggregateFunction();
+    protected Function<List<Double>, TemplateConstant> numberAggregateFunction() {
+        throw new UnsupportedOperationException(String.format("%s does not support numbers", this.getClass().getSimpleName()));
+    }
 
 
     protected BinaryOperator<LocalDateTime> localDateTimeAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support datetime", this.getClass().getSimpleName()));
-
     }
 
 
-    protected BinaryOperator<TimeSeriesTemplateConstant<?>> timeSeriesAggregateFunction() {
+    protected <T extends Number> Function<Map<Double, T>, Number> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
     }
 

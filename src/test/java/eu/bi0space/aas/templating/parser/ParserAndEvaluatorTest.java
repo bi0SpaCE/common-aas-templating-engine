@@ -3,6 +3,9 @@ package eu.bi0space.aas.templating.parser;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
@@ -51,6 +54,16 @@ public class ParserAndEvaluatorTest {
     }
 
 
+    @Test
+    public void testTimeSeries() {
+        Map<Long, Double> expected = new HashMap<>();
+        expected.put(0L, 42.0);
+        expected.put(1L, 0.0);
+
+        assertEquals(expected, eval("[(0, 42.0), (1, 0.0)]"));
+    }
+
+
     // ---------- 3. Built-in DateTime ----------
     @Test
     public void testYearBuiltIn() {
@@ -74,6 +87,30 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testConcat() {
         assertEquals("Serie-A", eval("CONCAT('Serie-', 'A')"));
+    }
+
+
+    @Test
+    public void testIntegral() {
+        assertEquals(9.5, eval("INTEGRAL([(0, 0.0), (1, 2.0), (3, 4.0), (4, 1.0)])"));
+    }
+
+
+    @Test
+    public void testIntegralWithNegativeValues() {
+        assertEquals(4.5, eval("INTEGRAL([(0, -2.0), (1, 0.0), (2, 3.0), (4, 1.0)])"));
+    }
+
+
+    @Test
+    public void testIntegralSinglePoint() {
+        assertEquals(0.0, eval("INTEGRAL([(5, 42.0)])"));
+    }
+
+
+    @Test
+    public void testIntegralHalfWidthSegment() {
+        assertEquals(9.5, eval("INTEGRAL([(0, 1.0), (2, 3.0), (2.5, 9.0), (3, 1.0)])"));
     }
 
 
