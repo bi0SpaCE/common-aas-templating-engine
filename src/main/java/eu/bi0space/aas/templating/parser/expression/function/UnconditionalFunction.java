@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
 
@@ -11,8 +11,8 @@ import java.util.List;
  */
 public abstract class UnconditionalFunction extends Function {
 
-    public final TemplateConstant evaluate(EvaluationContext context) {
-        List<TemplateConstant> evaluatedParameters = getParameters().stream()
+    public final Value evaluate(EvaluationContext context) {
+        List<Value> evaluatedParameters = getParameters().stream()
                 .map(param -> param.evaluate(context))
                 .toList();
 
@@ -23,9 +23,9 @@ public abstract class UnconditionalFunction extends Function {
     }
 
 
-    protected abstract boolean validate(List<TemplateConstant> parameters);
+    protected abstract boolean validate(List<Value> parameters);
 
 
-    protected abstract TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters);
+    protected abstract Value eval(EvaluationContext context, List<Value> parameters);
 
 }

@@ -1,43 +1,52 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 
 public abstract class AASFunction extends UnconditionalFunction {
 
-    protected TemplateConstant getAndCast(SubmodelElement submodelElement, String attributeName) {
+    protected Value getAndCast(SubmodelElement submodelElement, @Nullable String attributeName) {
         // Could also be done by serializing...
-        if (attributeName.equals("value") && submodelElement instanceof Property property) {
-            return cast(property.getValue(), property.getValueType());
+        if (attributeName == null) {
+            throw new UnsupportedOperationException("Handling whole submodel elements not supported");
         }
-        Method[] methods = submodelElement.getClass().getMethods();
-        for (Method method: methods) {
-            if (method.getName().equals(attributeName)) {
-                try {
-                    return new StringTemplateConstant((String) method.invoke(this));
-                }
-                catch (IllegalAccessException | InvocationTargetException e) {
-                    throw new RuntimeException("Halp");
-                }
-            }
+        String retVal = invoke(submodelElement, attributeName);
+
+        if (submodelElement instanceof Property property) {
+            return cast(retVal, Optional.ofNullable(property.getValueType()).orElse(DataTypeDefXsd.STRING));
         }
+
         throw new IllegalArgumentException(String.format("SubmodelElement %s does not have attribute %s", submodelElement.getIdShort(), attributeName));
     }
 
 
-    private TemplateConstant cast(String value, DataTypeDefXsd valueType) {
-        // TODO
-        return new StringTemplateConstant(Optional.ofNullable(valueType).map(Enum::name).orElse("unknown")
-                .concat("::")
-                .concat(Optional.ofNullable(value).orElse("todo")));
+    private Value cast(String value, DataTypeDefXsd valueType) {
+        // TODO can probably be done with FA³ST
+        return new StringValue(Optional.ofNullable(valueType).map(Enum::name).orElse("unknown").concat("::").concat(Optional.ofNullable(value).orElse("todo")));
+    }
+
+
+    private String invoke(SubmodelElement element, String methodName) {
+        Method method = Arrays.stream(element.getClass().getMethods())
+                .filter(m -> m.getName().equals(String.format("%s%c%s", "get", Character.toUpperCase(methodName.charAt(0)), methodName.substring(1))))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Could not find field %s in SubmodelElement %s", methodName, element.getIdShort())));
+        try {
+            return (String) method.invoke(this);
+        }
+        catch (IllegalAccessException | InvocationTargetException e) {
+            throw new IllegalArgumentException(String.format("Could not invoke getter for field %s in SubmodelElement %s", methodName, element.getIdShort()));
+        }
     }
 }

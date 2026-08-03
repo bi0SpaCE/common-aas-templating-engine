@@ -2,16 +2,15 @@ package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 
 import java.util.List;
 
 
-public class AttributePathCombiner extends UnconditionalFunction {
+public class AttributePathCombiner extends CombinerFunction {
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         // IdShortPath AttributeName
         return !parameters.isEmpty() &&
                 (parameters.get(0).isIdShortPath() || parameters.get(0).isString()) &&
@@ -20,10 +19,10 @@ public class AttributePathCombiner extends UnconditionalFunction {
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+    protected Value eval(EvaluationContext context, List<Value> parameters) {
         IdShortPath idShortPath = parameters.get(0).isIdShortPath() ?
                 parameters.get(0).asIdShortPath()
                 : IdShortPath.parse(parameters.get(0).asString());
-        return new AttributePathTemplateConstant(idShortPath, parameters.size() > 1 ? parameters.get(1).asString() : null);
+        return new AttributePathValue(idShortPath, parameters.size() > 1 ? parameters.get(1).asString() : null);
     }
 }

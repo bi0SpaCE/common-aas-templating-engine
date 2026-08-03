@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
 import java.util.UUID;
@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class Id extends NullaryFunction {
     @Override
-    protected StringTemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new StringTemplateConstant(UUID.randomUUID().toString());
+    protected StringValue eval(EvaluationContext context, List<Value> parameters) {
+        return new StringValue(UUID.randomUUID().toString());
     }
 }

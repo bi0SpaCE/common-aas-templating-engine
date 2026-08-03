@@ -1,20 +1,21 @@
 package eu.bi0space.aas.templating.parser.expression.value.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import javax.annotation.Nullable;
 
 
-public record AttributePathTemplateConstant(IdShortPath idShortPath, @Nullable String attributeName) implements TemplateConstant {
+public record AttributePathValue(IdShortPath idShortPath, @Nullable String attributeName) implements Value {
 
     @Override
     public boolean isAttributePath() {
         return true;
     }
 
+
     @Override
-    public AttributePathTemplateConstant asAttributePathConstant() {
+    public AttributePathValue asAttributePathConstant() {
         return this;
     }
 }

@@ -2,12 +2,12 @@ package eu.bi0space.aas.templating.parser.expression.function;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 
 public class TernaryFunction extends Function {
 
-    public TemplateConstant evaluate(EvaluationContext context) {
+    public Value evaluate(EvaluationContext context) {
         if (getParameters().isEmpty()) {
             throw new IllegalArgumentException("Function called without parameters");
         }
@@ -16,7 +16,7 @@ public class TernaryFunction extends Function {
             return getCondition().evaluate(context);
         }
         else if (getParameters().size() == 3) {
-            TemplateConstant conditionResult = getCondition().evaluate(context);
+            Value conditionResult = getCondition().evaluate(context);
             if (conditionResult.isBoolean() && conditionResult.asBoolean().equals(Boolean.TRUE)) {
                 return getFirstOption().evaluate(context);
             }

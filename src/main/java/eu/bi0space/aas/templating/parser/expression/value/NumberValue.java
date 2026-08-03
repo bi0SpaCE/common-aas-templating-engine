@@ -3,15 +3,15 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import java.math.BigDecimal;
 
 
-public record NumberTemplateConstant(Number value) implements TemplateConstant {
+public record NumberValue(Number value) implements Value {
 
-    public static NumberTemplateConstant parseDouble(String doubleString) {
-        return new NumberTemplateConstant(Double.parseDouble(doubleString));
+    public static NumberValue parseDouble(String doubleString) {
+        return new NumberValue(Double.parseDouble(doubleString));
     }
 
 
-    public static NumberTemplateConstant parseLong(String longString) {
-        return new NumberTemplateConstant(Long.parseLong(longString));
+    public static NumberValue parseLong(String longString) {
+        return new NumberValue(Long.parseLong(longString));
     }
 
 

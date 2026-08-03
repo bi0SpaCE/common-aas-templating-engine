@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
 
@@ -9,7 +9,7 @@ import java.util.List;
 public abstract class NullaryFunction extends UnconditionalFunction {
 
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         return parameters.isEmpty();
     }
 }

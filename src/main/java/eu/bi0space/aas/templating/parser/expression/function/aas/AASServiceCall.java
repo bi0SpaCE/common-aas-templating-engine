@@ -1,18 +1,19 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
+import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
+import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationResult;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -20,7 +21,7 @@ import java.util.stream.Stream;
 public class AASServiceCall extends AASFunction {
 
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         // StringConstant (NamedArgumentConstant)* AttributePathConstant
         return parameters.size() >= 2 &&
                 parameters.get(0).isString() &&
@@ -30,13 +31,13 @@ public class AASServiceCall extends AASFunction {
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+    protected Value eval(EvaluationContext context, List<Value> parameters) {
         String identifier = parameters.get(0).asString();
-        AttributePathTemplateConstant attributePath = parameters.get(parameters.size() - 1).asAttributePathConstant();
+        AttributePathValue attributePath = parameters.get(parameters.size() - 1).asAttributePathConstant();
         Map<String, Object> namedArguments = Map.of();
         if (parameters.size() > 2) {
             namedArguments = parameters.subList(1, parameters.size() - 1).stream()
-                    .map(Value::asNamedArgumentTemplateConstant)
+                    .map(Value::asNamedArgumentValue)
                     .map(na -> Map.entry(na.string(), na.constant().value()))
                     .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         }
@@ -47,14 +48,20 @@ public class AASServiceCall extends AASFunction {
                 .map(OperationVariable::getValue)
                 .toList();
 
-        SubmodelElement targetSubmodelElement = retrieve(resultingElements, attributePath.idShortPath());
+        Submodel sm = new DefaultSubmodel.Builder().submodelElements(resultingElements).build();
 
-        return getAndCast(targetSubmodelElement, Optional.ofNullable(attributePath.attributeName()).orElse("value"));
+        SubmodelElement targetSubmodelElement = retrieve(sm, attributePath.idShortPath());
+
+        return getAndCast(targetSubmodelElement, attributePath.attributeName());
     }
 
 
-    private SubmodelElement retrieve(List<SubmodelElement> resultingElements, IdShortPath idShortPath) {
-        // TODO
-        return new DefaultProperty.Builder().build();
+    private SubmodelElement retrieve(Submodel resultingElements, IdShortPath idShortPath) {
+        try {
+            return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), resultingElements);
+        }
+        catch (ResourceNotFoundException e) {
+            throw new IllegalArgumentException(String.format("Could not find reference %s", idShortPath), e);
+        }
     }
 }

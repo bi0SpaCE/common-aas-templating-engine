@@ -1,8 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
 import java.util.function.BinaryOperator;
@@ -12,14 +11,14 @@ import java.util.function.Function;
 public class Concat extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         return super.validate(parameters);
     }
 
 
     @Override
-    protected Function<List<Double>, TemplateConstant> numberAggregateFunction() {
-        return x -> new StringTemplateConstant(x.stream().reduce("", (a, b) -> a.concat(b.toString()), String::concat));
+    protected Function<List<Double>, Value> numberAggregateFunction() {
+        return x -> new StringValue(x.stream().reduce("", (a, b) -> a.concat(b.toString()), String::concat));
     }
 
 

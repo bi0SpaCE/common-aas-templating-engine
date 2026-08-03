@@ -1,14 +1,21 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentTemplateConstant;
+import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
+import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
 
-public interface Value {
+public interface Value extends TemplateExpression {
+    @Override
+    default Value evaluate(EvaluationContext context) {
+        return this;
+    }
+
 
     default boolean isNumber() {
         return false;
@@ -68,29 +75,27 @@ public interface Value {
     }
 
 
-    default Map<Double, Object> asTimeSeries() {
+    default Map<Number, Object> asTimeSeries() {
         return doThrow("Time Series");
     }
 
 
     default LocalDateTime asLocalDateTime() {
-        return doThrow("DateTimeConstant");
+        return doThrow("LocalDateTime");
     }
 
 
-    default NamedArgumentTemplateConstant asNamedArgumentTemplateConstant() {
-        return doThrow("StringConstantTupleConstant");
+    default NamedArgumentValue asNamedArgumentValue() {
+        return doThrow("NamedArgumentValue");
     }
 
 
-    default AttributePathTemplateConstant asAttributePathConstant() {
-        return doThrow("AttributePathConstant");
+    default AttributePathValue asAttributePathConstant() {
+        return doThrow("AttributePathValue");
     }
 
 
-    default IdShortPath asIdShortPath() {
-        return doThrow("IdShortPathConstant");
-    }
+    default IdShortPath asIdShortPath() {return doThrow("IdShortPath");}
 
 
     private <T> T doThrow(String notClassName) {

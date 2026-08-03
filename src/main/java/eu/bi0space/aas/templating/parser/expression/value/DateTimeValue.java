@@ -3,7 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import java.time.LocalDateTime;
 
 
-public record DateTimeTemplateConstant(LocalDateTime value) implements TemplateConstant {
+public record DateTimeValue(LocalDateTime value) implements Value {
     @Override
     public boolean isDateTime() {
         return true;
@@ -14,6 +14,5 @@ public record DateTimeTemplateConstant(LocalDateTime value) implements TemplateC
     public LocalDateTime asLocalDateTime() {
         return value;
     }
-
 
 }

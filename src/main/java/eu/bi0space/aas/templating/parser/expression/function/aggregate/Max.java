@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.function.Function;
 public class Max extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         return super.validate(parameters) &&
                 parameters.stream().map(Object::getClass).distinct().count() == 1 &&
                 (parameters.get(0).isNumber() || parameters.get(0).isDateTime());
@@ -20,8 +20,8 @@ public class Max extends AggregateFunction {
 
 
     @Override
-    protected Function<List<Double>, TemplateConstant> numberAggregateFunction() {
-        return x -> new NumberTemplateConstant(x.stream().reduce(Math::max).orElseThrow());
+    protected Function<List<Double>, Value> numberAggregateFunction() {
+        return x -> new NumberValue(x.stream().reduce(Math::max).orElseThrow());
     }
 
 

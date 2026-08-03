@@ -1,11 +1,11 @@
 package eu.bi0space.aas.templating.parser.expression;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 
 public interface TemplateExpression {
-    TemplateConstant evaluate(EvaluationContext context);
+    Value evaluate(EvaluationContext context);
 
 
     default void addParameter(TemplateExpression parameter) {

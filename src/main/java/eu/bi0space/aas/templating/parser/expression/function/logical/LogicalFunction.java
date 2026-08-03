@@ -2,26 +2,26 @@ package eu.bi0space.aas.templating.parser.expression.function.logical;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.BooleanTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
 
 
 public abstract class LogicalFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
-        return parameters.stream().allMatch(TemplateConstant::isBoolean);
+    protected boolean validate(List<Value> parameters) {
+        return parameters.stream().allMatch(Value::isBoolean);
     }
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
+    protected Value eval(EvaluationContext context, List<Value> parameters) {
         List<Boolean> booleans = parameters.stream()
-                .map(TemplateConstant::asBoolean)
+                .map(Value::asBoolean)
                 .toList();
 
-        return new BooleanTemplateConstant(compute(booleans));
+        return new BooleanValue(compute(booleans));
     }
 
 

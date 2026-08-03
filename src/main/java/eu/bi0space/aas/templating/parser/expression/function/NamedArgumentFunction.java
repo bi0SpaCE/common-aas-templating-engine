@@ -2,9 +2,9 @@ package eu.bi0space.aas.templating.parser.expression.function;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
 
 import java.util.List;
 
@@ -15,16 +15,16 @@ import java.util.List;
 public class NamedArgumentFunction extends Function {
 
     @Override
-    public TemplateConstant evaluate(EvaluationContext context) {
+    public Value evaluate(EvaluationContext context) {
         List<TemplateExpression> parameters = getParameters();
         if (validate(parameters)) {
-            return new NamedArgumentTemplateConstant(((StringTemplateConstant) parameters.get(0)).value(), parameters.get(1).evaluate(context));
+            return new NamedArgumentValue(((StringValue) parameters.get(0)).value(), parameters.get(1).evaluate(context));
         }
         throw new IllegalArgumentException("NamedArgument malformed");
     }
 
 
     private boolean validate(List<TemplateExpression> parameters) {
-        return parameters.size() == 2 && parameters.get(0) instanceof StringTemplateConstant;
+        return parameters.size() == 2 && parameters.get(0) instanceof StringValue;
     }
 }

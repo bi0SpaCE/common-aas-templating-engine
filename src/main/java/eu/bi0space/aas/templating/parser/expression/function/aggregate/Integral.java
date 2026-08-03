@@ -1,7 +1,9 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
+import java.util.AbstractMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -10,7 +12,7 @@ import java.util.function.Function;
 public class Integral extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         return super.validate(parameters) &&
                 // Time series needs to have Number in order to calc integral
                 (!parameters.get(0).isTimeSeries() ||
@@ -19,9 +21,11 @@ public class Integral extends AggregateFunction {
 
 
     @Override
-    protected <T extends Number> Function<Map<Double, T>, Number> timeSeriesAggregateFunction() {
+    protected <T extends Number> Function<Map<Number, T>, Number> timeSeriesAggregateFunction() {
         return ts -> {
-            List<Map.Entry<Double, T>> sortedTs = ts.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList();
+            List<AbstractMap.SimpleEntry<Double, T>> sortedTs = ts.entrySet().stream()
+                    .map(e -> new AbstractMap.SimpleEntry<>(e.getKey().doubleValue(), e.getValue()))
+                    .sorted(Map.Entry.comparingByKey()).toList();
 
             double result = 0.0;
             for (int i = 0; i < ts.size() - 1; i++) {

@@ -39,9 +39,9 @@ import eu.bi0space.aas.templating.parser.expression.function.logical.And;
 import eu.bi0space.aas.templating.parser.expression.function.logical.Or;
 import eu.bi0space.aas.templating.parser.expression.function.unary.NegateBoolean;
 import eu.bi0space.aas.templating.parser.expression.function.unary.NegateNumber;
-import eu.bi0space.aas.templating.parser.expression.value.BooleanTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.NumberTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.StringTemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
+import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
+import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
 
 import java.util.List;
@@ -338,32 +338,32 @@ public class TemplateExpressionParser extends Node.Visitor {
 
 
     public void visit(NUMBER node) {
-        addToCurrentExpression(NumberTemplateConstant.parseDouble(node.toString()));
+        addToCurrentExpression(NumberValue.parseDouble(node.toString()));
     }
 
 
     public void visit(INTEGER node) {
-        addToCurrentExpression(NumberTemplateConstant.parseLong(node.toString()));
+        addToCurrentExpression(NumberValue.parseLong(node.toString()));
     }
 
 
     public void visit(STRING node) {
-        addToCurrentExpression(new StringTemplateConstant(node.toString().substring(1, node.toString().length() - 1)));
+        addToCurrentExpression(new StringValue(node.toString().substring(1, node.toString().length() - 1)));
     }
 
 
     public void visit(IDENTIFIER node) {
-        addToCurrentExpression(new StringTemplateConstant(node.toString()));
+        addToCurrentExpression(new StringValue(node.toString()));
     }
 
 
     public void visit(KW_FALSE node) {
-        addToCurrentExpression(BooleanTemplateConstant.FALSE());
+        addToCurrentExpression(BooleanValue.FALSE());
     }
 
 
     public void visit(KW_TRUE node) {
-        addToCurrentExpression(BooleanTemplateConstant.TRUE());
+        addToCurrentExpression(BooleanValue.TRUE());
     }
 
 

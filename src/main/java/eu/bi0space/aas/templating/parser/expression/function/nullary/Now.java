@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
+import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
 
 public class Now extends NullaryFunction {
     @Override
-    protected DateTimeTemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new DateTimeTemplateConstant(LocalDateTime.now());
+    protected DateTimeValue eval(EvaluationContext context, List<Value> parameters) {
+        return new DateTimeValue(LocalDateTime.now());
     }
 }

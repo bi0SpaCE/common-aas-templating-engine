@@ -2,24 +2,22 @@ package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.parser.EvaluationContext;
-import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathTemplateConstant;
-import eu.bi0space.aas.templating.parser.expression.value.TemplateConstant;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathValue;
 
 import java.util.List;
 
 
-public class IdShortPathCombiner extends UnconditionalFunction {
+public class IdShortPathCombiner extends CombinerFunction {
     @Override
-    protected boolean validate(List<TemplateConstant> parameters) {
+    protected boolean validate(List<Value> parameters) {
         return parameters.stream().allMatch(Value::isString);
     }
 
 
     @Override
-    protected TemplateConstant eval(EvaluationContext context, List<TemplateConstant> parameters) {
-        return new IdShortPathTemplateConstant(
+    protected Value eval(EvaluationContext context, List<Value> parameters) {
+        return new IdShortPathValue(
                 IdShortPath.parse(parameters.stream()
                         .map(Value::asString)
                         .reduce("", (x, y) -> String.format("%s.%s", x, y))));
