@@ -8,9 +8,8 @@ import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationResult;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
-import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
 
 import java.util.List;
 import java.util.Map;
@@ -48,20 +47,18 @@ public class AASServiceCall extends AASFunction {
                 .map(OperationVariable::getValue)
                 .toList();
 
-        Submodel sm = new DefaultSubmodel.Builder().submodelElements(resultingElements).build();
-
-        SubmodelElement targetSubmodelElement = retrieve(sm, attributePath.idShortPath());
+        SubmodelElement targetSubmodelElement = retrieve(resultingElements, attributePath.idShortPath());
 
         return getAndCast(targetSubmodelElement, attributePath.attributeName());
     }
 
 
-    private SubmodelElement retrieve(Submodel resultingElements, IdShortPath idShortPath) {
+    private SubmodelElement retrieve(List<SubmodelElement> resultingElements, IdShortPath idShortPath) {
         try {
-            return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), resultingElements);
+            return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), new DefaultSubmodelElementCollection.Builder().value(resultingElements).build());
         }
         catch (ResourceNotFoundException e) {
-            throw new IllegalArgumentException(String.format("Could not find reference %s", idShortPath), e);
+            throw new IllegalArgumentException(String.format("Could not find reference \"%s\"", idShortPath), e);
         }
     }
 }

@@ -1,9 +1,10 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
+import java.util.List;
 import java.util.Map;
 
 
-public record TimeSeriesValue<T extends Value, U extends Value>(Map<T, U> value) implements Value {
+public record TimeSeriesValue<T extends Value, U extends Value>(List<Map.Entry<T, U>> value) implements Value {
 
     @Override
     public boolean isTimeSeries() {
@@ -12,13 +13,14 @@ public record TimeSeriesValue<T extends Value, U extends Value>(Map<T, U> value)
 
 
     @Override
-    public Map<Value, Value> asTimeSeries() {
-        return (Map<Value, Value>) value;
+    @SuppressWarnings("unchecked")
+    public List<Map.Entry<Value, Value>> asTimeSeries() {
+        return (List<Map.Entry<Value, Value>>) (List<?>) value;
     }
 
 
     @Override
-    public Map<T, U> value() {
+    public List<Map.Entry<T, U>> value() {
         return value;
     }
 }

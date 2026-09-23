@@ -5,19 +5,28 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundExc
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import org.eclipse.digitaltwin.aas4j.v3.model.Environment;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationResult;
-import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationResult;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 
 public class EvaluationContext {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(EvaluationContext.class);
-    private Environment environment;
+    private final Map<String, Function<Map<String, Object>, OperationResult>> serviceRegistry;
+    private final Environment environment;
+
+
+    public EvaluationContext(Environment environment) {
+        this.serviceRegistry = new HashMap<>();
+        this.environment = environment;
+    }
 
 
     /**
@@ -26,8 +35,9 @@ public class EvaluationContext {
     public OperationResult service(String serviceIdentifier, Map<String, Object> arguments) {
         // TODO problematic "Object" -> need serializer in each constant impl?
         LOGGER.info("EvaluationContext was called to invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
-        OperationVariable operationVariable = new DefaultOperationVariable.Builder().build();
-        return new DefaultOperationResult.Builder().outputArguments(operationVariable).build();
+        return serviceRegistry.getOrDefault(serviceIdentifier,
+                        (ignored) -> new DefaultOperationResult.Builder().outputArguments(new DefaultOperationVariable()).build())
+                .apply(arguments);
     }
 
 

@@ -4,7 +4,7 @@ import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -23,12 +23,12 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
     @Override
     protected Value eval(EvaluationContext context, List<Value> parameters) {
-        Map<Value, Value> timeSeriesMap = new HashMap<>();
+        List<Map.Entry<Value, Value>> timeSeries = new ArrayList<>();
 
         for (int i = 0; i < parameters.size() - 1; i += 2) {
-            timeSeriesMap.put(parameters.get(i), parameters.get(i + 1));
+            timeSeries.add(Map.entry(parameters.get(i), parameters.get(i + 1)));
         }
 
-        return new TimeSeriesValue<>(timeSeriesMap);
+        return new TimeSeriesValue<>(timeSeries);
     }
 }

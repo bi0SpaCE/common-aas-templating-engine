@@ -7,6 +7,7 @@ import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue
 import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 
@@ -81,7 +82,7 @@ public interface Value extends TemplateExpression {
      *
      * @param other the {@code Value} to calculate the distance to.
      * @return the distance between the two {@code Value}s. The scale of this distance depends on the concrete type. For example, the distance between two doubles x and y is
-     * measured as |x-y|.
+     *         measured as |x-y|.
      * @throws IllegalArgumentException if the values are not of the same type
      * @throws UnsupportedOperationException if calculating the distance of the two values is not possible
      */
@@ -105,7 +106,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default Map<Value, Value> asTimeSeries() {
+    default List<Map.Entry<Value, Value>> asTimeSeries() {
         return doThrow("Time Series");
     }
 

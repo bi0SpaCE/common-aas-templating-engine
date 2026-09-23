@@ -1,10 +1,14 @@
 package eu.bi0space.aas.templating.parser;
 
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
+import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
+import org.eclipse.digitaltwin.aas4j.v3.model.Environment;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultEnvironment;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
+import java.util.AbstractMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,14 +18,19 @@ public class ParserAndEvaluatorTest {
 
     // ---------- Helper  ----------
     private Object eval(String source) {
+        return eval(source, new DefaultEnvironment());
+    }
+
+
+    private Object eval(String source, Environment environment) {
         var parser = new TemplateExpressionParser(source);
         TemplateExpression templateExpression = parser.parseExpression();
-        var result = templateExpression.evaluate(new EvaluationContext());
+
+        var result = templateExpression.evaluate(new EvaluationContext(environment));
         return result.value();
     }
 
 
-    // ---------- 1. Constants ----------
     @Test
     public void testIntegerConstant() {
         assertEquals(42L, eval("42"));
@@ -54,22 +63,20 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testTimeSeries() {
-        Map<Long, Double> expected = new HashMap<>();
-        expected.put(0L, 42.0);
-        expected.put(1L, 0.0);
+        List<Map.Entry<NumberValue, NumberValue>> expected = List.of(
+                new AbstractMap.SimpleEntry<>(new NumberValue(0L), new NumberValue(42.)),
+                new AbstractMap.SimpleEntry<>(new NumberValue(1L), new NumberValue(0.0)));
 
         assertEquals(expected, eval("[(0, 42.0), (1, 0.0)]"));
     }
 
 
-    // ---------- 3. Built-in DateTime ----------
     @Test
     public void testYearBuiltIn() {
         assertEquals(2026, eval("YEAR('2026-07-30T11:17:18')"));
     }
 
 
-    // ---------- 4. Aggregate ----------
     @Test
     public void testMaxAggregate() {
         assertEquals(4.0, eval("MAX(1, 2, 3.5, 4)"));
@@ -122,10 +129,9 @@ public class ParserAndEvaluatorTest {
     }
 
 
-    // ---------- 5. Arithmetic ----------
     @Test
     public void testPrecedence() {
-        assertEquals(14L, eval("2 + 3 * 4"));
+        assertEquals(14.0, eval("2 + 3 * 4"));
     }
 
 
@@ -143,11 +149,10 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testModulo() {
-        assertEquals(0L, eval("300 % 100"));
+        assertEquals(0., eval("300 % 100"));
     }
 
 
-    // ---------- 6. Comparison & logic ----------
     @Test
     public void testGreaterThan() {
         assertEquals(false, eval("80 > 80"));
@@ -184,7 +189,6 @@ public class ParserAndEvaluatorTest {
     }
 
 
-    // ---------- 7. Ternary ----------
     @Test
     public void testTernaryHot() {
         assertEquals("Heiß", eval("120 > 100 ? 'Heiß' : 'Normal'"));
@@ -197,7 +201,6 @@ public class ParserAndEvaluatorTest {
     }
 
 
-    // ---------- 8. Service-Call ----------
     @Test
     @Disabled("Service calls unimplemented")
     public void testServiceCall() {
@@ -205,7 +208,6 @@ public class ParserAndEvaluatorTest {
     }
 
 
-    // ---------- 10. Capsulated ----------
     @Test
     public void testNestedConcatWithYear() {
         assertEquals("Bericht-2026-7",
@@ -215,7 +217,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testNestedArithmetic() {
-        assertEquals(5L, eval("(2 * 2 + 1) / 1"));
+        assertEquals(5., eval("(2 * 2 + 1) / 1"));
     }
 
 

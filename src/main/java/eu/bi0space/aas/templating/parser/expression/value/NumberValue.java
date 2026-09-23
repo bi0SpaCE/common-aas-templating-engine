@@ -1,8 +1,5 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-import java.math.BigDecimal;
-
-
 public record NumberValue(Number value) implements Value {
 
     public static NumberValue parseDouble(String doubleString) {
@@ -42,13 +39,5 @@ public record NumberValue(Number value) implements Value {
     @Override
     public Number asNumber() {
         return value;
-    }
-
-
-    @Override
-    public String toString() {
-        BigDecimal bd = new BigDecimal(value.toString());   // parse exact textual value
-        bd = bd.stripTrailingZeros();
-        return bd.toPlainString();
     }
 }

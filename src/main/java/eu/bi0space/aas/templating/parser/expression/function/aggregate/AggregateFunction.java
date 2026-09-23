@@ -8,11 +8,11 @@ import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 
 public abstract class AggregateFunction extends UnconditionalFunction {
@@ -20,7 +20,11 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     @Override
     protected boolean validate(List<Value> parameters) {
         // Only support aggregation of  time series if they have the same type
-        return parameters.stream().allMatch(p -> !p.isTimeSeries() || p.asTimeSeries().values().stream().map(Object::getClass).distinct().count() == 1);
+        return parameters.stream().allMatch(p -> !p.isTimeSeries() ||
+                p.asTimeSeries().stream()
+                        .map(Map.Entry::getValue)
+                        .map(Object::getClass)
+                        .distinct().count() == 1);
     }
 
 
@@ -63,9 +67,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
 
 
     private Number aggregateTimeSeries(Value constant) {
-        Map<Value, Value> ts = constant.asTimeSeries().entrySet().stream()
-                .map(e -> Map.entry(e.getKey(), e.getValue()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        List<Map.Entry<Value, Value>> ts = new ArrayList<>(constant.asTimeSeries());
         return timeSeriesAggregateFunction().apply(ts);
     }
 
@@ -91,7 +93,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     }
 
 
-    protected <T extends Value, U extends Value> Function<Map<T, U>, Number> timeSeriesAggregateFunction() {
+    protected <T extends Value, U extends Value> Function<List<Map.Entry<T, U>>, Number> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
     }
 

@@ -5,6 +5,14 @@ import java.time.ZoneOffset;
 
 
 public record DateTimeValue(LocalDateTime value) implements Value {
+    public static DateTimeValue parseLocalDateTime(String localDateTimeString) {
+        if (localDateTimeString.endsWith("Z")) {
+            return new DateTimeValue(LocalDateTime.parse(localDateTimeString.substring(0, localDateTimeString.length() - 1)));
+        }
+        return new DateTimeValue(LocalDateTime.parse(localDateTimeString));
+    }
+
+
     @Override
     public boolean isDateTime() {
         return true;
@@ -17,6 +25,12 @@ public record DateTimeValue(LocalDateTime value) implements Value {
     }
 
 
+    /**
+     * Calculates the time difference in milliseconds between the two values.
+     *
+     * @param other the {@code Value} to calculate the distance to.
+     * @return the time difference in milliseconds between the two values.
+     */
     @Override
     public double distanceTo(Value other) {
         if (!other.isDateTime()) {
@@ -25,19 +39,12 @@ public record DateTimeValue(LocalDateTime value) implements Value {
         return Math.abs(value.toInstant(ZoneOffset.UTC).toEpochMilli() - other.asLocalDateTime().toInstant(ZoneOffset.UTC).toEpochMilli());
     }
 
+
     @Override
     public int compareTo(Value other) {
         if (!other.isDateTime()) {
             throw new IllegalArgumentException(String.format("Cannot compare date time with %s", other.getClass().getSimpleName()));
         }
         return value.compareTo(other.asLocalDateTime());
-    }
-
-
-    public static DateTimeValue parseLocalDateTime(String localDateTimeString) {
-        if (localDateTimeString.endsWith("Z")) {
-            return new DateTimeValue(LocalDateTime.parse(localDateTimeString.substring(0, localDateTimeString.length() - 1)));
-        }
-        return new DateTimeValue(LocalDateTime.parse(localDateTimeString));
     }
 }
