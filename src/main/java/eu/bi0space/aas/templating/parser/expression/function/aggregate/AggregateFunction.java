@@ -63,8 +63,8 @@ public abstract class AggregateFunction extends UnconditionalFunction {
 
 
     private Number aggregateTimeSeries(Value constant) {
-        Map<Number, Number> ts = constant.asTimeSeries().entrySet().stream()
-                .map(e -> Map.entry(e.getKey(), (double) e.getValue()))
+        Map<Value, Value> ts = constant.asTimeSeries().entrySet().stream()
+                .map(e -> Map.entry(e.getKey(), e.getValue()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         return timeSeriesAggregateFunction().apply(ts);
     }
@@ -91,7 +91,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     }
 
 
-    protected <T extends Number> Function<Map<Number, T>, Number> timeSeriesAggregateFunction() {
+    protected <T extends Value, U extends Value> Function<Map<T, U>, Number> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
     }
 

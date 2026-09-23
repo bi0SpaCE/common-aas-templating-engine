@@ -18,23 +18,9 @@ public abstract class ArithmeticFunction extends UnconditionalFunction {
 
     @Override
     protected Value eval(EvaluationContext context, List<Value> parameters) {
-        List<Number> numbers = parameters.stream()
-                .map(Value::asNumber)
-                .toList();
-
-        List<Double> doubles = numbers.stream().map(Number::doubleValue).toList();
-
-        Double result = doubles
-                .subList(1, numbers.size()).stream()
-                .reduce(doubles.get(0), getFunction());
-
-        if (numbers.stream().allMatch(Long.class::isInstance) && result.longValue() == result) {
-            return new NumberValue(result.longValue());
-        }
-        return new NumberValue(result);
+        return new NumberValue(getFunction().apply(parameters.get(0).asNumber().doubleValue(), parameters.get(1).asNumber().doubleValue()));
     }
 
 
     protected abstract BinaryOperator<Double> getFunction();
-
 }

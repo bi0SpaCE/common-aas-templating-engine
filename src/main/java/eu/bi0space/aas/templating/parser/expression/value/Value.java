@@ -37,7 +37,9 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default boolean isDateTime() {return false;}
+    default boolean isDateTime() {
+        return false;
+    }
 
 
     default boolean isNamedArgument() {
@@ -60,6 +62,34 @@ public interface Value extends TemplateExpression {
     }
 
 
+    /**
+     * Compares two {@code Value} objects.
+     *
+     * @param other the {@code Value} to be compared.
+     * @return the value {@code 0} if {@code other} is equal to this {@code Value}; a value less than {@code 0} if this {@code Value} is less than {@code other}; and a value
+     *         greater than {@code 0} if this {@code Value} is greater than {@code other}.
+     * @throws IllegalArgumentException if the values are not of the same type
+     * @throws UnsupportedOperationException if comparing two values of this type is not possible
+     */
+    default int compareTo(Value other) {
+        throw new UnsupportedOperationException("Not directly comparable");
+    }
+
+
+    /**
+     * Computes the distance between the two {@code Value} objects.
+     *
+     * @param other the {@code Value} to calculate the distance to.
+     * @return the distance between the two {@code Value}s. The scale of this distance depends on the concrete type. For example, the distance between two doubles x and y is
+     * measured as |x-y|.
+     * @throws IllegalArgumentException if the values are not of the same type
+     * @throws UnsupportedOperationException if calculating the distance of the two values is not possible
+     */
+    default double distanceTo(Value other) {
+        throw new UnsupportedOperationException("Not directly comparable");
+    }
+
+
     default Number asNumber() {
         return doThrow("Number");
     }
@@ -75,7 +105,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default Map<Number, Object> asTimeSeries() {
+    default Map<Value, Value> asTimeSeries() {
         return doThrow("Time Series");
     }
 

@@ -16,6 +16,24 @@ public record NumberValue(Number value) implements Value {
 
 
     @Override
+    public double distanceTo(Value other) {
+        if (!other.isNumber()) {
+            throw new IllegalArgumentException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
+        }
+        return Math.abs(value.doubleValue() - other.asNumber().doubleValue());
+    }
+
+
+    @Override
+    public int compareTo(Value other) {
+        if (!other.isNumber()) {
+            throw new IllegalArgumentException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
+        }
+        return Double.compare(value.doubleValue(), other.asNumber().doubleValue());
+    }
+
+
+    @Override
     public boolean isNumber() {
         return true;
     }

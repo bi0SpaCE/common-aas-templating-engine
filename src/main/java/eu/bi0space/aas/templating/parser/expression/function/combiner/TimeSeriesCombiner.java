@@ -14,7 +14,7 @@ public class TimeSeriesCombiner extends CombinerFunction {
     @Override
     protected boolean validate(List<Value> parameters) {
         return IntStream.range(0, parameters.size())
-                .filter(n -> n % 2 == 0)
+                .filter(n -> n % 2 == 1)
                 .mapToObj(parameters::get)
                 .allMatch(Value::isNumber) &&
                 parameters.size() % 2 == 0;
@@ -23,10 +23,10 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
     @Override
     protected Value eval(EvaluationContext context, List<Value> parameters) {
-        Map<Number, Object> timeSeriesMap = new HashMap<>();
+        Map<Value, Value> timeSeriesMap = new HashMap<>();
 
         for (int i = 0; i < parameters.size() - 1; i += 2) {
-            timeSeriesMap.put(parameters.get(i).asNumber(), parameters.get(i + 1).value());
+            timeSeriesMap.put(parameters.get(i), parameters.get(i + 1));
         }
 
         return new TimeSeriesValue<>(timeSeriesMap);

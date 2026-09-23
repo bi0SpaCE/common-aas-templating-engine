@@ -6,6 +6,7 @@ import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.AndExpression;
 import eu.bi0space.aas.templating.parser.ast.AttributePath;
 import eu.bi0space.aas.templating.parser.ast.BANG;
+import eu.bi0space.aas.templating.parser.ast.DATETIME;
 import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.FunctionCall;
 import eu.bi0space.aas.templating.parser.ast.IDENTIFIER;
@@ -40,6 +41,7 @@ import eu.bi0space.aas.templating.parser.expression.function.logical.Or;
 import eu.bi0space.aas.templating.parser.expression.function.unary.NegateBoolean;
 import eu.bi0space.aas.templating.parser.expression.function.unary.NegateNumber;
 import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
+import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
@@ -56,8 +58,8 @@ public class TemplateExpressionParser extends Node.Visitor {
     private TemplateExpression currentExpression;
 
 
-    public TemplateExpressionParser(GrammarParser grammarParser) {
-        this.grammarParser = grammarParser;
+    public TemplateExpressionParser(String expressionString) {
+        this.grammarParser = new GrammarParser(expressionString);
         grammarParser.Expression();
     }
 
@@ -349,6 +351,11 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     public void visit(STRING node) {
         addToCurrentExpression(new StringValue(node.toString().substring(1, node.toString().length() - 1)));
+    }
+
+
+    public void visit(DATETIME node) {
+        addToCurrentExpression(DateTimeValue.parseLocalDateTime(node.toString()));
     }
 
 

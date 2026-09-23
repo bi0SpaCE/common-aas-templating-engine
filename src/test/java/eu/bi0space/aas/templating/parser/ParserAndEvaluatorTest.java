@@ -14,7 +14,7 @@ public class ParserAndEvaluatorTest {
 
     // ---------- Helper  ----------
     private Object eval(String source) {
-        var parser = new TemplateExpressionParser(new GrammarParser(source));
+        var parser = new TemplateExpressionParser(source);
         TemplateExpression templateExpression = parser.parseExpression();
         var result = templateExpression.evaluate(new EvaluationContext());
         return result.value();
@@ -72,13 +72,13 @@ public class ParserAndEvaluatorTest {
     // ---------- 4. Aggregate ----------
     @Test
     public void testMaxAggregate() {
-        assertEquals(4L, eval("MAX(1, 2, 3, 4)"));
+        assertEquals(4.0, eval("MAX(1, 2, 3.5, 4)"));
     }
 
 
     @Test
     public void testMinAggregate() {
-        assertEquals(1L, eval("MIN(1, 2, 3, 4)"));
+        assertEquals(1.5, eval("MIN(1.5, 2, 3, 4)"));
     }
 
 
@@ -91,6 +91,16 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testIntegral() {
         assertEquals(9.5, eval("INTEGRAL([(0, 0.0), (1, 2.0), (3, 4.0), (4, 1.0)])"));
+    }
+
+
+    @Test
+    public void testIntegralWithDateTimes() {
+        double actual = (double) eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
+                + "999.0)])");
+        double expected = 0.5 / 365 + (364 * 999.0) / 365;
+        // Due to rounding errors and the step from 2026-01-01T23:59:59Z to 2026-01-02T00:00:00Z, we only look at two digits after the decimal point
+        assertEquals(Math.round(expected * 100), Math.round(actual * 100));
     }
 
 

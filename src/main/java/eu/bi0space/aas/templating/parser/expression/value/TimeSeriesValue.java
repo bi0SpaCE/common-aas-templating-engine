@@ -3,7 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import java.util.Map;
 
 
-public record TimeSeriesValue<T>(Map<Number, T> value) implements Value {
+public record TimeSeriesValue<T extends Value, U extends Value>(Map<T, U> value) implements Value {
 
     @Override
     public boolean isTimeSeries() {
@@ -12,13 +12,13 @@ public record TimeSeriesValue<T>(Map<Number, T> value) implements Value {
 
 
     @Override
-    public Map<Number, Object> asTimeSeries() {
-        return (Map<Number, Object>) value;
+    public Map<Value, Value> asTimeSeries() {
+        return (Map<Value, Value>) value;
     }
 
 
     @Override
-    public Map<Number, T> value() {
+    public Map<T, U> value() {
         return value;
     }
 }
