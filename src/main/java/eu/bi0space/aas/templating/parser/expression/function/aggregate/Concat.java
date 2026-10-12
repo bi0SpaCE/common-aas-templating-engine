@@ -11,8 +11,8 @@ import java.util.function.Function;
 public class Concat extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters);
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
     }
 
 

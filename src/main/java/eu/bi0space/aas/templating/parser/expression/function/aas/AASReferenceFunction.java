@@ -3,25 +3,31 @@ package eu.bi0space.aas.templating.parser.expression.function.aas;
 import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
-import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
+import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 
 import java.util.List;
 
 
 public class AASReferenceFunction extends AASFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.size() == 2 && parameters.get(0).isString() && parameters.get(1).isAttributePath();
+    protected void validate(List<Value> parameters) {
+        if (!(parameters.size() == 2 && parameters.get(0).isAasContext() && parameters.get(1).isAttributePath())) {
+            doThrow(parameters);
+        }
     }
 
 
     @Override
     protected Value eval(EvaluationContext context, List<Value> parameters) {
-        String aasContext = parameters.get(0).asString();
         AttributePathValue attributePath = parameters.get(1).asAttributePathConstant();
 
-        SubmodelElement result = context.reference(aasContext, attributePath.idShortPath());
+        Referable referable = switch (parameters.get(0).asAasContext()) {
+            case PROCESS -> context.getFromProcess(attributePath.idShortPath().toReference());
+            case BATCH -> context.getFromBatch(attributePath.idShortPath().toReference());
+            default -> throw new UnsupportedOperationException("Not supported yet");
+        };
 
-        return getAndCast(result, attributePath.attributeName());
+        // Reflection voodoo will extract the concrete value out of the referable
+        return getAndCast(referable, attributePath.attributeName());
     }
 }

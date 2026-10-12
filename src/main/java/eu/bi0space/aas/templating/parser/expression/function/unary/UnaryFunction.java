@@ -8,7 +8,9 @@ import java.util.List;
 
 public abstract class UnaryFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.size() == 1;
+    protected void validate(List<Value> parameters) {
+        if (parameters.size() != 1) {
+            doThrow(parameters);
+        }
     }
 }

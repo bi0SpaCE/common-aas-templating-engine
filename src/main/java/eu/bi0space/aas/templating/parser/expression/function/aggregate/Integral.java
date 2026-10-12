@@ -14,11 +14,14 @@ import java.util.function.Function;
 public class Integral extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters) &&
-                // Time series needs to have Number in order to calc integral
-                (!parameters.get(0).isTimeSeries() ||
-                        parameters.get(0).asTimeSeries().stream().map(Map.Entry::getValue).allMatch(Value::isNumber));
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
+        if (
+            // Time series needs to have Number in order to calc integral
+                (parameters.get(0).isTimeSeries() &&
+                        !parameters.get(0).asTimeSeries().stream().map(Map.Entry::getValue).allMatch(Value::isNumber))) {
+            doThrow(parameters);
+        }
     }
 
 

@@ -10,11 +10,13 @@ import java.util.List;
 
 public class AttributePathCombiner extends CombinerFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
+    protected void validate(List<Value> parameters) {
         // IdShortPath AttributeName
-        return !parameters.isEmpty() &&
-                (parameters.get(0).isIdShortPath() || parameters.get(0).isString()) &&
-                (parameters.size() == 1 || parameters.size() == 2 && parameters.get(1).isString());
+        if (parameters.isEmpty() ||
+                (!parameters.get(0).isIdShortPath() && !parameters.get(0).isString()) ||
+                (parameters.size() != 1 && (parameters.size() != 2 || !parameters.get(1).isString()))) {
+            doThrow(parameters);
+        }
     }
 
 

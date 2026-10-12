@@ -3,6 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.parser.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
+import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
 
@@ -56,6 +57,9 @@ public interface Value extends TemplateExpression {
     default boolean isIdShortPath() {
         return false;
     }
+
+
+    default boolean isAasContext() { return false; }
 
 
     default Object value() {
@@ -128,6 +132,10 @@ public interface Value extends TemplateExpression {
 
     default IdShortPath asIdShortPath() {return doThrow("IdShortPath");}
 
+
+    default AasContext asAasContext() {
+        return doThrow("IdShortPath");
+    }
 
     private <T> T doThrow(String notClassName) {
         throw new UnsupportedOperationException(String.format("%s cannot be represented as %s", this.getClass().getSimpleName(), notClassName));

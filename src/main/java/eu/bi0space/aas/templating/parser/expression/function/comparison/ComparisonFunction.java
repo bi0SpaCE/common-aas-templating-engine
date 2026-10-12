@@ -11,8 +11,10 @@ import java.util.List;
 public abstract class ComparisonFunction extends UnconditionalFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.stream().map(Object::getClass).distinct().count() == 1 && parameters.size() == 2;
+    protected void validate(List<Value> parameters) {
+        if (parameters.stream().map(Object::getClass).distinct().count() != 1 || parameters.size() != 2) {
+            doThrow(parameters);
+        }
     }
 
 

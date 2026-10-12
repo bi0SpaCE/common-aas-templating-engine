@@ -8,8 +8,11 @@ import java.util.List;
 public class GreaterThanEqual extends ComparisonFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters) && (parameters.stream().allMatch(Value::isNumber) || parameters.stream().allMatch(Value::isDateTime));
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
+        if ((!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isDateTime))) {
+            doThrow(parameters);
+        }
     }
 
 

@@ -37,6 +37,15 @@ public class ParserAndEvaluatorTest {
     }
 
 
+
+
+    @Test
+    public void testProcessReference() {
+        // TODO casting of return values from AAS environment/function calls
+        assertEquals("STRING::42", eval("${process:thijs.one.idshort#value}"));
+    }
+
+
     @Test
     public void testNumberConstant() {
         assertEquals(3.14, eval("3.14"));

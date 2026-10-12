@@ -10,8 +10,10 @@ import java.util.List;
 
 public abstract class LogicalFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.stream().allMatch(Value::isBoolean);
+    protected void validate(List<Value> parameters) {
+        if (!parameters.stream().allMatch(Value::isBoolean)) {
+            doThrow(parameters);
+        }
     }
 
 

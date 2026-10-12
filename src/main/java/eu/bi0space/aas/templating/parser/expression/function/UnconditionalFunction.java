@@ -16,14 +16,18 @@ public abstract class UnconditionalFunction extends Function {
                 .map(param -> param.evaluate(context))
                 .toList();
 
-        if (validate(evaluatedParameters)) {
-            return eval(context, evaluatedParameters);
-        }
-        throw new IllegalArgumentException(String.format("Function '%s' does not support parameters %s", this.getClass().getSimpleName(), evaluatedParameters));
+        validate(evaluatedParameters);
+
+        return eval(context, evaluatedParameters);
     }
 
 
-    protected abstract boolean validate(List<Value> parameters);
+    protected void doThrow(List<Value> parameters)throws IllegalArgumentException {
+        throw new IllegalArgumentException(String.format("%s does not support parameters %s", this.getClass().getSimpleName(), parameters));
+    }
+
+
+    protected abstract void validate(List<Value> parameters) throws IllegalArgumentException;
 
 
     protected abstract Value eval(EvaluationContext context, List<Value> parameters);

@@ -10,8 +10,11 @@ import java.util.List;
 public class NegateNumber extends UnaryFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters) && parameters.get(0).isNumber();
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
+        if (!parameters.get(0).isNumber()) {
+            doThrow(parameters);
+        }
     }
 
 

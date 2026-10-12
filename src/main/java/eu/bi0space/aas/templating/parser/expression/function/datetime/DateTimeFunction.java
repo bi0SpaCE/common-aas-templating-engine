@@ -12,8 +12,10 @@ import java.util.function.Function;
 
 public abstract class DateTimeFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.size() == 1 && parameters.get(0).isString();
+    protected void validate(List<Value> parameters) {
+        if (parameters.size() != 1 || !parameters.get(0).isString()) {
+            doThrow(parameters);
+        }
     }
 
 

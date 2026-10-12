@@ -20,12 +20,14 @@ import java.util.stream.Stream;
 public class AASServiceCall extends AASFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
+    protected void validate(List<Value> parameters) {
         // StringConstant (NamedArgumentConstant)* AttributePathConstant
-        return parameters.size() >= 2 &&
-                parameters.get(0).isString() &&
-                parameters.get(parameters.size() - 1).isAttributePath() &&
-                (parameters.size() == 2 || parameters.subList(1, parameters.size() - 1).stream().allMatch(Value::isNamedArgument));
+        if (parameters.size() < 2 ||
+                !parameters.get(0).isString() ||
+                !parameters.get(parameters.size() - 1).isAttributePath() ||
+                (parameters.size() != 2 && !parameters.subList(1, parameters.size() - 1).stream().allMatch(Value::isNamedArgument))) {
+            doThrow(parameters);
+        }
     }
 
 
@@ -41,7 +43,7 @@ public class AASServiceCall extends AASFunction {
                     .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         }
 
-        OperationResult result = context.service(identifier, namedArguments);
+        OperationResult result = context.callService(identifier, namedArguments);
 
         List<SubmodelElement> resultingElements = Stream.concat(result.getInoutputArguments().stream(), result.getOutputArguments().stream())
                 .map(OperationVariable::getValue)

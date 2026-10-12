@@ -11,8 +11,10 @@ import java.util.function.BinaryOperator;
 
 public abstract class ArithmeticFunction extends UnconditionalFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.stream().allMatch(Value::isNumber) && parameters.size() == 2;
+    protected void validate(List<Value> parameters) {
+        if (!parameters.stream().allMatch(Value::isNumber) || parameters.size() != 2) {
+            doThrow(parameters);
+        }
     }
 
 

@@ -5,9 +5,12 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundExc
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import org.eclipse.digitaltwin.aas4j.v3.model.Environment;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationResult;
+import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationResult;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,10 +32,22 @@ public class EvaluationContext {
     }
 
 
+    public Referable getFromProcess(Reference processReference) {
+        // TODO some semantic id for the process DT?
+        return new DefaultProperty.Builder().value(String.valueOf(42)).build();
+    }
+
+
+    public Referable getFromBatch(Reference reference) {
+        // TODO some semantic id for the batch DT?
+        return new DefaultProperty.Builder().value("seven").build();
+    }
+
+
     /**
      * Something like this shall execute the operation request in the future. Unsure how to handle async though.
      */
-    public OperationResult service(String serviceIdentifier, Map<String, Object> arguments) {
+    public OperationResult callService(String serviceIdentifier, Map<String, Object> arguments) {
         // TODO problematic "Object" -> need serializer in each constant impl?
         LOGGER.info("EvaluationContext was called to invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
         return serviceRegistry.getOrDefault(serviceIdentifier,

@@ -127,10 +127,12 @@ PrimaryExpression :
   | <LPAREN> Expression <RPAREN>
 ;
 
+// TODO needs reference instead of idShortPath?
 AASReference :
     <DOLLAR_BRACE> AASContext <COLON> AttributePath <RBRACE>
 ;
 
+// TODO remove self-referential DPP context? same with "this"? what is "var"?
 AASContext :
     <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR>
 ;

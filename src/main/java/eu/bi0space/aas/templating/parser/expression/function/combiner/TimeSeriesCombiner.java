@@ -12,12 +12,14 @@ import java.util.stream.IntStream;
 
 public class TimeSeriesCombiner extends CombinerFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return IntStream.range(0, parameters.size())
+    protected void validate(List<Value> parameters) {
+        if (!IntStream.range(0, parameters.size())
                 .filter(n -> n % 2 == 1)
                 .mapToObj(parameters::get)
-                .allMatch(Value::isNumber) &&
-                parameters.size() % 2 == 0;
+                .allMatch(Value::isNumber) ||
+                parameters.size() % 2 != 0) {
+            doThrow(parameters);
+        }
     }
 
 

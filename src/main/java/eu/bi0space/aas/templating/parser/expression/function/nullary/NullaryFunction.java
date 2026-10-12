@@ -9,7 +9,9 @@ import java.util.List;
 public abstract class NullaryFunction extends UnconditionalFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.isEmpty();
+    protected void validate(List<Value> parameters) {
+        if (!parameters.isEmpty()) {
+            doThrow(parameters);
+        }
     }
 }

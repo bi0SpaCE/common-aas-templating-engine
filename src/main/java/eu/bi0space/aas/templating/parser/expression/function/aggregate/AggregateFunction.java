@@ -18,13 +18,15 @@ import java.util.function.Function;
 public abstract class AggregateFunction extends UnconditionalFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
+    protected void validate(List<Value> parameters) {
         // Only support aggregation of  time series if they have the same type
-        return parameters.stream().allMatch(p -> !p.isTimeSeries() ||
+        if (!parameters.stream().allMatch(p -> !p.isTimeSeries() ||
                 p.asTimeSeries().stream()
                         .map(Map.Entry::getValue)
                         .map(Object::getClass)
-                        .distinct().count() == 1);
+                        .distinct().count() == 1)) {
+            doThrow(parameters);
+        }
     }
 
 

@@ -10,8 +10,10 @@ import java.util.List;
 
 public class IdShortPathCombiner extends CombinerFunction {
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return parameters.stream().allMatch(Value::isString);
+    protected void validate(List<Value> parameters) {
+        if (!parameters.stream().allMatch(Value::isString)) {
+            doThrow(parameters);
+        }
     }
 
 

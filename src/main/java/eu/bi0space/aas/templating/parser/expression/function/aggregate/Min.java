@@ -12,10 +12,12 @@ import java.util.function.Function;
 public class Min extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters) &&
-                parameters.stream().map(Object::getClass).distinct().count() == 1 &&
-                (parameters.get(0).isNumber() || parameters.get(0).isDateTime());
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
+        if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
+                (!parameters.get(0).isNumber() && !parameters.get(0).isDateTime())) {
+            doThrow(parameters);
+        }
     }
 
 

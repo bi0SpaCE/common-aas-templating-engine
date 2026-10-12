@@ -44,6 +44,7 @@ import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
 import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.util.AASContextFactory;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
 
 import java.util.List;
@@ -234,7 +235,7 @@ public class TemplateExpressionParser extends Node.Visitor {
         AASReferenceFunction aasReferenceFunction = new AASReferenceFunction();
         currentExpression = aasReferenceFunction;
 
-        visit(node.get(1));
+        addToCurrentExpression(AASContextFactory.getFor(node.get(1)));
         visit(node.get(3));
 
         currentExpression = previousExpression;
@@ -305,7 +306,7 @@ public class TemplateExpressionParser extends Node.Visitor {
         AttributePathCombiner attributePathCombiner = new AttributePathCombiner();
         currentExpression = attributePathCombiner;
         visit(node.get(0));
-        visit(node.get(1));
+        visit(node.get(2));
         currentExpression = previousExpression;
         addToCurrentExpression(attributePathCombiner);
     }

@@ -10,10 +10,12 @@ import java.util.function.Function;
 public class Avg extends AggregateFunction {
 
     @Override
-    protected boolean validate(List<Value> parameters) {
-        return super.validate(parameters) &&
-                parameters.stream().map(Object::getClass).distinct().count() == 1 &&
-                parameters.get(0).isNumber();
+    protected void validate(List<Value> parameters) {
+        super.validate(parameters);
+        if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
+                !parameters.get(0).isNumber()) {
+            doThrow(parameters);
+        }
     }
 
 
