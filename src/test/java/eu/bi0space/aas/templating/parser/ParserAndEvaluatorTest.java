@@ -42,7 +42,7 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testProcessReference() {
         // TODO casting of return values from AAS environment/function calls
-        assertEquals("STRING::42", eval("${process:thijs.one.idshort#value}"));
+        assertEquals("STRING::42", eval("${process:thus.one.idshort#value}"));
     }
 
 
