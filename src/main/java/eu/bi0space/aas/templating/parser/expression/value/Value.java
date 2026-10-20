@@ -1,7 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
@@ -59,7 +60,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default boolean isAasContext() { return false; }
+    default boolean isAasContext() {return false;}
 
 
     default Object value() {
@@ -73,7 +74,7 @@ public interface Value extends TemplateExpression {
      * @param other the {@code Value} to be compared.
      * @return the value {@code 0} if {@code other} is equal to this {@code Value}; a value less than {@code 0} if this {@code Value} is less than {@code other}; and a value
      *         greater than {@code 0} if this {@code Value} is greater than {@code other}.
-     * @throws IllegalArgumentException if the values are not of the same type
+     * @throws MalformedTemplateExpressionException if the values are not of the same type
      * @throws UnsupportedOperationException if comparing two values of this type is not possible
      */
     default int compareTo(Value other) {
@@ -87,7 +88,7 @@ public interface Value extends TemplateExpression {
      * @param other the {@code Value} to calculate the distance to.
      * @return the distance between the two {@code Value}s. The scale of this distance depends on the concrete type. For example, the distance between two doubles x and y is
      *         measured as |x-y|.
-     * @throws IllegalArgumentException if the values are not of the same type
+     * @throws MalformedTemplateExpressionException if the values are not of the same type
      * @throws UnsupportedOperationException if calculating the distance of the two values is not possible
      */
     default double distanceTo(Value other) {
@@ -136,6 +137,7 @@ public interface Value extends TemplateExpression {
     default AasContext asAasContext() {
         return doThrow("IdShortPath");
     }
+
 
     private <T> T doThrow(String notClassName) {
         throw new UnsupportedOperationException(String.format("%s cannot be represented as %s", this.getClass().getSimpleName(), notClassName));

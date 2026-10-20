@@ -28,6 +28,7 @@ import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
 import eu.bi0space.aas.templating.parser.ast.TimeSeries;
 import eu.bi0space.aas.templating.parser.ast.TimeSeriesItem;
 import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
 import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
@@ -102,7 +103,7 @@ public class TemplateExpressionParser extends Node.Visitor {
 
         int size = node.size();
         if (size > 1 && size != 5) {
-            throw new IllegalArgumentException("Ternary expression must have exactly 5 children.");
+            throw new MalformedTemplateExpressionException("Ternary expression must have exactly 5 children.");
         }
         if (size == 5) {
             visit(node.get(2));
@@ -126,7 +127,7 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     public void visit(RelationalExpression node) {
         if (node.children().size() != 1 && node.children().size() != 3) {
-            throw new IllegalArgumentException("RelationExpression malformed. Can only have one or two operands");
+            throw new MalformedTemplateExpressionException("RelationExpression malformed. Can only have one or two operands");
         }
         delimitedNode(node, getFor(node.get(1)));
     }
@@ -173,7 +174,7 @@ public class TemplateExpressionParser extends Node.Visitor {
             return;
         }
         else if (node.children().size() != 2) {
-            throw new IllegalArgumentException("UnaryExpression malformed. Must be <!|-|~> <EXP>");
+            throw new MalformedTemplateExpressionException("UnaryExpression malformed. Must be <!|-|~> <EXP>");
         }
 
         TemplateExpression previousExpression = currentExpression;
@@ -188,7 +189,7 @@ public class TemplateExpressionParser extends Node.Visitor {
             throw new UnsupportedOperationException("Not implemented");
         }
         else {
-            throw new IllegalArgumentException(String.format("UnaryExpression encountered unknown operator: %s", node.get(1).toString()));
+            throw new MalformedTemplateExpressionException(String.format("UnaryExpression encountered unknown operator: %s", node.get(1).toString()));
         }
         currentExpression = unaryExpression;
         visit(node.getLastChild());
@@ -381,7 +382,7 @@ public class TemplateExpressionParser extends Node.Visitor {
 
         int size = node.size();
         if (size % 2 == 0) {
-            throw new IllegalArgumentException("Expression malformed. Must be <EXP> <DELIM> <EXP> <DELIM> ...");
+            throw new MalformedTemplateExpressionException("Expression malformed. Must be <EXP> <DELIM> <EXP> <DELIM> ...");
         }
 
         for (int i = 0; i < size; i += 2) {

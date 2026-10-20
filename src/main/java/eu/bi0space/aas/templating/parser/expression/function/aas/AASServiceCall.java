@@ -1,20 +1,24 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
+import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContextImpl;
+import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.parser.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
-import org.eclipse.digitaltwin.aas4j.v3.model.OperationResult;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 
 public class AASServiceCall extends AASFunction {
@@ -32,20 +36,29 @@ public class AASServiceCall extends AASFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    protected Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
         String identifier = parameters.get(0).asString();
         AttributePathValue attributePath = parameters.get(parameters.size() - 1).asAttributePathConstant();
-        Map<String, Object> namedArguments = Map.of();
+        Map<String, String> namedArguments = Map.of();
         if (parameters.size() > 2) {
             namedArguments = parameters.subList(1, parameters.size() - 1).stream()
                     .map(Value::asNamedArgumentValue)
-                    .map(na -> Map.entry(na.string(), na.constant().value()))
+                    .map(na -> Map.entry(na.string(), na.constant().toString()))
                     .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         }
 
-        OperationResult result = context.callService(identifier, namedArguments);
+        OperationVariable[] result;
+        try {
+            result = context.invoke(identifier, namedArguments);
+        }
+        catch (ResourceNotFoundException | AmbiguousElementException e) {
+            throw new EnvironmentCommunicationException(String.format("AAS service call to %s with arguments %s failed.", identifier, namedArguments), e);
+        }
+        catch (TemplatingEngineException e) {
+            throw new RuntimeException(e);
+        }
 
-        List<SubmodelElement> resultingElements = Stream.concat(result.getInoutputArguments().stream(), result.getOutputArguments().stream())
+        List<SubmodelElement> resultingElements = Arrays.stream(result)
                 .map(OperationVariable::getValue)
                 .toList();
 
@@ -60,7 +73,7 @@ public class AASServiceCall extends AASFunction {
             return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), new DefaultSubmodelElementCollection.Builder().value(resultingElements).build());
         }
         catch (ResourceNotFoundException e) {
-            throw new IllegalArgumentException(String.format("Could not find reference \"%s\"", idShortPath), e);
+            throw new MalformedTemplateExpressionException(String.format("Could not find reference %s", idShortPath), e);
         }
     }
 }

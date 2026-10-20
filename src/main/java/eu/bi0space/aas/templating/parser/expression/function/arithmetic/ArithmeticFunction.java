@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.arithmetic;
 
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;

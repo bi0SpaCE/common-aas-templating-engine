@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
@@ -9,9 +10,6 @@ import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.Arrays;
 import java.util.Optional;
 import javax.annotation.Nullable;
 
@@ -23,36 +21,33 @@ public abstract class AASFunction extends UnconditionalFunction {
         if (attributeName == null && referable instanceof SubmodelElement submodelElement) {
             return new SubmodelElementValue(submodelElement);
         }
-        String retVal = invoke(referable, attributeName);
+        Object fieldValue = invoke(referable, attributeName);
 
         if (referable instanceof Property property) {
-            return cast(retVal, Optional.ofNullable(property.getValueType()).orElse(DataTypeDefXsd.STRING));
+            return cast(fieldValue, Optional.ofNullable(property.getValueType()).orElse(DataTypeDefXsd.STRING));
         }
 
-        throw new IllegalArgumentException(String.format("SubmodelElement %s does not have attribute %s", referable.getIdShort(), attributeName));
+        throw new MalformedTemplateExpressionException(String.format("SubmodelElement %s does not have attribute %s", referable.getIdShort(), attributeName));
     }
 
 
-    private Value cast(String value, DataTypeDefXsd valueType) {
-        // TODO can probably be done with FA³ST
+    private Value cast(Object value, DataTypeDefXsd valueType) {
+        // TODO map an Object to Value somehow. The type can be any field any AAS Referable can offer, e.g., String, DataTypeDefXsd, OperationVariable, List<SubmodelElement>, ...
         return new StringValue(Optional.ofNullable(valueType)
                 .map(Enum::name)
                 .orElse("unknown").concat("::")
-                .concat(Optional.ofNullable(value)
+                .concat(Optional.ofNullable(value.toString())
                         .orElse("todo")));
     }
 
 
-    private String invoke(Referable element, String methodName) {
-        Method method = Arrays.stream(element.getClass().getMethods())
-                .filter(m -> m.getName().equals(String.format("%s%c%s", "get", Character.toUpperCase(methodName.charAt(0)), methodName.substring(1))))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Could not find field %s in SubmodelElement %s", methodName, element.getIdShort())));
+    private Object invoke(Referable element, String fieldName) {
         try {
-            return (String) method.invoke(element);
+            // TODO ReflectionHelper.getField()
+            return element.getClass().getField(fieldName).get(element);
         }
-        catch (IllegalAccessException | InvocationTargetException e) {
-            throw new IllegalArgumentException(String.format("Could not invoke getter for field %s in SubmodelElement %s", methodName, element.getIdShort()));
+        catch (IllegalAccessException | NoSuchFieldException e) {
+            throw new MalformedTemplateExpressionException(String.format("Could not get field %s from %s", fieldName, element.getIdShort()), e);
         }
     }
 }

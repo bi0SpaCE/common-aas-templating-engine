@@ -1,5 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+
+
 public record NumberValue(Number value) implements Value {
 
     public static NumberValue parseDouble(String doubleString) {
@@ -15,7 +18,7 @@ public record NumberValue(Number value) implements Value {
     @Override
     public double distanceTo(Value other) {
         if (!other.isNumber()) {
-            throw new IllegalArgumentException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
+            throw new MalformedTemplateExpressionException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
         }
         return Math.abs(value.doubleValue() - other.asNumber().doubleValue());
     }
@@ -24,7 +27,7 @@ public record NumberValue(Number value) implements Value {
     @Override
     public int compareTo(Value other) {
         if (!other.isNumber()) {
-            throw new IllegalArgumentException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
+            throw new MalformedTemplateExpressionException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
         }
         return Double.compare(value.doubleValue(), other.asNumber().doubleValue());
     }

@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 

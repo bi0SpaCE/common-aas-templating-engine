@@ -1,5 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
@@ -34,7 +36,7 @@ public record DateTimeValue(LocalDateTime value) implements Value {
     @Override
     public double distanceTo(Value other) {
         if (!other.isDateTime()) {
-            throw new IllegalArgumentException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
+            throw new MalformedTemplateExpressionException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
         }
         return Math.abs(value.toInstant(ZoneOffset.UTC).toEpochMilli() - other.asLocalDateTime().toInstant(ZoneOffset.UTC).toEpochMilli());
     }
@@ -43,7 +45,7 @@ public record DateTimeValue(LocalDateTime value) implements Value {
     @Override
     public int compareTo(Value other) {
         if (!other.isDateTime()) {
-            throw new IllegalArgumentException(String.format("Cannot compare date time with %s", other.getClass().getSimpleName()));
+            throw new MalformedTemplateExpressionException(String.format("Cannot compare date time with %s", other.getClass().getSimpleName()));
         }
         return value.compareTo(other.asLocalDateTime());
     }

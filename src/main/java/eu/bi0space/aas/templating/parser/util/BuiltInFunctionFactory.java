@@ -14,6 +14,7 @@ import eu.bi0space.aas.templating.parser.ast.BIF_MONTH;
 import eu.bi0space.aas.templating.parser.ast.BIF_NOW;
 import eu.bi0space.aas.templating.parser.ast.BIF_SECONDS;
 import eu.bi0space.aas.templating.parser.ast.BIF_YEAR;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Concat;
@@ -62,7 +63,7 @@ public class BuiltInFunctionFactory {
     public static Function getFor(Node operator) {
         Supplier<Function> factory = FACTORIES.get(operator.getClass());
         if (factory == null) {
-            throw new IllegalArgumentException(
+            throw new MalformedTemplateExpressionException(
                     "Built-in function %s not supported".formatted(operator));
         }
         return factory.get();

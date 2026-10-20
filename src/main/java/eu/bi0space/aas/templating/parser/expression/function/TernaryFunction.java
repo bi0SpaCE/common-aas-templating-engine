@@ -1,15 +1,17 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 
 public class TernaryFunction extends Function {
 
-    public Value evaluate(EvaluationContext context) {
+    public Value evaluate(EvaluationContext context) throws EnvironmentCommunicationException {
         if (getParameters().isEmpty()) {
-            throw new IllegalArgumentException("Function called without parameters");
+            throw new MalformedTemplateExpressionException("Function called without parameters");
         }
         if (getParameters().size() == 1) {
             // No actual ternary, simply evaluate the parameter.
@@ -25,7 +27,7 @@ public class TernaryFunction extends Function {
             }
         }
 
-        throw new IllegalArgumentException(String.format("TernaryFunction called with wrong arguments: %s %s %s",
+        throw new MalformedTemplateExpressionException(String.format("TernaryFunction called with wrong arguments: %s %s %s",
                 getCondition(), getFirstOption(), getSecondOption()));
     }
 

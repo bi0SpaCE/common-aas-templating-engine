@@ -1,9 +1,13 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import de.fraunhofer.iosb.ilt.faaast.service.model.exception.PersistenceException;
+import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
+import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContextImpl;
+import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
-import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 
 import java.util.List;
 
@@ -18,16 +22,25 @@ public class AASReferenceFunction extends AASFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    protected Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
         AttributePathValue attributePath = parameters.get(1).asAttributePathConstant();
 
-        Referable referable = switch (parameters.get(0).asAasContext()) {
-            case PROCESS -> context.getFromProcess(attributePath.idShortPath().toReference());
-            case BATCH -> context.getFromBatch(attributePath.idShortPath().toReference());
-            default -> throw new UnsupportedOperationException("Not supported yet");
-        };
-
-        // Reflection voodoo will extract the concrete value out of the referable
-        return getAndCast(referable, attributePath.attributeName());
+        try {
+            return switch (parameters.get(0).asAasContext()) {
+                case PROCESS -> context.getFromProcess(attributePath.idShortPath().toReference(), attributePath.attributeName());
+                case BATCH -> context.getFromBatch(attributePath.idShortPath().toReference(), attributePath.attributeName());
+                case THIS -> context.getFromSelf(attributePath.idShortPath().toReference(), attributePath.attributeName());
+                default -> throw new UnsupportedOperationException("Not supported yet");
+            };
+        }
+        catch (ResourceNotFoundException | PersistenceException e) {
+            throw new EnvironmentCommunicationException(String.format("Getting reference %s from %s failed.", attributePath.idShortPath(), parameters.get(0).asAasContext()), e);
+        }
+        catch (NoSuchFieldException e) {
+            throw new MalformedTemplateExpressionException(e);
+        }
+        catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

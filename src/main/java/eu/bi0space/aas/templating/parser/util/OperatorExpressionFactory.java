@@ -12,6 +12,7 @@ import eu.bi0space.aas.templating.parser.ast.PCT;
 import eu.bi0space.aas.templating.parser.ast.PLUS;
 import eu.bi0space.aas.templating.parser.ast.SLASH;
 import eu.bi0space.aas.templating.parser.ast.STAR;
+import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Add;
 import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Divide;
@@ -56,7 +57,7 @@ public class OperatorExpressionFactory {
     public static TemplateExpression getFor(Node operator) {
         Supplier<TemplateExpression> factory = FACTORIES.get(operator.getClass());
         if (factory == null) {
-            throw new IllegalArgumentException(
+            throw new MalformedTemplateExpressionException(
                     "Operator %s not supported".formatted(operator));
         }
         return factory.get();

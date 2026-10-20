@@ -1,6 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
-import eu.bi0space.aas.templating.parser.EvaluationContext;
+import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -23,5 +24,5 @@ public abstract class Function implements TemplateExpression {
     }
 
 
-    public abstract Value evaluate(EvaluationContext context);
+    public abstract Value evaluate(EvaluationContext context) throws EnvironmentCommunicationException;
 }
