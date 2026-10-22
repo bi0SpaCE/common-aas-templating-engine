@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.exception;
 
 /**
- * Communication with environment failed. This could be an operation returning "failed".
+ * Communication with environment (FA³ST persistence, operation, ...) failed.
  */
 public class EnvironmentCommunicationException extends TemplatingEngineException {
 
