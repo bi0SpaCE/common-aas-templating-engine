@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;

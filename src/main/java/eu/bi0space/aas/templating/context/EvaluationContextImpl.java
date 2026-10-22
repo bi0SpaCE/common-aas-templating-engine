@@ -11,9 +11,11 @@ import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReflectionHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
+import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
-import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.exception.TemplatingEngineException;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.OutOfScopeException;
+import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import org.eclipse.digitaltwin.aas4j.v3.model.HasSemantics;
@@ -31,15 +33,20 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
+import static eu.bi0space.aas.templating.context.Constants.TEMPLATE_EXPRESSION_QUALIFIER;
 
+
+/**
+ * Evaluation context used to feed information to a template expression during its evaluation.
+ */
 public class EvaluationContextImpl implements EvaluationContext {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EvaluationContextImpl.class);
-    protected final TemplateContext templateContext;
+
+    private final TemplateContext templateContext;
     private final ServiceContext serviceContext;
 
     private final Map<String, Function<OperationVariable[], OperationVariable[]>> serviceRegistry = new ConcurrentHashMap<>();
-
     private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
 
 
@@ -58,8 +65,6 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromProcess(Reference reference, String field)
             throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        // TODO if sensor-bound, this returns a time-series
-        // TODO check the annotations of the returned referable. if it contains an expression, this must be evaluated
         return resolve(reference, templateContext.getProcess(), field);
     }
 
@@ -68,6 +73,17 @@ public class EvaluationContextImpl implements EvaluationContext {
     public Value getFromBatch(Reference reference, String field)
             throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         return resolve(reference, templateContext.getBatch(), field);
+    }
+
+
+    @Override
+    public Value getFromDPP(Reference reference, String field)
+            throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
+        if(templateContext instanceof DppContext dppContext) {
+            return resolve(reference, dppContext.getDpp(), field);
+        }
+
+        throw new OutOfScopeException("Tried to reference non-existent DPP.");
     }
 
 
@@ -82,7 +98,7 @@ public class EvaluationContextImpl implements EvaluationContext {
     public OperationVariable[] invoke(String serviceIdentifier, Map<String, String> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException {
         // InOutputVariables unsupported
-        LOGGER.info("EvaluationContext was called to invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
+        LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
         if (serviceRegistry.containsKey(serviceIdentifier)) {
             serviceRegistry.get(serviceIdentifier).apply(toVariables(arguments));
@@ -103,6 +119,7 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     private Value resolve(Reference reference, Reference root, String field)
             throws PersistenceException, ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+        LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, root);
         if (transitiveValueCache.containsKey(new ReferenceFieldTuple(reference, field))) {
             return transitiveValueCache.get(new ReferenceFieldTuple(reference, field));
         }
@@ -110,7 +127,7 @@ public class EvaluationContextImpl implements EvaluationContext {
                 .getSubmodel(ReferenceHelper.getEffectiveKey(root).getValue(), QueryModifier.MINIMAL);
         Referable resolved = EnvironmentHelper.resolve(reference, rootReferable);
 
-        if (hasSingleQualifierWithSemanticId(resolved, "https://bi0space.com/aas/template/qualifier/Expression")) {
+        if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
             Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().get(0).getValue());
             transitiveValueCache.put(new ReferenceFieldTuple(reference, field), evaluated);
             return evaluated;
@@ -129,7 +146,7 @@ public class EvaluationContextImpl implements EvaluationContext {
         return referable instanceof Qualifiable qualifiable
                 && qualifiable.getQualifiers() != null
                 && !qualifiable.getQualifiers().isEmpty()
-                // only one qualifier with this semanticid
+                // only one qualifier with this semantic id
                 && qualifiable.getQualifiers().stream()
                 .map(HasSemantics::getSemanticId)
                 .map(ReferenceHelper::getEffectiveKey)

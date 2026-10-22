@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 
 
 public record NumberValue(Number value) implements Value {

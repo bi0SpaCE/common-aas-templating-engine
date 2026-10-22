@@ -12,7 +12,7 @@ import eu.bi0space.aas.templating.parser.ast.PCT;
 import eu.bi0space.aas.templating.parser.ast.PLUS;
 import eu.bi0space.aas.templating.parser.ast.SLASH;
 import eu.bi0space.aas.templating.parser.ast.STAR;
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Add;
 import eu.bi0space.aas.templating.parser.expression.function.arithmetic.Divide;

@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 

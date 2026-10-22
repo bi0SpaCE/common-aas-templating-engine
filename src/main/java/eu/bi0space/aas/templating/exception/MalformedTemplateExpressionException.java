@@ -1,4 +1,4 @@
-package eu.bi0space.aas.templating.parser.exception;
+package eu.bi0space.aas.templating.exception;
 
 public class MalformedTemplateExpressionException extends IllegalArgumentException {
     public MalformedTemplateExpressionException(String message) {

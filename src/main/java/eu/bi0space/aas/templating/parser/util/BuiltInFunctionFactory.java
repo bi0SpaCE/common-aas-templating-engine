@@ -14,7 +14,7 @@ import eu.bi0space.aas.templating.parser.ast.BIF_MONTH;
 import eu.bi0space.aas.templating.parser.ast.BIF_NOW;
 import eu.bi0space.aas.templating.parser.ast.BIF_SECONDS;
 import eu.bi0space.aas.templating.parser.ast.BIF_YEAR;
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Concat;

@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.aas;
 
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;

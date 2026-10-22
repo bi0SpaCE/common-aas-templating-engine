@@ -5,10 +5,9 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementExc
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.context.EvaluationContextImpl;
-import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
-import eu.bi0space.aas.templating.parser.exception.TemplatingEngineException;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;

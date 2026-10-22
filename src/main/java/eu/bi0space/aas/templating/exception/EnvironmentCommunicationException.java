@@ -1,4 +1,4 @@
-package eu.bi0space.aas.templating.parser.exception;
+package eu.bi0space.aas.templating.exception;
 
 /**
  * Communication with environment failed. This could be an operation returning "failed".

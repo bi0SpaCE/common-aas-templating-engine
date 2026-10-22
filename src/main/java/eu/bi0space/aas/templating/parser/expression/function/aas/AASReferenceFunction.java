@@ -3,9 +3,9 @@ package eu.bi0space.aas.templating.parser.expression.function.aas;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.PersistenceException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.context.EvaluationContextImpl;
-import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 
@@ -29,18 +29,16 @@ public class AASReferenceFunction extends AASFunction {
             return switch (parameters.get(0).asAasContext()) {
                 case PROCESS -> context.getFromProcess(attributePath.idShortPath().toReference(), attributePath.attributeName());
                 case BATCH -> context.getFromBatch(attributePath.idShortPath().toReference(), attributePath.attributeName());
+                case DPP -> context.getFromDPP(attributePath.idShortPath().toReference(), attributePath.attributeName());
                 case THIS -> context.getFromSelf(attributePath.idShortPath().toReference(), attributePath.attributeName());
                 default -> throw new UnsupportedOperationException("Not supported yet");
             };
         }
-        catch (ResourceNotFoundException | PersistenceException e) {
+        catch (PersistenceException e) {
             throw new EnvironmentCommunicationException(String.format("Getting reference %s from %s failed.", attributePath.idShortPath(), parameters.get(0).asAasContext()), e);
         }
-        catch (NoSuchFieldException e) {
+        catch (ResourceNotFoundException | NoSuchFieldException | OutOfScopeException | IllegalAccessException e) {
             throw new MalformedTemplateExpressionException(e);
-        }
-        catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
         }
     }
 }

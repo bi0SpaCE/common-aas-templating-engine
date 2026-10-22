@@ -2,8 +2,8 @@ package eu.bi0space.aas.templating;
 
 import eu.bi0space.aas.templating.parser.TemplateExpressionParser;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
-import eu.bi0space.aas.templating.parser.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 
