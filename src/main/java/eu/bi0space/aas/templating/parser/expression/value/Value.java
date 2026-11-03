@@ -6,9 +6,9 @@ import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 
 
@@ -55,6 +55,11 @@ public interface Value extends TemplateExpression {
 
 
     default boolean isAasContext() {return false;}
+
+
+    default boolean isSubmodelElement() {
+        return false;
+    }
 
 
     default Object value() {
@@ -105,7 +110,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default List<Map.Entry<Value, Value>> asTimeSeries() {
+    default Map<DateTimeValue, Value> asTimeSeries() {
         return doThrow("Time Series");
     }
 
@@ -130,6 +135,11 @@ public interface Value extends TemplateExpression {
 
     default AasContext asAasContext() {
         return doThrow("IdShortPath");
+    }
+
+
+    default SubmodelElement asSubmodelElement() {
+        return doThrow("SubmodelElement");
     }
 
 

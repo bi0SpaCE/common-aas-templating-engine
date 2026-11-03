@@ -8,14 +8,13 @@ import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
-import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementCollection;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementList;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,7 +46,7 @@ public class AASServiceCall extends AASFunction {
                     .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         }
 
-        OperationVariable[] result;
+        Value result;
         try {
             result = context.invoke(identifier, namedArguments);
         }
@@ -57,26 +56,29 @@ public class AASServiceCall extends AASFunction {
         catch (TemplatingEngineException e) {
             throw new RuntimeException(e);
         }
-
-        List<SubmodelElement> resultingElements = Arrays.stream(result)
-                .map(OperationVariable::getValue)
-                .toList();
-
-        SubmodelElement targetSubmodelElement = retrieve(resultingElements, attributePath.idShortPath());
+        SubmodelElement targetSubmodelElement;
+        if (!attributePath.idShortPath().isEmpty()) {
+            // If user tries to access idShortPath of non-list/collection submodel element:
+            if (!result.isSubmodelElement() || (!(result.asSubmodelElement() instanceof SubmodelElementCollection) || !(result.asSubmodelElement() instanceof SubmodelElementList))) {
+                throw new IllegalStateException("Tried to get attribute of non-SubmodelElement{List,Collection}");
+            }
+            targetSubmodelElement = retrieve(result.asSubmodelElement(), attributePath.idShortPath());
+        }
+        else {
+            return result;
+        }
 
         return getAndCast(targetSubmodelElement, attributePath.attributeName());
     }
 
-
-    private SubmodelElement retrieve(List<SubmodelElement> resultingElements, IdShortPath idShortPath) {
+    private SubmodelElement retrieve(SubmodelElement resultingElements, IdShortPath idShortPath) {
         try {
-            return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), new DefaultSubmodelElementCollection.Builder().value(resultingElements).build());
+            return (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), resultingElements);
         }
         catch (ResourceNotFoundException e) {
             throw new MalformedTemplateExpressionException(String.format("Could not find reference %s", idShortPath), e);
         }
     }
-
 
     @Override
     public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {

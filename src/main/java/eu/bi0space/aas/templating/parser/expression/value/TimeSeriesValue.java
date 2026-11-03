@@ -3,33 +3,29 @@ package eu.bi0space.aas.templating.parser.expression.value;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
-import java.util.List;
 import java.util.Map;
 
 
-public record TimeSeriesValue<T extends Value, U extends Value>(List<Map.Entry<T, U>> value) implements Value {
+public record TimeSeriesValue<T extends Value>(Map<DateTimeValue, T> value) implements Value {
 
     @Override
     public boolean isTimeSeries() {
         return true;
     }
 
-
     @Override
     @SuppressWarnings("unchecked")
-    public List<Map.Entry<Value, Value>> asTimeSeries() {
-        return (List<Map.Entry<Value, Value>>) (List<?>) value;
+    public Map<DateTimeValue, Value> asTimeSeries() {
+        return (Map<DateTimeValue, Value>) value;
     }
 
-
     @Override
-    public List<Map.Entry<T, U>> value() {
+    public Map<DateTimeValue, T> value() {
         return value;
     }
 
-
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+    public <V> V accept(TemplateExpressionVisitor<V> v) throws EnvironmentCommunicationException {
         return v.visit(this);
     }
 }

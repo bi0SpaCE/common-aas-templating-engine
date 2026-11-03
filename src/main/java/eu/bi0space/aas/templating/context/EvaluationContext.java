@@ -20,8 +20,8 @@ import java.util.function.Function;
 public interface EvaluationContext {
 
     /**
-     * Get the specified field within the referenced element from the process DT. If the referenced element contains a template expression qualifier,
-     * the expression is evaluated using this context and stored in the context cache.
+     * Get the specified field within the referenced element from the process DT. If the referenced element contains a template expression qualifier, the expression is evaluated
+     * using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the process DT.
      * @param field Field name of the field within the referred element.
@@ -37,8 +37,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the batch DT. If the referenced element contains a template expression qualifier,
-     * the expression is evaluated using this context and stored in the context cache.
+     * Get the specified field within the referenced element from the batch DT. If the referenced element contains a template expression qualifier, the expression is evaluated
+     * using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the batch DT.
      * @param field Field name of the field within the referred element.
@@ -54,8 +54,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the DPP. If the referenced element contains a template expression qualifier,
-     * the expression is evaluated using this context and stored in the context cache.
+     * Get the specified field within the referenced element from the DPP. If the referenced element contains a template expression qualifier, the expression is evaluated using
+     * this context and stored in the context cache.
      *
      * @param reference Reference of the element within the batch DT.
      * @param field Field name of the field within the referred element.
@@ -72,8 +72,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the current scope (e.g., batch, dpp). If the referenced element contains a template expression qualifier,
-     * the expression is evaluated using this context and stored in the context cache.
+     * Get the specified field within the referenced element from the current scope (e.g., batch, dpp). If the referenced element contains a template expression qualifier, the
+     * expression is evaluated using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the current scope.
      * @param field Field name of the field within the referred element.
@@ -100,7 +100,7 @@ public interface EvaluationContext {
      * @throws EnvironmentCommunicationException If an exception occurs during evaluation of a transitive expression.
      * @throws TemplatingEngineException If any other exception is thrown before, during or after calling the service.
      */
-    OperationVariable[] invoke(String serviceIdentifier, Map<String, String> arguments)
+    Value invoke(String serviceIdentifier, Map<String, String> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException;
 
 
@@ -110,5 +110,13 @@ public interface EvaluationContext {
      * @param serviceName The name of the service.
      * @param function The functionality of the service. This will be called once a template expression invokes the service.
      */
-    void registerService(String serviceName, Function<OperationVariable[], OperationVariable[]> function);
+    void registerService(String serviceName, Function<OperationVariable[], Value> function);
+
+
+    /**
+     * Registers a function that can map an operation variable array to a template expression's value implementation.
+     *
+     * @param function The mapping function. This will be called once a service is invoked that is not provided via the EvaluationContext.registerService method.
+     */
+    void registerOperationVariableArrayToValueMapper(Function<OperationVariable[], Value> function);
 }

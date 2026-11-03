@@ -48,21 +48,25 @@ public class EvaluationContextImpl implements EvaluationContext {
     private final ServiceContext serviceContext;
 
     // TODO later: function registry
-    private final Map<String, Function<OperationVariable[], OperationVariable[]>> serviceRegistry = new ConcurrentHashMap<>();
+    private final Map<String, Function<OperationVariable[], Value>> serviceRegistry = new ConcurrentHashMap<>();
     private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
 
+    private Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {throw new UnsupportedOperationException("No OperationVariable[] mapper registered.");};
 
     public EvaluationContextImpl(TemplateContext templateContext, ServiceContext serviceContext) {
         this.templateContext = Objects.requireNonNull(templateContext, "templateContext must not be null");
         this.serviceContext = Objects.requireNonNull(serviceContext, "serviceContext must not be null");
     }
 
-
     @Override
-    public void registerService(String serviceName, Function<OperationVariable[], OperationVariable[]> function) {
+    public void registerService(String serviceName, Function<OperationVariable[], Value> function) {
         serviceRegistry.put(serviceName, function);
     }
 
+    @Override
+    public void registerOperationVariableArrayToValueMapper(Function<OperationVariable[], Value> mapper) {
+        this.operationVariableArrayMapper = mapper;
+    }
 
     @Override
     public Value getFromProcess(Reference reference, String field)
@@ -70,24 +74,21 @@ public class EvaluationContextImpl implements EvaluationContext {
         return resolve(reference, templateContext.getProcess(), field);
     }
 
-
     @Override
     public Value getFromBatch(Reference reference, String field)
             throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         return resolve(reference, templateContext.getBatch(), field);
     }
 
-
     @Override
     public Value getFromDPP(Reference reference, String field)
             throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
-        if(templateContext instanceof DppContext dppContext) {
+        if (templateContext instanceof DppContext dppContext) {
             return resolve(reference, dppContext.getDpp(), field);
         }
 
         throw new OutOfScopeException("Tried to reference non-existent DPP.");
     }
-
 
     @Override
     public Value getFromSelf(Reference reference, String field)
@@ -95,20 +96,20 @@ public class EvaluationContextImpl implements EvaluationContext {
         return resolve(reference, templateContext.getSelf(), field);
     }
 
-
     @Override
-    public OperationVariable[] invoke(String serviceIdentifier, Map<String, String> arguments)
+    public Value invoke(String serviceIdentifier, Map<String, String> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException {
         // InOutputVariables unsupported
         LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
         if (serviceRegistry.containsKey(serviceIdentifier)) {
-            serviceRegistry.get(serviceIdentifier).apply(toVariables(arguments));
+            return serviceRegistry.get(serviceIdentifier).apply(toVariables(arguments));
         }
         else if (serviceContext.getAssetConnectionManager().hasOperationProvider(toReference(serviceIdentifier))) {
             try {
                 return serviceContext.getAssetConnectionManager()
                         .invoke(toReference(serviceIdentifier), toVariables(arguments), new OperationVariable[] {})
+                        .map(operationVariableArrayMapper)
                         .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
             }
             catch (AssetConnectionException e) {
@@ -117,7 +118,6 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
         throw new TemplatingEngineException(String.format("Operation provider not found: %s", serviceIdentifier));
     }
-
 
     private Value resolve(Reference reference, Reference root, String field)
             throws PersistenceException, ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
@@ -138,11 +138,9 @@ public class EvaluationContextImpl implements EvaluationContext {
         return new StringValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
     }
 
-
     private Value evaluate(String templateExpression) throws EnvironmentCommunicationException {
         return new TemplatingEngine(this).evaluate(templateExpression);
     }
-
 
     private boolean hasSingleQualifierWithSemanticId(Referable referable, String semanticId) {
         return referable instanceof Qualifiable qualifiable
@@ -157,12 +155,10 @@ public class EvaluationContextImpl implements EvaluationContext {
                 .count() == 1;
     }
 
-
     private Reference toReference(String serviceIdentifier) throws ResourceNotFoundException, AmbiguousElementException {
         return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), templateContext.getProcess()),
                 templateContext.getProcess());
     }
-
 
     private OperationVariable[] toVariables(Map<String, String> arguments) {
         return arguments.entrySet().stream()
@@ -174,7 +170,6 @@ public class EvaluationContextImpl implements EvaluationContext {
                         .build())
                 .toArray(OperationVariable[]::new);
     }
-
 
     private record ReferenceFieldTuple(Reference reference, String field) {}
 }
