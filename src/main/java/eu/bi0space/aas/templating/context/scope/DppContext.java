@@ -15,6 +15,11 @@ public class DppContext extends TemplateContext {
     }
 
 
+    public static Builder builder() {
+        return new Builder();
+    }
+
+
     @Override
     public Reference getSelf() {
         return getDpp();
@@ -25,4 +30,20 @@ public class DppContext extends TemplateContext {
         return dpp;
     }
 
+
+    public static class Builder extends TemplateContext.Builder<Builder> {
+        private Reference dpp;
+
+
+        public Builder dpp(Reference dpp) {
+            this.dpp = dpp;
+            return this;
+        }
+
+
+        @Override
+        public DppContext build() {
+            return new DppContext(process, batch, batchStart, batchEnd, amountProduced, unit, dpp);
+        }
+    }
 }
