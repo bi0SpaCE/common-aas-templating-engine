@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
@@ -46,13 +47,14 @@ public class EvaluationContextImpl implements EvaluationContext {
     private final TemplateContext templateContext;
     private final ServiceContext serviceContext;
 
+    // TODO later: function registry
     private final Map<String, Function<OperationVariable[], OperationVariable[]>> serviceRegistry = new ConcurrentHashMap<>();
     private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
 
 
     public EvaluationContextImpl(TemplateContext templateContext, ServiceContext serviceContext) {
-        this.templateContext = templateContext;
-        this.serviceContext = serviceContext;
+        this.templateContext = Objects.requireNonNull(templateContext, "templateContext must not be null");
+        this.serviceContext = Objects.requireNonNull(serviceContext, "serviceContext must not be null");
     }
 
 

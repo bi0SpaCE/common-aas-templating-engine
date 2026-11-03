@@ -23,7 +23,7 @@ public class TemplatingEngine {
         return parse(templateExpression).evaluate(evaluationContext);
     }
 
-    public TemplateExpression parse(String templateExpression) throws MalformedTemplateExpressionException {
+    public static TemplateExpression parse(String templateExpression) throws MalformedTemplateExpressionException {
         return new TemplateExpressionParser(templateExpression).parseExpression();
     }
 }
