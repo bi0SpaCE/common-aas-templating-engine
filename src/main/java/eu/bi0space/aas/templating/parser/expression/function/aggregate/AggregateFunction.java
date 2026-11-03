@@ -8,7 +8,6 @@ import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
@@ -21,14 +20,12 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     public void validate(List<Value> parameters) {
         // Only support aggregation of  time series if they have the same type
         if (!parameters.stream().allMatch(p -> !p.isTimeSeries() ||
-                p.asTimeSeries().stream()
-                        .map(Map.Entry::getValue)
+                p.asTimeSeries().values().stream()
                         .map(Object::getClass)
                         .distinct().count() == 1)) {
             doThrow(parameters);
         }
     }
-
 
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) {
@@ -46,7 +43,6 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         }
     }
 
-
     private Value aggregateNumbers(List<Value> constants) {
         List<Number> numbers = constants.stream().map(Value::asNumber).toList();
         Value result = numberAggregateFunction().apply(numbers.stream().map(Number::doubleValue).toList());
@@ -57,7 +53,6 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         return result;
     }
 
-
     private LocalDateTime aggregateLocalDateTimes(List<Value> constants) {
         List<LocalDateTime> localDateTimes = constants.stream().map(Value::asLocalDateTime).toList();
 
@@ -67,12 +62,10 @@ public abstract class AggregateFunction extends UnconditionalFunction {
                 .orElseThrow();
     }
 
-
     private Number aggregateTimeSeries(Value constant) {
-        List<Map.Entry<Value, Value>> ts = new ArrayList<>(constant.asTimeSeries());
+        Map<DateTimeValue, Value> ts = constant.asTimeSeries();
         return timeSeriesAggregateFunction().apply(ts);
     }
-
 
     private StringValue aggregateAnything(List<Value> constants) {
         List<Object> values = constants.stream().map(Value::value).toList();
@@ -84,21 +77,17 @@ public abstract class AggregateFunction extends UnconditionalFunction {
                 .orElseThrow();
     }
 
-
     protected Function<List<Double>, Value> numberAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support numbers", this.getClass().getSimpleName()));
     }
-
 
     protected BinaryOperator<LocalDateTime> localDateTimeAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support datetime", this.getClass().getSimpleName()));
     }
 
-
-    protected <T extends Value, U extends Value> Function<List<Map.Entry<T, U>>, Number> timeSeriesAggregateFunction() {
+    protected <T extends Value> Function<Map<DateTimeValue, T>, Number> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
     }
-
 
     protected BinaryOperator<Object> aggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support arbitrary types", this.getClass().getSimpleName()));
