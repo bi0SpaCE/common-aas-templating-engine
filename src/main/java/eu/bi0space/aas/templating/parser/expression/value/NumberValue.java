@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 
 public record NumberValue(Number value) implements Value {
@@ -47,7 +47,7 @@ public record NumberValue(Number value) implements Value {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

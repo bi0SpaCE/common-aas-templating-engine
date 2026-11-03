@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -37,7 +37,7 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

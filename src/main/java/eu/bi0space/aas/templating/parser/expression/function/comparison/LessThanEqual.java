@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.comparison;
 
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public class LessThanEqual extends ComparisonFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value.aas;
 
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 
@@ -18,7 +18,7 @@ public record NamedArgumentValue(String string, Value constant) implements Value
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

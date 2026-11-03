@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -30,7 +30,7 @@ public class NegateNumber extends UnaryFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

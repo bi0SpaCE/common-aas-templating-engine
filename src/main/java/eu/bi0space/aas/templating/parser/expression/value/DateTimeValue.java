@@ -1,7 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -53,7 +53,7 @@ public record DateTimeValue(LocalDateTime value) implements Value {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

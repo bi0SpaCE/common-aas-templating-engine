@@ -1,4 +1,4 @@
-package eu.bi0space.aas.templating.parser;
+package eu.bi0space.aas.templating.visitor;
 
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
@@ -47,7 +47,7 @@ import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue
 import eu.bi0space.aas.templating.parser.expression.value.aas.SubmodelElementValue;
 
 
-public class Visitor {
+public class TemplateExpressionVisitor {
 
     public void visit(TemplateExpression expr) {
 

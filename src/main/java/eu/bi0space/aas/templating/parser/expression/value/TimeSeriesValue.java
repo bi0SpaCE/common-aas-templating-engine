@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.util.List;
 import java.util.Map;
@@ -28,7 +28,7 @@ public record TimeSeriesValue<T extends Value, U extends Value>(List<Map.Entry<T
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

@@ -2,7 +2,7 @@ package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathValue;
 
@@ -28,7 +28,7 @@ public class IdShortPathCombiner extends CombinerFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

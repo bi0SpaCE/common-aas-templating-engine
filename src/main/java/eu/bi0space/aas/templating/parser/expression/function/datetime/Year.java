@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.datetime;
 
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.LocalDateTime;
 import java.util.function.Function;
@@ -14,7 +14,7 @@ public class Year extends DateTimeFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }

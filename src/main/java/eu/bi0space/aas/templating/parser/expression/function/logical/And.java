@@ -1,6 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.logical;
 
-import eu.bi0space.aas.templating.parser.Visitor;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.util.List;
 
@@ -13,7 +13,7 @@ public class And extends LogicalFunction {
 
 
     @Override
-    public void accept(Visitor v) {
+    public void accept(TemplateExpressionVisitor v) {
         v.visit(this);
     }
 }
