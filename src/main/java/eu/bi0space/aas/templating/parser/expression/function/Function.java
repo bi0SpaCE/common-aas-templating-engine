@@ -14,7 +14,7 @@ public abstract class Function implements TemplateExpression {
         parameters.add(parameter);
     }
 
-    protected List<TemplateExpression> getParameters() {
+    public List<TemplateExpression> getParameters() {
         return parameters.stream().toList();
     }
 

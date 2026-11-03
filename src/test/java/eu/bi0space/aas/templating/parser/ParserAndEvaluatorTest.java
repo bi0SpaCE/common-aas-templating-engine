@@ -12,6 +12,7 @@ import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import org.eclipse.digitaltwin.aas4j.v3.model.KeyTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultKey;
@@ -35,10 +36,10 @@ public class ParserAndEvaluatorTest {
         TemplateExpression templateExpression = parser.parseExpression();
         Value result;
         try {
-            result = templateExpression.evaluate(
-                    new EvaluationContextImpl(new DppContext(asSubmodelReference("bi0space-process"), asSubmodelReference("bi0space-batch"),
+            result = templateExpression.accept(
+                    new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodelReference("bi0space-process"), asSubmodelReference("bi0space-batch"),
                             Instant.now(), Instant.MAX, 42.0, "liters", asSubmodelReference("bi0space-dpp")),
-                            new Service(ServiceConfigHelper.getDefaultServiceConfig())));
+                            new Service(ServiceConfigHelper.getDefaultServiceConfig()))));
         }
         catch (MessageBusException | ConfigurationException | PersistenceException | AssetConnectionException e) {
             throw new RuntimeException(e);

@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 public class AASServiceCall extends AASFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         // StringConstant (NamedArgumentConstant)* AttributePathConstant
         if (parameters.size() < 2 ||
                 !parameters.get(0).isString() ||
@@ -36,7 +36,7 @@ public class AASServiceCall extends AASFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
+    public Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
         String identifier = parameters.get(0).asString();
         AttributePathValue attributePath = parameters.get(parameters.size() - 1).asAttributePathConstant();
         Map<String, String> namedArguments = Map.of();
@@ -79,7 +79,7 @@ public class AASServiceCall extends AASFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

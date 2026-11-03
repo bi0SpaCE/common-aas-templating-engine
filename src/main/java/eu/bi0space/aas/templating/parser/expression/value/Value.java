@@ -1,7 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
@@ -14,11 +13,6 @@ import java.util.Map;
 
 
 public interface Value extends TemplateExpression {
-    @Override
-    default Value evaluate(EvaluationContext context) {
-        return this;
-    }
-
 
     default boolean isNumber() {
         return false;

@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
@@ -11,7 +12,7 @@ import java.util.List;
 public class NegateNumber extends UnaryFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         super.validate(parameters);
         if (!parameters.get(0).isNumber()) {
             doThrow(parameters);
@@ -20,7 +21,7 @@ public class NegateNumber extends UnaryFunction {
 
 
     @Override
-    protected NumberValue eval(EvaluationContext context, List<Value> parameters) {
+    public NumberValue eval(EvaluationContext context, List<Value> parameters) {
         Number n = parameters.get(0).asNumber();
         if (n.longValue() == n.doubleValue()) {
             return new NumberValue(-n.longValue());
@@ -30,7 +31,7 @@ public class NegateNumber extends UnaryFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

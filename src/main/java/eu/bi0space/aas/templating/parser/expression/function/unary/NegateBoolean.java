@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
@@ -11,7 +12,7 @@ import java.util.List;
 public class NegateBoolean extends UnaryFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         super.validate(parameters);
         if (!parameters.get(0).isBoolean()) {
             doThrow(parameters);
@@ -20,13 +21,13 @@ public class NegateBoolean extends UnaryFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    public Value eval(EvaluationContext context, List<Value> parameters) {
         return new BooleanValue(!parameters.get(0).asBoolean());
     }
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

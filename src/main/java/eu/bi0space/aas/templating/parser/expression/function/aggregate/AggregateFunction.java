@@ -18,7 +18,7 @@ import java.util.function.Function;
 public abstract class AggregateFunction extends UnconditionalFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         // Only support aggregation of  time series if they have the same type
         if (!parameters.stream().allMatch(p -> !p.isTimeSeries() ||
                 p.asTimeSeries().stream()
@@ -31,7 +31,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    public Value eval(EvaluationContext context, List<Value> parameters) {
         if (parameters.stream().allMatch(Value::isNumber)) {
             return aggregateNumbers(parameters);
         }

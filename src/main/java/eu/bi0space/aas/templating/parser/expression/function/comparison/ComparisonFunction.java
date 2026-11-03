@@ -11,7 +11,7 @@ import java.util.List;
 public abstract class ComparisonFunction extends UnconditionalFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         if (parameters.stream().map(Object::getClass).distinct().count() != 1 || parameters.size() != 2) {
             doThrow(parameters);
         }
@@ -19,7 +19,7 @@ public abstract class ComparisonFunction extends UnconditionalFunction {
 
 
     @Override
-    protected BooleanValue eval(EvaluationContext context, List<Value> parameters) {
+    public BooleanValue eval(EvaluationContext context, List<Value> parameters) {
         Value left = parameters.get(0);
         Value right = parameters.get(1);
         return new BooleanValue(compare(left, right));

@@ -11,7 +11,7 @@ import java.util.function.BinaryOperator;
 
 public abstract class ArithmeticFunction extends UnconditionalFunction {
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         if (!parameters.stream().allMatch(Value::isNumber) || parameters.size() != 2) {
             doThrow(parameters);
         }
@@ -19,7 +19,7 @@ public abstract class ArithmeticFunction extends UnconditionalFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    public Value eval(EvaluationContext context, List<Value> parameters) {
         return new NumberValue(getFunction().apply(parameters.get(0).asNumber().doubleValue(), parameters.get(1).asNumber().doubleValue()));
     }
 

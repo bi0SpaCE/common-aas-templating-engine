@@ -1,8 +1,10 @@
 package eu.bi0space.aas.templating.visitor;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
 import eu.bi0space.aas.templating.parser.expression.function.TernaryFunction;
+import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.parser.expression.function.aas.AASReferenceFunction;
 import eu.bi0space.aas.templating.parser.expression.function.aas.AASServiceCall;
 import eu.bi0space.aas.templating.parser.expression.function.aggregate.Avg;
@@ -40,6 +42,7 @@ import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesValue;
+import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathValue;
@@ -47,229 +50,244 @@ import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue
 import eu.bi0space.aas.templating.parser.expression.value.aas.SubmodelElementValue;
 
 
-public class TemplateExpressionVisitor {
+/**
+ * Visitor for {@link TemplateExpression} trees.
+ *
+ * <p>The concrete {@code visit} methods default to dispatching to the closest matching supertype so that implementations only need to override the categories they care about.
+ *
+ * @param <T> the result type of the visit.
+ */
+public interface TemplateExpressionVisitor<T> {
 
-    public void visit(TemplateExpression expr) {
+    T visit(TemplateExpression expr) throws EnvironmentCommunicationException;
 
+
+    default T visit(UnconditionalFunction expr) throws EnvironmentCommunicationException {
+        return visit((TemplateExpression) expr);
     }
 
 
-    public void visit(AASReferenceFunction expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Value expr) throws EnvironmentCommunicationException {
+        return visit((TemplateExpression) expr);
     }
 
 
-    public void visit(AASServiceCall expr) {
-        visit((TemplateExpression) expr);
+    default T visit(AASReferenceFunction expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(AasContext expr) {
-        visit((TemplateExpression) expr);
+    default T visit(AASServiceCall expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Add expr) {
-        visit((TemplateExpression) expr);
+    default T visit(AasContext expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(And expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Add expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(AttributePathCombiner expr) {
-        visit((TemplateExpression) expr);
+    default T visit(And expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(AttributePathValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(AttributePathCombiner expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Avg expr) {
-        visit((TemplateExpression) expr);
+    default T visit(AttributePathValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(BooleanValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Avg expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Concat expr) {
-        visit((TemplateExpression) expr);
+    default T visit(BooleanValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(DateTimeValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Concat expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Day expr) {
-        visit((TemplateExpression) expr);
+    default T visit(DateTimeValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(Divide expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Day expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Equal expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Divide expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(GreaterThan expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Equal expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(GreaterThanEqual expr) {
-        visit((TemplateExpression) expr);
+    default T visit(GreaterThan expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Hours expr) {
-        visit((TemplateExpression) expr);
+    default T visit(GreaterThanEqual expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Id expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Hours expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(IdShortPathCombiner expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Id expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(IdShortPathValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(IdShortPathCombiner expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Integral expr) {
-        visit((TemplateExpression) expr);
+    default T visit(IdShortPathValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(LessThan expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Integral expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(LessThanEqual expr) {
-        visit((TemplateExpression) expr);
+    default T visit(LessThan expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Max expr) {
-        visit((TemplateExpression) expr);
+    default T visit(LessThanEqual expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Min expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Max expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Minutes expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Min expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Modulo expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Minutes expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Month expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Modulo expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Multiply expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Month expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(NamedArgumentFunction expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Multiply expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(NamedArgumentValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(NamedArgumentFunction expr) throws EnvironmentCommunicationException {
+        return visit((TemplateExpression) expr);
     }
 
 
-    public void visit(NegateBoolean expr) {
-        visit((TemplateExpression) expr);
+    default T visit(NamedArgumentValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(NegateNumber expr) {
-        visit((TemplateExpression) expr);
+    default T visit(NegateBoolean expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Now expr) {
-        visit((TemplateExpression) expr);
+    default T visit(NegateNumber expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(NumberValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Now expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Or expr) {
-        visit((TemplateExpression) expr);
+    default T visit(NumberValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(Seconds expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Or expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(StringValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Seconds expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(SubmodelElementValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(StringValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(Subtract expr) {
-        visit((TemplateExpression) expr);
+    default T visit(SubmodelElementValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
     }
 
 
-    public void visit(TernaryFunction expr) {
-        visit((TemplateExpression) expr);
+    default T visit(Subtract expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(TimeSeriesCombiner expr) {
-        visit((TemplateExpression) expr);
+    default T visit(TernaryFunction expr) throws EnvironmentCommunicationException {
+        return visit((TemplateExpression) expr);
     }
 
 
-    public void visit(TimeSeriesValue expr) {
-        visit((TemplateExpression) expr);
+    default T visit(TimeSeriesCombiner expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 
 
-    public void visit(Year expr) {
-        visit((TemplateExpression) expr);
+    default T visit(TimeSeriesValue expr) throws EnvironmentCommunicationException {
+        return visit((Value) expr);
+    }
+
+
+    default T visit(Year expr) throws EnvironmentCommunicationException {
+        return visit((UnconditionalFunction) expr);
     }
 }

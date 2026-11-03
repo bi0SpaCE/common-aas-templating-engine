@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.comparison;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -9,7 +10,7 @@ import java.util.List;
 public class GreaterThan extends ComparisonFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         super.validate(parameters);
         if (!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isDateTime)) {
             doThrow(parameters);
@@ -29,7 +30,7 @@ public class GreaterThan extends ComparisonFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -15,7 +16,7 @@ import java.util.function.Function;
 public class Integral extends AggregateFunction {
 
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         super.validate(parameters);
         if (
             // Time series needs to have Number in order to calc integral
@@ -53,7 +54,7 @@ public class Integral extends AggregateFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

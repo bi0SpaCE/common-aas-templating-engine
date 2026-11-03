@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.TimeSeriesValue;
@@ -13,7 +14,7 @@ import java.util.stream.IntStream;
 
 public class TimeSeriesCombiner extends CombinerFunction {
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         if (!IntStream.range(0, parameters.size())
                 .filter(n -> n % 2 == 1)
                 .mapToObj(parameters::get)
@@ -25,7 +26,7 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) {
+    public Value eval(EvaluationContext context, List<Value> parameters) {
         List<Map.Entry<Value, Value>> timeSeries = new ArrayList<>();
 
         for (int i = 0; i < parameters.size() - 1; i += 2) {
@@ -37,7 +38,7 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

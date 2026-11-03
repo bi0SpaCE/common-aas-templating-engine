@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.datetime;
 
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.LocalDateTime;
@@ -14,7 +15,7 @@ public class Year extends DateTimeFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }

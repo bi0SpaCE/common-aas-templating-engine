@@ -15,7 +15,7 @@ import java.util.List;
 
 public class AASReferenceFunction extends AASFunction {
     @Override
-    protected void validate(List<Value> parameters) {
+    public void validate(List<Value> parameters) {
         if (!(parameters.size() == 2 && parameters.get(0).isAasContext() && parameters.get(1).isAttributePath())) {
             doThrow(parameters);
         }
@@ -23,7 +23,7 @@ public class AASReferenceFunction extends AASFunction {
 
 
     @Override
-    protected Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
+    public Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
         AttributePathValue attributePath = parameters.get(1).asAttributePathConstant();
 
         try {
@@ -45,7 +45,7 @@ public class AASReferenceFunction extends AASFunction {
 
 
     @Override
-    public void accept(TemplateExpressionVisitor v) {
-        v.visit(this);
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
     }
 }
