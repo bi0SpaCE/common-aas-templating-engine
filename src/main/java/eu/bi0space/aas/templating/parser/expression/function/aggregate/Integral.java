@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.AbstractMap;
@@ -48,5 +49,11 @@ public class Integral extends AggregateFunction {
 
             return result;
         };
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

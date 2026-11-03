@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.comparison;
 
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
 import java.util.List;
@@ -24,5 +25,11 @@ public class GreaterThanEqual extends ComparisonFunction {
         else {
             return left.asLocalDateTime().isAfter(right.asLocalDateTime()) || left.asLocalDateTime().isEqual(right.asLocalDateTime());
         }
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

@@ -1,6 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -12,5 +13,11 @@ public class Now extends NullaryFunction {
     @Override
     protected DateTimeValue eval(EvaluationContext context, List<Value> parameters) {
         return new DateTimeValue(LocalDateTime.now());
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

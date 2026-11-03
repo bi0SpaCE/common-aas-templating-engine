@@ -1,6 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.function.unary;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -21,5 +22,11 @@ public class NegateBoolean extends UnaryFunction {
     @Override
     protected Value eval(EvaluationContext context, List<Value> parameters) {
         return new BooleanValue(!parameters.get(0).asBoolean());
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

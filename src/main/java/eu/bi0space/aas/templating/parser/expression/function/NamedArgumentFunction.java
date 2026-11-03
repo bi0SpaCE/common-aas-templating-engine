@@ -3,6 +3,7 @@ package eu.bi0space.aas.templating.parser.expression.function;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
@@ -23,6 +24,12 @@ public class NamedArgumentFunction extends Function {
             return new NamedArgumentValue(((StringValue) parameters.get(0)).value(), parameters.get(1).evaluate(context));
         }
         throw new MalformedTemplateExpressionException("NamedArgument malformed");
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 
 

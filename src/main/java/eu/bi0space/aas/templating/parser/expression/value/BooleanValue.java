@@ -1,5 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
+import eu.bi0space.aas.templating.parser.Visitor;
+
+
 public record BooleanValue(Boolean value) implements Value {
 
     public static BooleanValue parse(String string) {
@@ -24,4 +27,9 @@ public record BooleanValue(Boolean value) implements Value {
         return value;
     }
 
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
+    }
 }

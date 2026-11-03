@@ -8,6 +8,7 @@ import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AttributePathValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
@@ -74,5 +75,11 @@ public class AASServiceCall extends AASFunction {
         catch (ResourceNotFoundException e) {
             throw new MalformedTemplateExpressionException(String.format("Could not find reference %s", idShortPath), e);
         }
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

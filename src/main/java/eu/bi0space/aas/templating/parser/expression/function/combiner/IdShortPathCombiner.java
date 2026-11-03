@@ -2,6 +2,7 @@ package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathValue;
 
@@ -23,5 +24,11 @@ public class IdShortPathCombiner extends CombinerFunction {
                 IdShortPath.parse(parameters.stream()
                         .map(Value::asString)
                         .reduce("", (x, y) -> String.format("%s.%s", x, y))));
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

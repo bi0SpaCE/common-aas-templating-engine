@@ -1,6 +1,7 @@
 package eu.bi0space.aas.templating.parser.expression.value;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.parser.Visitor;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -48,5 +49,11 @@ public record DateTimeValue(LocalDateTime value) implements Value {
             throw new MalformedTemplateExpressionException(String.format("Cannot compare date time with %s", other.getClass().getSimpleName()));
         }
         return value.compareTo(other.asLocalDateTime());
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }

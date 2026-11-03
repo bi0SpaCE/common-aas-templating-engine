@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
+import eu.bi0space.aas.templating.parser.Visitor;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 
@@ -22,5 +23,11 @@ public class Avg extends AggregateFunction {
     @Override
     protected Function<List<Double>, Value> numberAggregateFunction() {
         return x -> new NumberValue(x.stream().reduce(Double::sum).map(n -> n / x.size()).orElseThrow());
+    }
+
+
+    @Override
+    public void accept(Visitor v) {
+        v.visit(this);
     }
 }
