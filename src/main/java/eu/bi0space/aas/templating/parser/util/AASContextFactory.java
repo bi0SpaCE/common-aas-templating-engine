@@ -1,12 +1,12 @@
 package eu.bi0space.aas.templating.parser.util;
 
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.Node;
 import eu.bi0space.aas.templating.parser.ast.KW_BATCH;
 import eu.bi0space.aas.templating.parser.ast.KW_DPP;
 import eu.bi0space.aas.templating.parser.ast.KW_PROCESS;
 import eu.bi0space.aas.templating.parser.ast.KW_THIS;
 import eu.bi0space.aas.templating.parser.ast.KW_VAR;
-import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.value.aas.AasContext;
 
 import java.util.Map;

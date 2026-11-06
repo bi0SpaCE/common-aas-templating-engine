@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 
 public class TernaryFunction extends Function {

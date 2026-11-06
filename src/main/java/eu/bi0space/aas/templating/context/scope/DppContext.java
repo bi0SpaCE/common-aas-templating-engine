@@ -1,16 +1,14 @@
 package eu.bi0space.aas.templating.context.scope;
 
-import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
-
-import java.time.Instant;
+import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 
 
 public class DppContext extends TemplateContext {
-    private final Reference dpp;
+    private final Submodel dpp;
 
 
-    public DppContext(Reference process, Reference batch, Instant batchStart, Instant batchEnd, double amountProduced, String unit, Reference dpp) {
-        super(process, batch, batchStart, batchEnd, amountProduced, unit);
+    public DppContext(Submodel process, Submodel batch, Submodel dpp) {
+        super(process, batch);
         this.dpp = dpp;
     }
 
@@ -21,21 +19,21 @@ public class DppContext extends TemplateContext {
 
 
     @Override
-    public Reference getSelf() {
+    public Submodel getSelf() {
         return getDpp();
     }
 
 
-    public Reference getDpp() {
+    public Submodel getDpp() {
         return dpp;
     }
 
 
     public static class Builder extends TemplateContext.Builder<Builder> {
-        private Reference dpp;
+        private Submodel dpp;
 
 
-        public Builder dpp(Reference dpp) {
+        public Builder dpp(Submodel dpp) {
             this.dpp = dpp;
             return this;
         }
@@ -43,7 +41,7 @@ public class DppContext extends TemplateContext {
 
         @Override
         public DppContext build() {
-            return new DppContext(process, batch, batchStart, batchEnd, amountProduced, unit, dpp);
+            return new DppContext(process, batch, dpp);
         }
     }
 }

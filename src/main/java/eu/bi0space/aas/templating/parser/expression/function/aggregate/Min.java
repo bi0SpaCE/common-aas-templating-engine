@@ -1,9 +1,9 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.LocalDateTime;
 import java.util.List;

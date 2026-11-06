@@ -1,9 +1,9 @@
 package eu.bi0space.aas.templating.parser.expression.value.aas;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 
 public record IdShortPathValue(IdShortPath value) implements Value {

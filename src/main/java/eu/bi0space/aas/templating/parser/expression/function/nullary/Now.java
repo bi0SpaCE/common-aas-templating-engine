@@ -1,10 +1,10 @@
 package eu.bi0space.aas.templating.parser.expression.function.nullary;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.LocalDateTime;
 import java.util.List;

@@ -1,11 +1,11 @@
 package eu.bi0space.aas.templating.parser.expression.function.combiner;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import eu.bi0space.aas.templating.parser.expression.value.aas.IdShortPathValue;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.util.List;
 

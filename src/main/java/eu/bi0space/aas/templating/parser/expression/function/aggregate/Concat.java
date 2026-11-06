@@ -1,9 +1,9 @@
 package eu.bi0space.aas.templating.parser.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.util.List;
 import java.util.function.BinaryOperator;

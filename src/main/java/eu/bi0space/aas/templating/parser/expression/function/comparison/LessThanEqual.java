@@ -1,8 +1,8 @@
 package eu.bi0space.aas.templating.parser.expression.function.comparison;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.util.List;
 

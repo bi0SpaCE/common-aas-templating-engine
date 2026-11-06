@@ -3,9 +3,7 @@ package eu.bi0space.aas.templating.context;
 import de.fraunhofer.iosb.ilt.faaast.service.ServiceContext;
 import de.fraunhofer.iosb.ilt.faaast.service.assetconnection.AssetConnectionException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import de.fraunhofer.iosb.ilt.faaast.service.model.api.modifier.QueryModifier;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
-import de.fraunhofer.iosb.ilt.faaast.service.model.exception.PersistenceException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
@@ -24,6 +22,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Qualifiable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
+import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.slf4j.Logger;
@@ -70,19 +69,19 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     @Override
     public Value getFromProcess(Reference reference, String field)
-            throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         return resolve(reference, templateContext.getProcess(), field);
     }
 
     @Override
     public Value getFromBatch(Reference reference, String field)
-            throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         return resolve(reference, templateContext.getBatch(), field);
     }
 
     @Override
     public Value getFromDPP(Reference reference, String field)
-            throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
         if (templateContext instanceof DppContext dppContext) {
             return resolve(reference, dppContext.getDpp(), field);
         }
@@ -92,7 +91,7 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     @Override
     public Value getFromSelf(Reference reference, String field)
-            throws ResourceNotFoundException, PersistenceException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         return resolve(reference, templateContext.getSelf(), field);
     }
 
@@ -119,15 +118,13 @@ public class EvaluationContextImpl implements EvaluationContext {
         throw new TemplatingEngineException(String.format("Operation provider not found: %s", serviceIdentifier));
     }
 
-    private Value resolve(Reference reference, Reference root, String field)
-            throws PersistenceException, ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, root);
+    private Value resolve(Reference reference, Submodel submodel, String field)
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+        LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
         if (transitiveValueCache.containsKey(new ReferenceFieldTuple(reference, field))) {
             return transitiveValueCache.get(new ReferenceFieldTuple(reference, field));
         }
-        Referable rootReferable = serviceContext.getPersistence()
-                .getSubmodel(ReferenceHelper.getEffectiveKey(root).getValue(), QueryModifier.MINIMAL);
-        Referable resolved = EnvironmentHelper.resolve(reference, rootReferable);
+        Referable resolved = EnvironmentHelper.resolve(reference, submodel);
 
         if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
             Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().get(0).getValue());
