@@ -1,5 +1,6 @@
 package eu.bi0space.aas.templating.parser;
 
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.ast.AASReference;
 import eu.bi0space.aas.templating.parser.ast.AdditiveExpression;
 import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
@@ -28,7 +29,6 @@ import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
 import eu.bi0space.aas.templating.parser.ast.TimeSeries;
 import eu.bi0space.aas.templating.parser.ast.TimeSeriesItem;
 import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
-import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
 import eu.bi0space.aas.templating.parser.expression.function.Function;
 import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
