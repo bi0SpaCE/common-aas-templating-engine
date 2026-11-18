@@ -14,7 +14,7 @@ import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.parser.expression.value.OtherValue;
 import eu.bi0space.aas.templating.parser.expression.value.Value;
 import org.eclipse.digitaltwin.aas4j.v3.model.HasSemantics;
 import org.eclipse.digitaltwin.aas4j.v3.model.Key;
@@ -132,12 +132,13 @@ public class EvaluationContextImpl implements EvaluationContext {
             return evaluated;
         }
 
-        return new StringValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
+        return new OtherValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
     }
 
     private Value evaluate(String templateExpression) throws EnvironmentCommunicationException {
         return new TemplatingEngine(this).evaluate(templateExpression);
     }
+    // TODO internal value types (aas context, attributePath, id short path) -> package value.internal
 
     private boolean hasSingleQualifierWithSemanticId(Referable referable, String semanticId) {
         return referable instanceof Qualifiable qualifiable
