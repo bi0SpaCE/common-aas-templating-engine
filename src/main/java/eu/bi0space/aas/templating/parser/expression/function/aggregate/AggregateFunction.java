@@ -18,13 +18,6 @@ public abstract class AggregateFunction extends UnconditionalFunction {
 
     @Override
     public void validate(List<Value> parameters) {
-        // Only support aggregation of  time series if they have the same type
-        if (!parameters.stream().allMatch(p -> !p.isTimeSeries() ||
-                p.asTimeSeries().values().stream()
-                        .map(Object::getClass)
-                        .distinct().count() == 1)) {
-            doThrow(parameters);
-        }
     }
 
     @Override
@@ -63,7 +56,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
     }
 
     private Number aggregateTimeSeries(Value constant) {
-        Map<DateTimeValue, Value> ts = constant.asTimeSeries();
+        Map<DateTimeValue, Double> ts = constant.asTimeSeries();
         return timeSeriesAggregateFunction().apply(ts);
     }
 
@@ -85,7 +78,7 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         throw new UnsupportedOperationException(String.format("%s does not support datetime", this.getClass().getSimpleName()));
     }
 
-    protected <T extends Value> Function<Map<DateTimeValue, T>, Number> timeSeriesAggregateFunction() {
+    protected Function<Map<DateTimeValue, Double>, Number> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
     }
 

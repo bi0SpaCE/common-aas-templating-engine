@@ -40,6 +40,7 @@ TOKEN :
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
   | <NUMBER : ("-")? ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
   | <INTEGER : ("-")? "0" | ["1"-"9"] (["0"-"9"])*>
+  | <ARRAY_INDEX : "[" <INTEGER> "]">
   | <STRING : "'" (~["'"])* "'">
   | <DATETIME : <DATE> "T" <TIME> "Z">
   | <DATE :  ["0"-"9"]["0"-"9"]["0"-"9"]["0"-"9"] "-" ["0"-"1"]["0"-"9"] "-" ["0"-"3"]["0"-"9"]>
@@ -131,11 +132,12 @@ PrimaryExpression :
   | <LPAREN> Expression <RPAREN>
 ;
 
+// TODO make AttributePath optional?
 AASReference :
     <DOLLAR_BRACE> AASContext <COLON> AttributePath <RBRACE>
 ;
 
-// TODO remove self-referential DPP context (covered by "this")? what is "var"?
+// TODO remove self-referential DPP context (covered by "this")? what is "var"? --> Maybe dpp = batchDpp when creating instanceDpp?
 AASContext :
     <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR>
 ;
@@ -143,7 +145,7 @@ AASContext :
 ServiceCall :
     <SERVICE_PREFIX>
         <IDENTIFIER> <LPAREN> [ NamedArgumentList ] <RPAREN>
-        <COLON> AttributePath
+        [ <COLON> AttributePath ]
     <RBRACE>
 ;
 
@@ -211,7 +213,7 @@ TimeSeries :
     <RBRACKET>
 ;
 
-TimeSeriesItem : <LPAREN> (<NUMBER> | <INTEGER> | <DATETIME>) <COMMA> Constant <RPAREN> ;
+TimeSeriesItem : <LPAREN> <DATETIME> <COMMA> (<NUMBER> | <INTEGER>) <RPAREN> ;
 
 PathSegment :
     <IDENTIFIER> ( <LBRACKET> ( <INTEGER> | <IDENTIFIER> ) <RBRACKET> )*

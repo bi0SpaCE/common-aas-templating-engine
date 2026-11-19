@@ -3,6 +3,10 @@
 ## Overview
 This grammar defines the AAS (Asset Administration Shell) templating language for parsing expressions at runtime.
 
+> [!NOTE]
+> please refer to the [grammar file](src/main/congocc/grammar.ccc) for the current version.
+
+
 ## Syntax Definition
 
 ### Expression Rules

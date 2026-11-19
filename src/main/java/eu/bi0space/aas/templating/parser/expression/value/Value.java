@@ -110,7 +110,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default Map<DateTimeValue, Value> asTimeSeries() {
+    default Map<DateTimeValue, Double> asTimeSeries() {
         return doThrow("Time Series");
     }
 

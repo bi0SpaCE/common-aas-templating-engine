@@ -88,9 +88,9 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testTimeSeries() throws EnvironmentCommunicationException {
-        Map<DateTimeValue, NumberValue> expected = Map.ofEntries(
-                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-01T00:00:00")), new NumberValue(42.)),
-                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-31T00:00:00")), new NumberValue(0.0)));
+        Map<DateTimeValue, Double> expected = Map.ofEntries(
+                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-01T00:00:00")), 42.),
+                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-31T00:00:00")), 0.0));
 
         assertEquals(expected, eval("[(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)]"));
     }

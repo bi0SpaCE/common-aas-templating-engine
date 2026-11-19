@@ -24,15 +24,24 @@ public class AASServiceCall extends AASFunction {
 
     @Override
     public void validate(List<Value> parameters) {
-        // StringConstant (NamedArgumentConstant)* AttributePathConstant
-        if (parameters.size() < 2 ||
+        // StringConstant (NamedArgumentConstant)* (AttributePathConstant)
+        int namedArgumentsEnd = parameters.size();
+
+        if (namedArgumentsEnd > 1) {
+            Value last = parameters.get(namedArgumentsEnd - 1);
+            if (last.isString() || last.isAttributePath()) {
+                namedArgumentsEnd--;
+            }
+        }
+
+        if (parameters.isEmpty() ||
                 !parameters.get(0).isString() ||
-                !parameters.get(parameters.size() - 1).isAttributePath() ||
-                (parameters.size() != 2 && !parameters.subList(1, parameters.size() - 1).stream().allMatch(Value::isNamedArgument))) {
+                !parameters.subList(1, namedArgumentsEnd)
+                        .stream()
+                        .allMatch(Value::isNamedArgument)) {
             doThrow(parameters);
         }
     }
-
 
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
@@ -42,13 +51,12 @@ public class AASServiceCall extends AASFunction {
         if (parameters.size() > 2) {
             namedArguments = parameters.subList(1, parameters.size() - 1).stream()
                     .map(Value::asNamedArgumentValue)
-                    .map(na -> Map.entry(na.string(), na.constant().toString()))
+                    .map(na -> Map.entry(na.string(), na.constant().value().toString()))
                     .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         }
-
-        Value result;
         try {
-            result = context.invoke(identifier, namedArguments);
+            Value result = context.invoke(identifier, namedArguments);
+            return result;
         }
         catch (ResourceNotFoundException | AmbiguousElementException e) {
             throw new EnvironmentCommunicationException(String.format("AAS service call to %s with arguments %s failed.", identifier, namedArguments), e);
@@ -56,19 +64,6 @@ public class AASServiceCall extends AASFunction {
         catch (TemplatingEngineException e) {
             throw new RuntimeException(e);
         }
-        SubmodelElement targetSubmodelElement;
-        if (!attributePath.idShortPath().isEmpty()) {
-            // If user tries to access idShortPath of non-list/collection submodel element:
-            if (!result.isSubmodelElement() || (!(result.asSubmodelElement() instanceof SubmodelElementCollection) || !(result.asSubmodelElement() instanceof SubmodelElementList))) {
-                throw new IllegalStateException("Tried to get attribute of non-SubmodelElement{List,Collection}");
-            }
-            targetSubmodelElement = retrieve(result.asSubmodelElement(), attributePath.idShortPath());
-        }
-        else {
-            return result;
-        }
-
-        return getAndCast(targetSubmodelElement, attributePath.attributeName());
     }
 
     private SubmodelElement retrieve(SubmodelElement resultingElements, IdShortPath idShortPath) {

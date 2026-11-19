@@ -32,13 +32,13 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) {
-        Map<DateTimeValue, Value> timeSeries = new HashMap<>();
+        Map<DateTimeValue, Double> timeSeries = new HashMap<>();
 
         for (int i = 0; i < parameters.size() - 1; i += 2) {
-            timeSeries.put((DateTimeValue) parameters.get(i), parameters.get(i + 1));
+            timeSeries.put((DateTimeValue) parameters.get(i), parameters.get(i + 1).asNumber().doubleValue());
         }
 
-        return new TimeSeriesValue<>(timeSeries);
+        return new TimeSeriesValue(timeSeries);
     }
 
     @Override

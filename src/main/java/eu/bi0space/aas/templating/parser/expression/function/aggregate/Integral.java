@@ -18,18 +18,15 @@ public class Integral extends AggregateFunction {
     @Override
     public void validate(List<Value> parameters) {
         super.validate(parameters);
-        if (
-            // Time series needs to have Number in order to calc integral
-                (parameters.get(0).isTimeSeries() &&
-                        !parameters.get(0).asTimeSeries().values().stream().allMatch(Value::isNumber))) {
+        if (parameters.size() != 1 || !parameters.get(0).isTimeSeries()) {
             doThrow(parameters);
         }
     }
 
     @Override
-    protected <T extends Value> Function<Map<DateTimeValue, T>, Number> timeSeriesAggregateFunction() {
+    protected Function<Map<DateTimeValue, Double>, Number> timeSeriesAggregateFunction() {
         return ts -> {
-            List<Map.Entry<DateTimeValue, T>> sortedTs = ts.entrySet().stream()
+            List<Map.Entry<DateTimeValue, Double>> sortedTs = ts.entrySet().stream()
                     .sorted((x, y) -> x.getKey().compareTo(y.getKey()))
                     .toList();
 
@@ -42,7 +39,7 @@ public class Integral extends AggregateFunction {
                 var tZero = sortedTs.get(i);
                 var tOne = sortedTs.get(i + 1);
                 double x = (tOne.getKey().distanceTo(tZero.getKey())) / totalTime;
-                double y = (tOne.getValue().asNumber().doubleValue() + tZero.getValue().asNumber().doubleValue()) / 2.0;
+                double y = (tOne.getValue() + tZero.getValue()) / 2.0;
                 result += x * y;
             }
 
