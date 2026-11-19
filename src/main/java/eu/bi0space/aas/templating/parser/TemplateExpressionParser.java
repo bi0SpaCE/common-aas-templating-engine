@@ -59,12 +59,10 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     private TemplateExpression currentExpression;
 
-
     public TemplateExpressionParser(String expressionString) {
         this.grammarParser = new GrammarParser(expressionString);
         grammarParser.Expression();
     }
-
 
     /**
      * Top-down translation of the congo-cc AST to the local AST, containing evaluation logic.
@@ -80,7 +78,6 @@ public class TemplateExpressionParser extends Node.Visitor {
         return currentExpression;
     }
 
-
     private void addToCurrentExpression(TemplateExpression toAdd) {
         if (currentExpression == null) {
             currentExpression = toAdd;
@@ -89,7 +86,6 @@ public class TemplateExpressionParser extends Node.Visitor {
             currentExpression.addParameter(toAdd);
         }
     }
-
 
     public void visit(TernaryExpression node) {
         // Condition ? FirstOption : SecondOption
@@ -114,16 +110,13 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(ternaryFunction);
     }
 
-
     public void visit(OrExpression node) {
         delimitedNode(node, new Or());
     }
 
-
     public void visit(AndExpression node) {
         delimitedNode(node, new And());
     }
-
 
     public void visit(RelationalExpression node) {
         if (node.children().size() != 1 && node.children().size() != 3) {
@@ -132,22 +125,18 @@ public class TemplateExpressionParser extends Node.Visitor {
         delimitedNode(node, getFor(node.get(1)));
     }
 
-
     public void visit(AdditiveExpression node) {
         stepDown(node);
     }
-
 
     public void visit(MultiplicativeExpression node) {
         stepDown(node);
     }
 
-
     private void stepDown(Node node) {
         List<Node> children = node.children();
         calcRec(children.subList(0, children.size() - 2), children.get(children.size() - 2), children.get(children.size() - 1));
     }
-
 
     private void calcRec(List<Node> left, Node operator, Node right) {
         TemplateExpression templateExpression = getFor(operator);
@@ -166,7 +155,6 @@ public class TemplateExpressionParser extends Node.Visitor {
         currentExpression = previousExpression;
         addToCurrentExpression(templateExpression);
     }
-
 
     public void visit(UnaryExpression node) {
         if (node.children().size() == 1) {
@@ -198,14 +186,14 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(unaryExpression);
     }
 
-
     public void visit(ServiceCall node) {
         // ${service: identifier ( NamedArgumentList ) : AttributePath }
         //     0          1      2        3          4 5     6         7
         // ${service: identifier ( ) : AttributePath }
         //     0          1      2 3 4      5        6
+        // ${service: identifier ( ) }
+        //     0          1      2 3 4
         int nChildren = node.children().size();
-        boolean hasArgumentList = nChildren == 8;
 
         TemplateExpression previousExpression = currentExpression;
 
@@ -215,18 +203,19 @@ public class TemplateExpressionParser extends Node.Visitor {
         // Identifier
         visit(node.get(1));
 
-        if (hasArgumentList) {
-            visit(node.get(3));
-            visit(node.get(6));
+        int i = 3;
+        while (node.get(i) instanceof NamedArgument namedArgument) {
+            visit(namedArgument);
+            i++;
         }
-        else {
-            visit(node.get(5));
+
+        if (node.get(nChildren - 2) instanceof AttributePath attributePath) {
+            visit(attributePath);
         }
 
         currentExpression = previousExpression;
         addToCurrentExpression(aasServiceCall);
     }
-
 
     public void visit(AASReference node) {
         // ${ context : AttributePath }
@@ -243,11 +232,9 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(aasReferenceFunction);
     }
 
-
     public void visit(FunctionCall node) {
         throw new UnsupportedOperationException("Don't remember what this was for...");
     }
-
 
     public void visit(DateTimeBuiltIn node) {
         // FUN ( EXP )
@@ -263,14 +250,12 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(builtInDateTimeFunction);
     }
 
-
     public void visit(NullaryBuiltIn node) {
         // FUN (  )
         //  0  1  2
         Function builtInNullaryFunction = BuiltInFunctionFactory.getFor(node.get(0));
         addToCurrentExpression(builtInNullaryFunction);
     }
-
 
     public void visit(AggregateBuiltIn node) {
         // FUN ( EXP )
@@ -286,7 +271,6 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(builtInAggregateFunction);
     }
 
-
     public void visit(NamedArgument node) {
         TemplateExpression previousExpression = currentExpression;
 
@@ -300,7 +284,6 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(namedArgumentFunction);
     }
 
-
     public void visit(AttributePath node) {
         TemplateExpression previousExpression = currentExpression;
 
@@ -312,11 +295,9 @@ public class TemplateExpressionParser extends Node.Visitor {
         addToCurrentExpression(attributePathCombiner);
     }
 
-
     public void visit(IdShortPath node) {
         delimitedNode(node, getFor(node.get(1)));
     }
-
 
     public void visit(TimeSeries node) {
         TemplateExpression previousExpression = currentExpression;
@@ -332,7 +313,6 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     }
 
-
     public void visit(TimeSeriesItem node) {
         // ( INT , NUM )
         // 0  1  2  3  4
@@ -340,41 +320,33 @@ public class TemplateExpressionParser extends Node.Visitor {
         visit(node.get(3));
     }
 
-
     public void visit(NUMBER node) {
         addToCurrentExpression(NumberValue.parseDouble(node.toString()));
     }
-
 
     public void visit(INTEGER node) {
         addToCurrentExpression(NumberValue.parseLong(node.toString()));
     }
 
-
     public void visit(STRING node) {
         addToCurrentExpression(new StringValue(node.toString().substring(1, node.toString().length() - 1)));
     }
-
 
     public void visit(DATETIME node) {
         addToCurrentExpression(DateTimeValue.parseLocalDateTime(node.toString()));
     }
 
-
     public void visit(IDENTIFIER node) {
         addToCurrentExpression(new StringValue(node.toString()));
     }
-
 
     public void visit(KW_FALSE node) {
         addToCurrentExpression(BooleanValue.FALSE());
     }
 
-
     public void visit(KW_TRUE node) {
         addToCurrentExpression(BooleanValue.TRUE());
     }
-
 
     private void delimitedNode(Node node, TemplateExpression templateExpression) {
         TemplateExpression previousExpression = currentExpression;

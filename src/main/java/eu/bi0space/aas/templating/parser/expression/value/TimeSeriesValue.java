@@ -18,6 +18,10 @@ import java.util.Map;
 
 public record TimeSeriesValue(Map<DateTimeValue, Double> value) implements Value {
 
+    public TimeSeriesValue() {
+        this(Map.of());
+    }
+
     @Override
     public boolean isTimeSeries() {
         return true;
