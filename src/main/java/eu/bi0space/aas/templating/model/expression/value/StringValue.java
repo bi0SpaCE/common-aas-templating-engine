@@ -1,0 +1,32 @@
+package eu.bi0space.aas.templating.model.expression.value;
+
+import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+
+
+public record StringValue(String value) implements Value {
+    @Override
+    public boolean isString() {
+        return true;
+    }
+
+
+    @Override
+    public String asString() {
+        return value;
+    }
+
+    @Override
+    public AttributePathValue asAttributePathConstant() {
+        return new AttributePathValue(IdShortPath.parse(value), null);
+    }
+
+
+
+    @Override
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
+    }
+}

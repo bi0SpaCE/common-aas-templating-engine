@@ -2,6 +2,7 @@ package eu.bi0space.aas.templating.parser;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.parser.ast.AASReference;
+import eu.bi0space.aas.templating.parser.ast.ARRAY_INDEX;
 import eu.bi0space.aas.templating.parser.ast.AdditiveExpression;
 import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.AndExpression;
@@ -19,6 +20,7 @@ import eu.bi0space.aas.templating.parser.ast.MINUS;
 import eu.bi0space.aas.templating.parser.ast.MultiplicativeExpression;
 import eu.bi0space.aas.templating.parser.ast.NUMBER;
 import eu.bi0space.aas.templating.parser.ast.NamedArgument;
+import eu.bi0space.aas.templating.parser.ast.NamedArgumentList;
 import eu.bi0space.aas.templating.parser.ast.NullaryBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.OrExpression;
 import eu.bi0space.aas.templating.parser.ast.RelationalExpression;
@@ -29,28 +31,32 @@ import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
 import eu.bi0space.aas.templating.parser.ast.TimeSeries;
 import eu.bi0space.aas.templating.parser.ast.TimeSeriesItem;
 import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
-import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.function.Function;
-import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
-import eu.bi0space.aas.templating.parser.expression.function.TernaryFunction;
-import eu.bi0space.aas.templating.parser.expression.function.aas.AASReferenceFunction;
-import eu.bi0space.aas.templating.parser.expression.function.aas.AASServiceCall;
-import eu.bi0space.aas.templating.parser.expression.function.combiner.AttributePathCombiner;
-import eu.bi0space.aas.templating.parser.expression.function.combiner.TimeSeriesCombiner;
-import eu.bi0space.aas.templating.parser.expression.function.logical.And;
-import eu.bi0space.aas.templating.parser.expression.function.logical.Or;
-import eu.bi0space.aas.templating.parser.expression.function.unary.NegateBoolean;
-import eu.bi0space.aas.templating.parser.expression.function.unary.NegateNumber;
-import eu.bi0space.aas.templating.parser.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
-import eu.bi0space.aas.templating.parser.expression.value.StringValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.function.Function;
+import eu.bi0space.aas.templating.model.expression.function.NamedArgumentFunction;
+import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.function.aas.AASReferenceFunction;
+import eu.bi0space.aas.templating.model.expression.function.aas.AASServiceCall;
+import eu.bi0space.aas.templating.parser.combiner.AttributePathCombiner;
+import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
+import eu.bi0space.aas.templating.parser.combiner.TimeSeriesCombiner;
+import eu.bi0space.aas.templating.model.expression.function.logical.And;
+import eu.bi0space.aas.templating.model.expression.function.logical.Or;
+import eu.bi0space.aas.templating.model.expression.function.unary.NegateBoolean;
+import eu.bi0space.aas.templating.model.expression.function.unary.NegateNumber;
+import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.value.NumberValue;
+import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.util.AASContextFactory;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static eu.bi0space.aas.templating.parser.util.OperatorExpressionFactory.getFor;
+import static java.util.Optional.ofNullable;
 
 
 public class TemplateExpressionParser extends Node.Visitor {
@@ -90,39 +96,41 @@ public class TemplateExpressionParser extends Node.Visitor {
     public void visit(TernaryExpression node) {
         // Condition ? FirstOption : SecondOption
         //     0     1     2       3      4
-
-        TemplateExpression previousExpression = currentExpression;
-
-        TernaryFunction ternaryFunction = new TernaryFunction();
-        currentExpression = ternaryFunction;
-        visit(node.get(0));
-
-        int size = node.size();
-        if (size > 1 && size != 5) {
-            throw new MalformedTemplateExpressionException("Ternary expression must have exactly 5 children.");
-        }
-        if (size == 5) {
-            visit(node.get(2));
-            visit(node.get(4));
+        if (node.size() == 1) {
+            visit(node.getFirst());
+            return;
         }
 
-        currentExpression = previousExpression;
-        addToCurrentExpression(ternaryFunction);
+        baitAndSwitch(new TernaryFunction(), node.childrenOfType(OrExpression.class));
     }
 
     public void visit(OrExpression node) {
+        if (node.size() == 1) {
+            visit(node.getFirst());
+            return;
+        }
         delimitedNode(node, new Or());
     }
 
     public void visit(AndExpression node) {
+        if (node.size() == 1) {
+            visit(node.getFirst());
+            return;
+        }
         delimitedNode(node, new And());
     }
 
     public void visit(RelationalExpression node) {
-        if (node.children().size() != 1 && node.children().size() != 3) {
+        if (node.size() == 1) {
+            visit(node.getFirst());
+            return;
+        }
+        if (node.size() != 3) {
             throw new MalformedTemplateExpressionException("RelationExpression malformed. Can only have one or two operands");
         }
-        delimitedNode(node, getFor(node.get(1)));
+        else {
+            delimitedNode(node, getFor(node.get(1)));
+        }
     }
 
     public void visit(AdditiveExpression node) {
@@ -135,7 +143,13 @@ public class TemplateExpressionParser extends Node.Visitor {
 
     private void stepDown(Node node) {
         List<Node> children = node.children();
-        calcRec(children.subList(0, children.size() - 2), children.get(children.size() - 2), children.get(children.size() - 1));
+
+        if (node.size() == 1) {
+            visit(node.getFirst());
+        }
+        else {
+            calcRec(children.subList(0, children.size() - 2), children.get(children.size() - 2), children.getLast());
+        }
     }
 
     private void calcRec(List<Node> left, Node operator, Node right) {
@@ -145,10 +159,10 @@ public class TemplateExpressionParser extends Node.Visitor {
         currentExpression = templateExpression;
 
         if (left.size() > 1) {
-            calcRec(left.subList(0, left.size() - 2), left.get(left.size() - 2), left.get(left.size() - 1));
+            calcRec(left.subList(0, left.size() - 2), left.get(left.size() - 2), left.getLast());
         }
         else {
-            visit(left.get(0));
+            visit(left.getFirst());
         }
         visit(right);
 
@@ -157,21 +171,19 @@ public class TemplateExpressionParser extends Node.Visitor {
     }
 
     public void visit(UnaryExpression node) {
-        if (node.children().size() == 1) {
+        if (node.size() == 1) {
             visit(node.getFirstChild());
             return;
         }
-        else if (node.children().size() != 2) {
+        else if (node.size() != 2) {
             throw new MalformedTemplateExpressionException("UnaryExpression malformed. Must be <!|-|~> <EXP>");
         }
 
-        TemplateExpression previousExpression = currentExpression;
-        TemplateExpression unaryExpression;
         if (node.getFirstChild() instanceof BANG) {
-            unaryExpression = new NegateBoolean();
+            baitAndSwitch(new NegateBoolean(), node.getLastChild());
         }
         else if (node.getFirstChild() instanceof MINUS) {
-            unaryExpression = new NegateNumber();
+            baitAndSwitch(new NegateNumber(), node.getLastChild());
         }
         else if (node.getFirstChild() instanceof TILDE) {
             throw new UnsupportedOperationException("Not implemented");
@@ -179,81 +191,37 @@ public class TemplateExpressionParser extends Node.Visitor {
         else {
             throw new MalformedTemplateExpressionException(String.format("UnaryExpression encountered unknown operator: %s", node.get(1).toString()));
         }
-        currentExpression = unaryExpression;
-        visit(node.getLastChild());
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(unaryExpression);
     }
 
     public void visit(ServiceCall node) {
-        // ${service: identifier ( NamedArgumentList ) : AttributePath }
-        //     0          1      2        3          4 5     6         7
-        // ${service: identifier ( ) : AttributePath }
-        //     0          1      2 3 4      5        6
-        // ${service: identifier ( ) }
-        //     0          1      2 3 4
-        int nChildren = node.children().size();
+        List<Node> toVisit = new ArrayList<>();
+        toVisit.add(node.firstChildOfType(IDENTIFIER.class));
+        ofNullable(node.firstChildOfType(NamedArgumentList.class)).map(toVisit::add);
+        ofNullable(node.firstChildOfType(AttributePath.class)).map(toVisit::add);
 
-        TemplateExpression previousExpression = currentExpression;
-
-        AASServiceCall aasServiceCall = new AASServiceCall();
-        currentExpression = aasServiceCall;
-
-        // Identifier
-        visit(node.get(1));
-
-        int i = 3;
-        while (node.get(i) instanceof NamedArgument namedArgument) {
-            visit(namedArgument);
-            i++;
-        }
-
-        if (node.get(nChildren - 2) instanceof AttributePath attributePath) {
-            visit(attributePath);
-        }
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(aasServiceCall);
+        baitAndSwitch(new AASServiceCall(), toVisit);
     }
 
     public void visit(AASReference node) {
-        // ${ context : AttributePath }
-        //  0    1    2       3       4
-        TemplateExpression previousExpression = currentExpression;
-
-        AASReferenceFunction aasReferenceFunction = new AASReferenceFunction();
-        currentExpression = aasReferenceFunction;
-
-        addToCurrentExpression(AASContextFactory.getFor(node.get(1)));
-        visit(node.get(3));
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(aasReferenceFunction);
+        baitAndSwitch(new AASReferenceFunction(), List.of(AASContextFactory.getFor(node.get(1))), node.childrenOfType(AttributePath.class));
     }
 
     public void visit(FunctionCall node) {
         throw new UnsupportedOperationException("Don't remember what this was for...");
     }
 
+    public void visit(ARRAY_INDEX node) {
+        addToCurrentExpression(NumberValue.parseInt(node.toString().substring(1, node.toString().length() - 1)));
+    }
+
     public void visit(DateTimeBuiltIn node) {
-        // FUN ( EXP )
-        //  0  1  2  3
-        TemplateExpression previousExpression = currentExpression;
-
-        Function builtInDateTimeFunction = BuiltInFunctionFactory.getFor(node.get(0));
-        currentExpression = builtInDateTimeFunction;
-
-        visit(node.get(2));
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(builtInDateTimeFunction);
+        baitAndSwitch(BuiltInFunctionFactory.getFor(node.getFirst()), node.get(2));
     }
 
     public void visit(NullaryBuiltIn node) {
         // FUN (  )
         //  0  1  2
-        Function builtInNullaryFunction = BuiltInFunctionFactory.getFor(node.get(0));
+        Function builtInNullaryFunction = BuiltInFunctionFactory.getFor(node.getFirst());
         addToCurrentExpression(builtInNullaryFunction);
     }
 
@@ -290,13 +258,20 @@ public class TemplateExpressionParser extends Node.Visitor {
         AttributePathCombiner attributePathCombiner = new AttributePathCombiner();
         currentExpression = attributePathCombiner;
         visit(node.get(0));
-        visit(node.get(2));
+        if (node.size() > 2) {
+            visit(node.get(2));
+        }
         currentExpression = previousExpression;
         addToCurrentExpression(attributePathCombiner);
     }
 
     public void visit(IdShortPath node) {
-        delimitedNode(node, getFor(node.get(1)));
+        if (node.size() == 1) {
+            delimitedNode(node, new IdShortPathCombiner());
+        }
+        else {
+            delimitedNode(node, getFor(node.get(1)));
+        }
     }
 
     public void visit(TimeSeries node) {
@@ -349,18 +324,29 @@ public class TemplateExpressionParser extends Node.Visitor {
     }
 
     private void delimitedNode(Node node, TemplateExpression templateExpression) {
-        TemplateExpression previousExpression = currentExpression;
-        currentExpression = templateExpression;
-
-        int size = node.size();
-        if (size % 2 == 0) {
+        if (node.size() % 2 == 0) {
             throw new MalformedTemplateExpressionException("Expression malformed. Must be <EXP> <DELIM> <EXP> <DELIM> ...");
         }
-
-        for (int i = 0; i < size; i += 2) {
-            visit(node.get(i));
-        }
-        currentExpression = previousExpression;
-        addToCurrentExpression(templateExpression);
+        baitAndSwitch(templateExpression, IntStream.range(0, node.size()).filter(n -> n % 2 == 0).mapToObj(node::get).toList());
     }
+
+    private void baitAndSwitch(TemplateExpression expression, Node toVisit) {
+        baitAndSwitch(expression, List.of(toVisit));
+    }
+
+    private void baitAndSwitch(TemplateExpression expression, List<? extends Node> toVisit) {
+        baitAndSwitch(expression, List.of(), toVisit);
+    }
+
+    private void baitAndSwitch(TemplateExpression expression, List<TemplateExpression> visitedToAdd, List<? extends Node> toVisit) {
+        TemplateExpression previousExpression = currentExpression;
+        currentExpression = expression;
+
+        visitedToAdd.forEach(this::addToCurrentExpression);
+        toVisit.forEach(this::visit);
+
+        currentExpression = previousExpression;
+        addToCurrentExpression(expression);
+    }
+
 }

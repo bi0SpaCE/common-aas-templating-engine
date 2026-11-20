@@ -6,6 +6,7 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
+import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReflectionHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
@@ -14,8 +15,9 @@ import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.parser.expression.value.OtherValue;
-import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.value.OtherValue;
+import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.HasSemantics;
 import org.eclipse.digitaltwin.aas4j.v3.model.Key;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
@@ -23,6 +25,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.Qualifiable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.slf4j.Logger;
@@ -121,24 +124,32 @@ public class EvaluationContextImpl implements EvaluationContext {
     private Value resolve(Reference reference, Submodel submodel, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
-        if (transitiveValueCache.containsKey(new ReferenceFieldTuple(reference, field))) {
-            return transitiveValueCache.get(new ReferenceFieldTuple(reference, field));
+        Reference referenceWithParent = ReferenceBuilder.forSubmodel(submodel, IdShortPath.fromReference(reference).getElements().toArray(String[]::new));
+
+        if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
+            return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));
         }
-        Referable resolved = EnvironmentHelper.resolve(reference, submodel);
+        Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
 
         if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
-            Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().get(0).getValue());
-            transitiveValueCache.put(new ReferenceFieldTuple(reference, field), evaluated);
+            Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().getFirst().getValue());
+            transitiveValueCache.put(new ReferenceFieldTuple(referenceWithParent, field), evaluated);
             return evaluated;
         }
 
-        return new OtherValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
+        if (field != null) {
+            return new OtherValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
+        }
+
+        if (resolved instanceof SubmodelElement submodelElement) {
+            return new SubmodelElementValue(submodelElement);
+        }
+        return new OtherValue(resolved);
     }
 
     private Value evaluate(String templateExpression) throws EnvironmentCommunicationException {
         return new TemplatingEngine(this).evaluate(templateExpression);
     }
-    // TODO internal value types (aas context, attributePath, id short path) -> package value.internal
 
     private boolean hasSingleQualifierWithSemanticId(Referable referable, String semanticId) {
         return referable instanceof Qualifiable qualifiable

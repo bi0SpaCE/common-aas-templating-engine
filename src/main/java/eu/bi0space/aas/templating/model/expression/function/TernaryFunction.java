@@ -1,0 +1,29 @@
+package eu.bi0space.aas.templating.model.expression.function;
+
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+
+
+public class TernaryFunction extends Function {
+
+    public TemplateExpression getCondition() {
+        return getParameters().get(0);
+    }
+
+
+    public TemplateExpression getFirstOption() {
+        return getParameters().get(1);
+    }
+
+
+    public TemplateExpression getSecondOption() {
+        return getParameters().get(2);
+    }
+
+
+    @Override
+    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
+        return v.visit(this);
+    }
+}

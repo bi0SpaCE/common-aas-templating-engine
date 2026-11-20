@@ -9,10 +9,9 @@ import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
-import eu.bi0space.aas.templating.parser.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
@@ -23,17 +22,14 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ParserAndEvaluatorTest {
 
     private Object eval(String source) throws EnvironmentCommunicationException {
-        var parser = new TemplateExpressionParser(source);
-        TemplateExpression templateExpression = parser.parseExpression();
         Value result;
         try {
-            result = templateExpression.accept(
+            result = parse(source).accept(
                     new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
                             asSubmodel("bi0space-dpp")),
                             new Service(ServiceConfigHelper.getDefaultServiceConfig()))));
@@ -42,6 +38,12 @@ public class ParserAndEvaluatorTest {
             throw new RuntimeException(e);
         }
         return result.value();
+    }
+
+    private TemplateExpression parse(String source) {
+        var parser = new TemplateExpressionParser(source);
+        return parser.parseExpression();
+
     }
 
     private Submodel asSubmodel(String id) {
@@ -56,14 +58,9 @@ public class ParserAndEvaluatorTest {
     }
 
     @Test
-    @Disabled("Not fully implemented yet")
     public void testProcessReference() {
-        try {
-            eval("${process:thus.one.idshort#value}");
-            fail();
-        }
-        catch (EnvironmentCommunicationException expected) {
-        }
+        // TODO eval with stub
+        parse("${process:thus.one.idshort#value}");
     }
 
     @Test
@@ -84,6 +81,18 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testBooleanFalse() throws EnvironmentCommunicationException {
         assertEquals(false, eval("false"));
+    }
+
+    @Test
+    public void testIdShortIndex() {
+        // TODO evaluate with stub
+        parse("${service:Sensor():[0]}");
+    }
+
+    @Test
+    public void testOnlyField() {
+        // TODO evaluate with stub
+        parse("${service:Sensor():a#value}");
     }
 
     @Test

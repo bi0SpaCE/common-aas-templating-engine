@@ -3,9 +3,9 @@ package eu.bi0space.aas.templating.visitor;
 import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
-import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.value.NumberValue;
-import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.value.NumberValue;
+import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

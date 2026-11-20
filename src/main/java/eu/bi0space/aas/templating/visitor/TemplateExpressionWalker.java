@@ -1,13 +1,13 @@
 package eu.bi0space.aas.templating.visitor;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.parser.expression.TemplateExpression;
-import eu.bi0space.aas.templating.parser.expression.function.Function;
-import eu.bi0space.aas.templating.parser.expression.function.NamedArgumentFunction;
-import eu.bi0space.aas.templating.parser.expression.function.TernaryFunction;
-import eu.bi0space.aas.templating.parser.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.parser.expression.value.Value;
-import eu.bi0space.aas.templating.parser.expression.value.aas.NamedArgumentValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.function.Function;
+import eu.bi0space.aas.templating.model.expression.function.NamedArgumentFunction;
+import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
+import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
 
 
 /**

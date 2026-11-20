@@ -5,6 +5,7 @@ PARSER_PACKAGE = "eu.bi0space.aas.templating.parser";
 NODE_PACKAGE = "eu.bi0space.aas.templating.parser.ast";
 BASE_NODE_CLASS = "TemplateNode";
 TREE_BUILDING_ENABLED = true;
+SMART_NODE_CREATION = false;
 
 SKIP : 
   <[ " ", "\t", "\n", "\r" ]>
@@ -91,36 +92,20 @@ AndExpression :
 ;
 
 RelationalExpression :
-    AdditiveExpression [ RelationalOperator AdditiveExpression ]
-;
-
-RelationalOperator :
-    <EQ> | <GTE> | <LTE> | <GT> | <LT>
+    AdditiveExpression [ ( <EQ> | <GTE> | <LTE> | <GT> | <LT> ) AdditiveExpression ]
 ;
 
 AdditiveExpression :
-    MultiplicativeExpression ( AdditiveOperator MultiplicativeExpression )*
-;
-
-AdditiveOperator :
-    <PLUS> | <MINUS>
+    MultiplicativeExpression ( ( <PLUS> | <MINUS> ) MultiplicativeExpression )*
 ;
 
 MultiplicativeExpression :
-    UnaryExpression ( MultiplicativeOperator UnaryExpression )*
-;
-
-MultiplicativeOperator :
-    <STAR> | <SLASH> | <PCT>
+    UnaryExpression ( ( <STAR> | <SLASH> | <PCT> ) UnaryExpression )*
 ;
 
 UnaryExpression :
-    UnaryOperator UnaryExpression
+    ( <BANG> | <MINUS> | <TILDE> ) UnaryExpression
   | PrimaryExpression
-;
-
-UnaryOperator :
-    <BANG> | <MINUS> | <TILDE>
 ;
 
 PrimaryExpression :
@@ -132,14 +117,9 @@ PrimaryExpression :
   | <LPAREN> Expression <RPAREN>
 ;
 
-// TODO make AttributePath optional?
-AASReference :
-    <DOLLAR_BRACE> AASContext <COLON> AttributePath <RBRACE>
-;
-
 // TODO remove self-referential DPP context (covered by "this")? what is "var"? --> Maybe dpp = batchDpp when creating instanceDpp?
-AASContext :
-    <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR>
+AASReference :
+    <DOLLAR_BRACE> ( <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR> ) <COLON> AttributePath <RBRACE>
 ;
 
 ServiceCall :
@@ -204,7 +184,7 @@ AttributePath :
 ;
 
 IdShortPath :
-    <IDENTIFIER> ( <DOT> <IDENTIFIER> )*
+    ( <ARRAY_INDEX> | <IDENTIFIER> ) ( <DOT> ( <ARRAY_INDEX> | <IDENTIFIER> ) )*
 ;
 
 TimeSeries :
