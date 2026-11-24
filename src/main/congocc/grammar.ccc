@@ -36,8 +36,6 @@ TOKEN :
   | <BIF_AVG      : "AVG">
   | <BIF_INTEGRAL : "INTEGRAL">
   | <BIF_CONCAT   : "CONCAT">
-  // TODO currently, "this" (without quotes) cannot be used as an identifier, it is detected as KW_THIS.
-  // TODO this is probably also true for other KW_.
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
   | <NUMBER : ("-")? ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
   | <INTEGER : ("-")? "0" | ["1"-"9"] (["0"-"9"])*>
@@ -71,8 +69,6 @@ TOKEN :
   | <BANG  : "!">
   | <TILDE : "~">
 ;
-
-// TODO add DURATION(start, end, unit)
 
 Expression :
     ForEach
@@ -117,9 +113,8 @@ PrimaryExpression :
   | <LPAREN> Expression <RPAREN>
 ;
 
-// TODO remove self-referential DPP context (covered by "this")? what is "var"? --> Maybe dpp = batchDpp when creating instanceDpp?
 AASReference :
-    <DOLLAR_BRACE> ( <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR> ) <COLON> AttributePath <RBRACE>
+    <DOLLAR_BRACE> ( <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> ) <COLON> AttributePath <RBRACE>
 ;
 
 ServiceCall :
@@ -151,7 +146,7 @@ NullaryBuiltIn :
 
 AggregateBuiltIn :
     ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
-    | <BIF_INTEGRAL> | <BIF_CONCAT> )
+    | <BIF_INTEGRAL> | <BIF_CONCAT> | <BIF_DURATION> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 
