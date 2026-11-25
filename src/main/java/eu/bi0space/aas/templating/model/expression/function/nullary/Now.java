@@ -6,6 +6,7 @@ import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
 public class Now extends NullaryFunction {
     @Override
     public DateTimeValue eval(EvaluationContext context, List<Value> parameters) {
-        return new DateTimeValue(LocalDateTime.now());
+        return new DateTimeValue(Instant.now());
     }
 
 

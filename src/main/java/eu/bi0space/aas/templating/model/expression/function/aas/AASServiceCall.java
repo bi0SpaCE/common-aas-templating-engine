@@ -11,6 +11,7 @@ import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 import java.util.List;
@@ -76,8 +77,9 @@ public class AASServiceCall extends AASFunction {
     }
 
     private Value retrieve(SubmodelElement resultingElements, AttributePathValue attributePathValue) {
+        Reference accessor = attributePathValue.idShortPath().toReference();
         try {
-            var retrieved = new SubmodelElementValue((SubmodelElement) EnvironmentHelper.resolve(attributePathValue.idShortPath().toReference(), resultingElements));
+            var retrieved = new SubmodelElementValue((SubmodelElement) EnvironmentHelper.resolve(accessor, resultingElements));
             if (attributePathValue.attributeName() != null) {
                 return getAndCast(retrieved.asSubmodelElement(), attributePathValue.attributeName());
             }

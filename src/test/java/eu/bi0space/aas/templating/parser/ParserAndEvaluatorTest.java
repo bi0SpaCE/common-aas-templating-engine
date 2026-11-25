@@ -18,7 +18,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -97,9 +97,9 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testTimeSeries() throws EnvironmentCommunicationException {
-        Map<DateTimeValue, Double> expected = Map.ofEntries(
-                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-01T00:00:00")), 42.),
-                Map.entry(new DateTimeValue(LocalDateTime.parse("2026-01-31T00:00:00")), 0.0));
+        Map<Instant, Double> expected = Map.ofEntries(
+                Map.entry(Instant.parse("2026-01-01T00:00:00Z"), 42.),
+                Map.entry(Instant.parse("2026-01-31T00:00:00Z"), 0.0));
 
         assertEquals(expected, eval("[(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)]"));
     }

@@ -8,7 +8,7 @@ import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributeP
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Map;
 
 
@@ -34,7 +34,7 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default boolean isDateTime() {
+    default boolean isInstant() {
         return false;
     }
 
@@ -110,13 +110,13 @@ public interface Value extends TemplateExpression {
     }
 
 
-    default Map<DateTimeValue, Double> asTimeSeries() {
+    default Map<Instant, Double> asTimeSeries() {
         return doThrow("Time Series");
     }
 
 
-    default LocalDateTime asLocalDateTime() {
-        return doThrow("LocalDateTime");
+    default Instant asInstant() {
+        return doThrow("Instant");
     }
 
 

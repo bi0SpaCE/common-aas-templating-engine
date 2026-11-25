@@ -12,7 +12,7 @@ public class LessThan extends ComparisonFunction {
     @Override
     public void validate(List<Value> parameters) {
         super.validate(parameters);
-        if ((!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isDateTime))) {
+        if ((!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isInstant))) {
             doThrow(parameters);
         }
     }
@@ -24,7 +24,7 @@ public class LessThan extends ComparisonFunction {
             return left.asNumber().doubleValue() < right.asNumber().doubleValue();
         }
         else {
-            return left.asLocalDateTime().isBefore(right.asLocalDateTime());
+            return left.asInstant().isBefore(right.asInstant());
         }
     }
 

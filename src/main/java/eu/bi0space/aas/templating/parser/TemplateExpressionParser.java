@@ -279,9 +279,7 @@ public class TemplateExpressionParser extends Node.Visitor {
 
         TimeSeriesCombiner timeSeriesCombiner = new TimeSeriesCombiner();
         currentExpression = timeSeriesCombiner;
-        for (Node child: node.children()) {
-            visit(child);
-        }
+        node.forEach(this::visit);
 
         currentExpression = previousExpression;
         addToCurrentExpression(timeSeriesCombiner);

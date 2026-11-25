@@ -4,27 +4,23 @@ import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.Instant;
 
 
-public record DateTimeValue(LocalDateTime value) implements Value {
+public record DateTimeValue(Instant value) implements Value {
     public static DateTimeValue parseLocalDateTime(String localDateTimeString) {
-        if (localDateTimeString.endsWith("Z")) {
-            return new DateTimeValue(LocalDateTime.parse(localDateTimeString.substring(0, localDateTimeString.length() - 1)));
-        }
-        return new DateTimeValue(LocalDateTime.parse(localDateTimeString));
+        return new DateTimeValue(Instant.parse(localDateTimeString));
     }
 
 
     @Override
-    public boolean isDateTime() {
+    public boolean isInstant() {
         return true;
     }
 
 
     @Override
-    public LocalDateTime asLocalDateTime() {
+    public Instant asInstant() {
         return value;
     }
 
@@ -37,19 +33,19 @@ public record DateTimeValue(LocalDateTime value) implements Value {
      */
     @Override
     public double distanceTo(Value other) {
-        if (!other.isDateTime()) {
+        if (!other.isInstant()) {
             throw new MalformedTemplateExpressionException(String.format("Cannot compare number with %s", other.getClass().getSimpleName()));
         }
-        return Math.abs(value.toInstant(ZoneOffset.UTC).toEpochMilli() - other.asLocalDateTime().toInstant(ZoneOffset.UTC).toEpochMilli());
+        return Math.abs(asInstant().toEpochMilli() - other.asInstant().toEpochMilli());
     }
 
 
     @Override
     public int compareTo(Value other) {
-        if (!other.isDateTime()) {
+        if (!other.isInstant()) {
             throw new MalformedTemplateExpressionException(String.format("Cannot compare date time with %s", other.getClass().getSimpleName()));
         }
-        return value.compareTo(other.asLocalDateTime());
+        return asInstant().compareTo(other.asInstant());
     }
 
 

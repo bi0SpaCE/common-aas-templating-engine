@@ -7,7 +7,7 @@ import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
@@ -25,11 +25,14 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         if (parameters.stream().allMatch(Value::isNumber)) {
             return aggregateNumbers(parameters);
         }
-        else if (parameters.stream().allMatch(Value::isDateTime)) {
-            return new DateTimeValue(aggregateLocalDateTimes(parameters));
+        else if (parameters.stream().allMatch(Value::isInstant)) {
+            return aggregateInstants(parameters);
         }
         else if (parameters.stream().allMatch(Value::isTimeSeries)) {
-            return new NumberValue(aggregateTimeSeries(parameters.get(0)));
+            if (parameters.size() > 1) {
+                return aggregateMultiTimeSeries(parameters);
+            }
+            return aggregateTimeSeries(parameters.getFirst());
         }
         else {
             return aggregateAnything(parameters);
@@ -46,18 +49,22 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         return result;
     }
 
-    private LocalDateTime aggregateLocalDateTimes(List<Value> constants) {
-        List<LocalDateTime> localDateTimes = constants.stream().map(Value::asLocalDateTime).toList();
+    private Value aggregateInstants(List<Value> constants) {
+        List<Instant> instants = constants.stream().map(Value::asInstant).toList();
 
-        return localDateTimes
+        return instants
                 .stream()
-                .reduce(localDateTimeAggregateFunction())
+                .map(DateTimeValue.class::cast)
+                .reduce(dateTimeValueAggregateFunction())
                 .orElseThrow();
     }
 
-    private Number aggregateTimeSeries(Value constant) {
-        Map<DateTimeValue, Double> ts = constant.asTimeSeries();
-        return timeSeriesAggregateFunction().apply(ts);
+    private Value aggregateTimeSeries(Value constant) {
+        return timeSeriesAggregateFunction().apply(constant.asTimeSeries());
+    }
+
+    private Value aggregateMultiTimeSeries(List<Value> constants) {
+        return multiTimeSeriesAggregateFunction().apply(constants.stream().map(Value::asTimeSeries).toList());
     }
 
     private StringValue aggregateAnything(List<Value> constants) {
@@ -74,12 +81,16 @@ public abstract class AggregateFunction extends UnconditionalFunction {
         throw new UnsupportedOperationException(String.format("%s does not support numbers", this.getClass().getSimpleName()));
     }
 
-    protected BinaryOperator<LocalDateTime> localDateTimeAggregateFunction() {
+    protected BinaryOperator<DateTimeValue> dateTimeValueAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support datetime", this.getClass().getSimpleName()));
     }
 
-    protected Function<Map<DateTimeValue, Double>, Number> timeSeriesAggregateFunction() {
+    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
         throw new UnsupportedOperationException(String.format("%s does not support time series", this.getClass().getSimpleName()));
+    }
+
+    protected Function<List<Map<Instant, Double>>, Value> multiTimeSeriesAggregateFunction() {
+        return x -> timeSeriesAggregateFunction().apply(Concat.concat(x).asTimeSeries());
     }
 
     protected BinaryOperator<Object> aggregateFunction() {

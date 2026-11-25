@@ -9,14 +9,18 @@ import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementList;
 
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 
-public record TimeSeriesValue(Map<DateTimeValue, Double> value) implements Value {
+public record TimeSeriesValue(Map<Instant, Double> value) implements Value {
+
+    public TimeSeriesValue(Map.Entry<Instant, Double> value) {
+        this(Map.ofEntries(value));
+    }
 
     public TimeSeriesValue() {
         this(Map.of());
@@ -28,7 +32,7 @@ public record TimeSeriesValue(Map<DateTimeValue, Double> value) implements Value
     }
 
     @Override
-    public Map<DateTimeValue, Double> asTimeSeries() {
+    public Map<Instant, Double> asTimeSeries() {
         return value;
     }
 
@@ -43,14 +47,13 @@ public record TimeSeriesValue(Map<DateTimeValue, Double> value) implements Value
 
         // A Map does not necessarily preserve chronological order.
         var entries = new ArrayList<>(value.entrySet());
-        entries.sort(Comparator.comparing(entry -> entry.getKey().value()));
+        entries.sort(Map.Entry.comparingByKey());
 
         for (var entry: entries) {
             var timestamp = new DefaultProperty.Builder()
                     .idShort("Timestamp")
                     .valueType(DataTypeDefXsd.DATE_TIME)
-                    .value(entry.getKey().value()
-                            .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+                    .value(DateTimeFormatter.ISO_INSTANT.format(entry.getKey()))
                     .build();
 
             double sample = entry.getValue();

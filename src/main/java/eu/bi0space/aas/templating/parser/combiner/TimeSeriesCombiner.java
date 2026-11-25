@@ -2,11 +2,11 @@ package eu.bi0space.aas.templating.parser.combiner;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +23,7 @@ public class TimeSeriesCombiner extends CombinerFunction {
                 IntStream.range(0, parameters.size())
                         .filter(n -> n % 2 == 0)
                         .mapToObj(parameters::get)
-                        .allMatch(Value::isDateTime) &&
+                        .allMatch(Value::isInstant) &&
                 parameters.size() % 2 == 0) {
             return;
         }
@@ -32,10 +32,10 @@ public class TimeSeriesCombiner extends CombinerFunction {
 
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) {
-        Map<DateTimeValue, Double> timeSeries = new HashMap<>();
+        Map<Instant, Double> timeSeries = new HashMap<>();
 
         for (int i = 0; i < parameters.size() - 1; i += 2) {
-            timeSeries.put((DateTimeValue) parameters.get(i), parameters.get(i + 1).asNumber().doubleValue());
+            timeSeries.put(parameters.get(i).asInstant(), parameters.get(i + 1).asNumber().doubleValue());
         }
 
         return new TimeSeriesValue(timeSeries);
