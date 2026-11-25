@@ -47,6 +47,12 @@ public class Concat extends AggregateFunction {
 
 
     @Override
+    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
+        return TimeSeriesValue::new;
+    }
+
+
+    @Override
     protected Function<List<Map<Instant, Double>>, Value> multiTimeSeriesAggregateFunction() {
         return Concat::concat;
     }

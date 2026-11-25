@@ -54,7 +54,7 @@ public class Min extends AggregateFunction {
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new TimeSeriesValue(ts.entrySet().stream().min(Comparator.comparingDouble(Map.Entry::getValue)).orElseThrow());
+        return ts -> ts.isEmpty() ? new TimeSeriesValue(ts) : new TimeSeriesValue(ts.entrySet().stream().min(Comparator.comparingDouble(Map.Entry::getValue)).orElseThrow());
     }
 
 
