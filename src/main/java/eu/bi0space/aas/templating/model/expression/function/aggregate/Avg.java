@@ -44,7 +44,10 @@ public class Avg extends AggregateFunction {
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new NumberValue(ts.values().stream().reduce(Double::sum).map(res -> res / ts.size()).orElseThrow());
+        return ts -> new NumberValue(ts.values().stream()
+                .reduce(Double::sum)
+                .map(res -> res / ts.size())
+                .orElseThrow(() -> new RuntimeException("Cannot compute avg of empty time series")));
     }
 
 

@@ -52,7 +52,9 @@ public class Min extends AggregateFunction {
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new NumberValue(ts.values().stream().min(Double::compareTo).orElseThrow());
+        return ts -> new NumberValue(ts.values().stream()
+                .min(Double::compareTo)
+                .orElseThrow(() -> new RuntimeException("Cannot compute min of empty time series")));
     }
 
 

@@ -52,7 +52,9 @@ public class Max extends AggregateFunction {
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new NumberValue(ts.values().stream().max(Double::compareTo).orElseThrow());
+        return ts -> new NumberValue(ts.values().stream()
+                .max(Double::compareTo)
+                .orElseThrow(() -> new RuntimeException("Cannot compute max of empty time series")));
     }
 
 
