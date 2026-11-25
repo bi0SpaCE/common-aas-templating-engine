@@ -31,9 +31,7 @@ import java.util.stream.Collectors;
 public class Concat extends AggregateFunction {
 
     @Override
-    public void validate(List<Value> parameters) {
-        super.validate(parameters);
-    }
+    public void validate(List<Value> parameters) {}
 
 
     @Override

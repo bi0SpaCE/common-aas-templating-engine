@@ -33,9 +33,8 @@ public class Max extends AggregateFunction {
 
     @Override
     public void validate(List<Value> parameters) {
-        super.validate(parameters);
         if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
-                (!parameters.getFirst().isNumber() && !parameters.getFirst().isInstant())) {
+                (!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isInstant) && !parameters.stream().allMatch(Value::isTimeSeries))) {
             doThrow(parameters);
         }
     }

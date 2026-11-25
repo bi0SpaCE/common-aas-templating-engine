@@ -31,10 +31,6 @@ import java.util.function.Function;
 public abstract class AggregateFunction extends UnconditionalFunction {
 
     @Override
-    public void validate(List<Value> parameters) {}
-
-
-    @Override
     public Value eval(EvaluationContext context, List<Value> parameters) {
         if (parameters.stream().allMatch(Value::isNumber)) {
             return aggregateNumbers(parameters);

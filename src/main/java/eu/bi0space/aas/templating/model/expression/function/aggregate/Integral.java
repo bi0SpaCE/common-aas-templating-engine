@@ -33,7 +33,6 @@ public class Integral extends AggregateFunction {
 
     @Override
     public void validate(List<Value> parameters) {
-        super.validate(parameters);
         if (parameters.size() != 1 || !parameters.getFirst().isTimeSeries()) {
             doThrow(parameters);
         }

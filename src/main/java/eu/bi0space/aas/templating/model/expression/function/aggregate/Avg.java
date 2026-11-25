@@ -29,7 +29,6 @@ public class Avg extends AggregateFunction {
 
     @Override
     public void validate(List<Value> parameters) {
-        super.validate(parameters);
         if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
                 !parameters.getFirst().isNumber()) {
             doThrow(parameters);
