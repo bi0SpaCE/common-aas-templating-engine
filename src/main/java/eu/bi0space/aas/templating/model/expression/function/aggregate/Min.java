@@ -17,12 +17,10 @@ package eu.bi0space.aas.templating.model.expression.function.aggregate;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BinaryOperator;
@@ -54,7 +52,7 @@ public class Min extends AggregateFunction {
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> ts.isEmpty() ? new TimeSeriesValue(ts) : new TimeSeriesValue(ts.entrySet().stream().min(Comparator.comparingDouble(Map.Entry::getValue)).orElseThrow());
+        return ts -> new NumberValue(ts.values().stream().min(Double::compareTo).orElseThrow());
     }
 
 

@@ -142,7 +142,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testMaxAggregateTimeSeries() throws EnvironmentCommunicationException {
-        assertEquals(Map.of(Instant.parse("2026-01-01T00:00:00Z"), 42.0), eval("MAX([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])"));
+        assertEquals(42.0, eval("MAX([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])"));
     }
 
 
