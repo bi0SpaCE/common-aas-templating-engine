@@ -1,3 +1,17 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package eu.bi0space.aas.templating.model.expression.function.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
@@ -8,16 +22,15 @@ import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
-import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
+import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 
 public class AASServiceCall extends AASFunction {
@@ -43,6 +56,7 @@ public class AASServiceCall extends AASFunction {
         }
     }
 
+
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
         String identifier = parameters.getFirst().asString();
@@ -64,6 +78,7 @@ public class AASServiceCall extends AASFunction {
         return result;
     }
 
+
     private @Nonnull Map<String, String> getNamedArguments(List<Value> parameters) {
         return parameters.stream()
                 .filter(Value::isNamedArgument)
@@ -72,9 +87,11 @@ public class AASServiceCall extends AASFunction {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+
     private boolean hasAttributePath(List<Value> parameters) {
         return parameters.size() > 1 && (parameters.getLast().isAttributePath() || parameters.getLast().isString());
     }
+
 
     private Value retrieve(SubmodelElement resultingElements, AttributePathValue attributePathValue) {
         Reference accessor = attributePathValue.idShortPath().toReference();
@@ -89,6 +106,7 @@ public class AASServiceCall extends AASFunction {
             throw new MalformedTemplateExpressionException(String.format("Could not find idShortPath %s", attributePathValue.idShortPath()), e);
         }
     }
+
 
     @Override
     public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {

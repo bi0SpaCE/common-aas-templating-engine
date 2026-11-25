@@ -1,3 +1,17 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package eu.bi0space.aas.templating.context;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
@@ -7,11 +21,10 @@ import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
-import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
-
 import java.util.Map;
 import java.util.function.Function;
+import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 
 
 /**
@@ -20,7 +33,8 @@ import java.util.function.Function;
 public interface EvaluationContext {
 
     /**
-     * Get the specified field within the referenced element from the process DT. If the referenced element contains a template expression qualifier, the expression is evaluated
+     * Get the specified field within the referenced element from the process DT. If the referenced element contains a
+     * template expression qualifier, the expression is evaluated
      * using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the process DT.
@@ -37,7 +51,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the batch DT. If the referenced element contains a template expression qualifier, the expression is evaluated
+     * Get the specified field within the referenced element from the batch DT. If the referenced element contains a
+     * template expression qualifier, the expression is evaluated
      * using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the batch DT.
@@ -54,7 +69,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the DPP. If the referenced element contains a template expression qualifier, the expression is evaluated using
+     * Get the specified field within the referenced element from the DPP. If the referenced element contains a template
+     * expression qualifier, the expression is evaluated using
      * this context and stored in the context cache.
      *
      * @param reference Reference of the element within the batch DT.
@@ -72,7 +88,8 @@ public interface EvaluationContext {
 
 
     /**
-     * Get the specified field within the referenced element from the current scope (e.g., batch, dpp). If the referenced element contains a template expression qualifier, the
+     * Get the specified field within the referenced element from the current scope (e.g., batch, dpp). If the referenced
+     * element contains a template expression qualifier, the
      * expression is evaluated using this context and stored in the context cache.
      *
      * @param reference Reference of the element within the current scope.
@@ -89,13 +106,15 @@ public interface EvaluationContext {
 
 
     /**
-     * Invoke a service with the specified name and arguments. If a service with the specified name was registered in the context's serviceRegistry, it will be preferred to the
+     * Invoke a service with the specified name and arguments. If a service with the specified name was registered in the
+     * context's serviceRegistry, it will be preferred to the
      * AssetConnectionManager services.
      *
      * @param serviceIdentifier The name of the service.
      * @param arguments The arguments with which to call the service.
      * @return The result of the service call.
-     * @throws ResourceNotFoundException If the service was not found in either the serviceRegistry or the AssetConnectionManager.
+     * @throws ResourceNotFoundException If the service was not found in either the serviceRegistry or the
+     *             AssetConnectionManager.
      * @throws AmbiguousElementException If there are multiple matching elements in the persistence.
      * @throws EnvironmentCommunicationException If an exception occurs during evaluation of a transitive expression.
      * @throws TemplatingEngineException If any other exception is thrown before, during or after calling the service.
@@ -116,7 +135,8 @@ public interface EvaluationContext {
     /**
      * Registers a function that can map an operation variable array to a template expression's value implementation.
      *
-     * @param function The mapping function. This will be called once a service is invoked that is not provided via the EvaluationContext.registerService method.
+     * @param function The mapping function. This will be called once a service is invoked that is not provided via the
+     *            EvaluationContext.registerService method.
      */
     void registerOperationVariableArrayToValueMapper(Function<OperationVariable[], Value> function);
 }

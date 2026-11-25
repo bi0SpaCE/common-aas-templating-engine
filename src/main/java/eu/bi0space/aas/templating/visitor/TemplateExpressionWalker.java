@@ -1,3 +1,17 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package eu.bi0space.aas.templating.visitor;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
@@ -11,10 +25,13 @@ import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgum
 
 
 /**
- * Walks a {@link TemplateExpression} tree depth-first, recursing into the parameters of every {@link Function} and into the constant of a {@link NamedArgumentValue} automatically.
+ * Walks a {@link TemplateExpression} tree depth-first, recursing into the parameters of every {@link Function} and into
+ * the constant of a {@link NamedArgumentValue} automatically.
  *
- * <p>Unlike {@link TemplateExpressionEvaluator}, this class contains no evaluation logic; it only traverses. Implementations override the {@code visit} hooks for the node categories they care about:
- * {@link #visit(TemplateExpression)} is invoked for every node before its children, {@link #visit(Value)} for every leaf value. The results of visited children can be folded into the result of
+ * <p>Unlike {@link TemplateExpressionEvaluator}, this class contains no evaluation logic; it only traverses.
+ * Implementations override the {@code visit} hooks for the node categories they care about:
+ * {@link #visit(TemplateExpression)} is invoked for every node before its children, {@link #visit(Value)} for every
+ * leaf value. The results of visited children can be folded into the result of
  * their parent by overriding {@link #combineResults(Object, Object)}.
  *
  * @param <T> the result type of the visit.
@@ -96,7 +113,7 @@ public abstract class TemplateExpressionWalker<T> implements TemplateExpressionV
 
     private T visitChildren(Function expr, T parentResult) throws EnvironmentCommunicationException {
         T result = parentResult;
-        for (TemplateExpression parameter : expr.getParameters()) {
+        for (TemplateExpression parameter: expr.getParameters()) {
             result = combineResults(result, parameter.accept(this));
         }
         return result;

@@ -1,3 +1,17 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
@@ -12,7 +26,8 @@ import java.util.function.Function;
 
 
 /**
- * Computes the integral of time series according to the trapezoidal rule: <a href="https://en.wikipedia.org/wiki/Trapezoidal_rule">...</a>
+ * Computes the integral of time series according to the trapezoidal rule: <a
+ * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">...</a>
  */
 public class Integral extends AggregateFunction {
 
@@ -23,6 +38,7 @@ public class Integral extends AggregateFunction {
             doThrow(parameters);
         }
     }
+
 
     @Override
     protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
@@ -46,6 +62,7 @@ public class Integral extends AggregateFunction {
             return new NumberValue(result);
         };
     }
+
 
     @Override
     public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {

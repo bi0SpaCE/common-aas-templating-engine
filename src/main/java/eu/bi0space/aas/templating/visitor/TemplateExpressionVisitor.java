@@ -1,3 +1,17 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package eu.bi0space.aas.templating.visitor;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
@@ -17,9 +31,6 @@ import eu.bi0space.aas.templating.model.expression.function.arithmetic.Divide;
 import eu.bi0space.aas.templating.model.expression.function.arithmetic.Modulo;
 import eu.bi0space.aas.templating.model.expression.function.arithmetic.Multiply;
 import eu.bi0space.aas.templating.model.expression.function.arithmetic.Subtract;
-import eu.bi0space.aas.templating.parser.combiner.AttributePathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.TimeSeriesCombiner;
 import eu.bi0space.aas.templating.model.expression.function.comparison.Equal;
 import eu.bi0space.aas.templating.model.expression.function.comparison.GreaterThan;
 import eu.bi0space.aas.templating.model.expression.function.comparison.GreaterThanEqual;
@@ -43,17 +54,21 @@ import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.AasContext;
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.IdShortPathValue;
 import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
-import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import eu.bi0space.aas.templating.parser.combiner.AttributePathCombiner;
+import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
+import eu.bi0space.aas.templating.parser.combiner.TimeSeriesCombiner;
 
 
 /**
  * Visitor for {@link TemplateExpression} trees.
  *
- * <p>The concrete {@code visit} methods default to dispatching to the closest matching supertype so that implementations only need to override the categories they care about.
+ * <p>The concrete {@code visit} methods default to dispatching to the closest matching supertype so that
+ * implementations only need to override the categories they care about.
  *
  * @param <T> the result type of the visit.
  */
