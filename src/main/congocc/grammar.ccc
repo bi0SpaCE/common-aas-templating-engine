@@ -5,6 +5,7 @@ PARSER_PACKAGE = "eu.bi0space.aas.templating.parser";
 NODE_PACKAGE = "eu.bi0space.aas.templating.parser.ast";
 BASE_NODE_CLASS = "TemplateNode";
 TREE_BUILDING_ENABLED = true;
+SMART_NODE_CREATION = false;
 
 SKIP : 
   <[ " ", "\t", "\n", "\r" ]>
@@ -33,12 +34,17 @@ TOKEN :
   | <BIF_MIN      : "MIN">
   | <BIF_MAX      : "MAX">
   | <BIF_AVG      : "AVG">
-  | <BIF_INTERVAL : "INTERVAL">
+  | <BIF_INTEGRAL : "INTEGRAL">
   | <BIF_CONCAT   : "CONCAT">
+  | <BIF_DURATION   : "DURATION">
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
-  | <NUMBER  : ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+>
-  | <INTEGER : "0" | ["1"-"9"] (["0"-"9"])*>
+  | <NUMBER : ("-")? ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
+  | <INTEGER : ("-")? "0" | ["1"-"9"] (["0"-"9"])*>
+  | <ARRAY_INDEX : "[" <INTEGER> "]">
   | <STRING : "'" (~["'"])* "'">
+  | <DATETIME : <DATE> "T" <TIME> "Z">
+  | <DATE :  ["0"-"9"]["0"-"9"]["0"-"9"]["0"-"9"] "-" ["0"-"1"]["0"-"9"] "-" ["0"-"3"]["0"-"9"]>
+  | <TIME :  ["0"-"2"]["0"-"9"] ":" ["0"-"5"]["0"-"9"] ":" ["0"-"5"]["0"-"9"]>
   | <LPAREN   : "(">
   | <RPAREN   : ")">
   | <LBRACKET : "[" >
@@ -83,36 +89,20 @@ AndExpression :
 ;
 
 RelationalExpression :
-    AdditiveExpression [ RelationalOperator AdditiveExpression ]
-;
-
-RelationalOperator :
-    <EQ> | <GTE> | <LTE> | <GT> | <LT>
+    AdditiveExpression [ ( <EQ> | <GTE> | <LTE> | <GT> | <LT> ) AdditiveExpression ]
 ;
 
 AdditiveExpression :
-    MultiplicativeExpression ( AdditiveOperator MultiplicativeExpression )*
-;
-
-AdditiveOperator :
-    <PLUS> | <MINUS>
+    MultiplicativeExpression ( ( <PLUS> | <MINUS> ) MultiplicativeExpression )*
 ;
 
 MultiplicativeExpression :
-    UnaryExpression ( MultiplicativeOperator UnaryExpression )*
-;
-
-MultiplicativeOperator :
-    <STAR> | <SLASH> | <PCT>
+    UnaryExpression ( ( <STAR> | <SLASH> | <PCT> ) UnaryExpression )*
 ;
 
 UnaryExpression :
-    UnaryOperator UnaryExpression
+    ( <BANG> | <MINUS> | <TILDE> ) UnaryExpression
   | PrimaryExpression
-;
-
-UnaryOperator :
-    <BANG> | <MINUS> | <TILDE>
 ;
 
 PrimaryExpression :
@@ -125,17 +115,13 @@ PrimaryExpression :
 ;
 
 AASReference :
-    <DOLLAR_BRACE> AASContext <COLON> AttributePath <RBRACE>
-;
-
-AASContext :
-    <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR>
+    <DOLLAR_BRACE> ( <KW_THIS> | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> ) <COLON> AttributePath <RBRACE>
 ;
 
 ServiceCall :
     <SERVICE_PREFIX>
         <IDENTIFIER> <LPAREN> [ NamedArgumentList ] <RPAREN>
-        <COLON> AttributePath
+        [ <COLON> AttributePath ]
     <RBRACE>
 ;
 
@@ -160,7 +146,8 @@ NullaryBuiltIn :
 ;
 
 AggregateBuiltIn :
-    ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_INTERVAL> | <BIF_CONCAT> )
+    ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
+    | <BIF_INTEGRAL> | <BIF_CONCAT> | <BIF_DURATION> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 
@@ -193,8 +180,16 @@ AttributePath :
 ;
 
 IdShortPath :
-    PathSegment ( <SLASH> PathSegment )*
+    ( <ARRAY_INDEX> | <IDENTIFIER> ) ( <DOT> ( <ARRAY_INDEX> | <IDENTIFIER> ) )*
 ;
+
+TimeSeries :
+    <LBRACKET>
+        [ TimeSeriesItem ( <COMMA> TimeSeriesItem )* ]
+    <RBRACKET>
+;
+
+TimeSeriesItem : <LPAREN> <DATETIME> <COMMA> (<NUMBER> | <INTEGER>) <RPAREN> ;
 
 PathSegment :
     <IDENTIFIER> ( <LBRACKET> ( <INTEGER> | <IDENTIFIER> ) <RBRACKET> )*
@@ -208,7 +203,13 @@ Constant :
     <NUMBER>
   | <INTEGER>
   | <STRING>
+  | <DATETIME>
+  | TimeSeries
   | BooleanLiteral
+;
+
+DateTimeLiteral :
+    <DATETIME>
 ;
 
 BooleanLiteral :

@@ -3,83 +3,87 @@
 ## Overview
 This grammar defines the AAS (Asset Administration Shell) templating language for parsing expressions at runtime.
 
+> [!NOTE]
+> please refer to the [grammar file](src/main/congocc/grammar.ccc) for the current version.
+
+
 ## Syntax Definition
 
 ### Expression Rules
 
-**Expression** ::= PrimaryExpression  
-	           | Constant  
-	           | FunctionCall  
-	           | UnaryOperator Expression  
-	           | Expression BinaryOperator Expression  
-	           | ForEach  
+**Expression** ::= PrimaryExpression
+			| Constant
+			| FunctionCall
+			| UnaryOperator Expression
+			| Expression BinaryOperator Expression
+			| ForEach
 
-**PrimaryExpression** ::= AASReference  
-                      | ServiceCall  
-                      | Expression "?" Expression ":" Expression  
-                      | "(" Expression ")"  
+**PrimaryExpression** ::= AASReference
+					| ServiceCall
+					| Expression "?" Expression ":" Expression
+					| "(" Expression ")"
 
-**AASReference** ::= "${" ("this" | "process" | "batch" | "dpp" | "var" ) ":" AttributePath "}"  
+**AASReference** ::= "${" ("this" | "process" | "batch" | "dpp" | "var" ) ":" AttributePath "}"
 
-**ServiceCall** ::= "${service:" Identifier "(" [ NamedArgumentList ] ")" ":" AttributePath "}"  
+**ServiceCall** ::= "${service:" Identifier "(" [ NamedArgumentList ] ")" ":" AttributePath "}"
 
-**FunctionCall** ::= ( Identifier "(" [ ArgumentList ] ")" ) | BuiltInCall  
+**FunctionCall** ::= ( Identifier "(" [ ArgumentList ] ")" ) | BuiltInCall
 
-**BuiltInCall** ::= "YEAR" "(", Expression ")"  
-                 | "MONTH" "(", Expression ")"  
-                 | "DAY" "(", Expression ")"  
-                 | "HOURS" "(", Expression ")"  
-                 | "MINUTES" "(", Expression ")"  
-                 | "SECONDS" "(", Expression ")"  
-                 | "NOW" "()"  
-                 | "ID" "()"  
-                 | … mix, max, avg, interval, concat, etc.  
+**BuiltInCall** ::= "YEAR" "(", Expression ")"
+				| "MONTH" "(", Expression ")"
+				| "DAY" "(", Expression ")"
+				| "HOURS" "(", Expression ")"
+				| "MINUTES" "(", Expression ")"
+				| "SECONDS" "(", Expression ")"
+				| "NOW" "()"
+				| "ID" "()"
+				| … mix, max, avg, interval, concat, etc.
 
-**ForEach** ::= "foreach" IterationVariable "in" PrimaryExpression  
+**ForEach** ::= "foreach" IterationVariable "in" PrimaryExpression
 
-**NamedArgumentList** ::= Identifier "=" Expression { "," Identifier "=" Expression }  
+**NamedArgumentList** ::= Identifier "=" Expression { "," Identifier "=" Expression }
 
-**ArgumentList** ::= Expression { "," Expression }  
+**ArgumentList** ::= Expression { "," Expression }
 
-**Constant** ::= Number | StringLiteral | Boolean  
+**Constant** ::= Number | StringLiteral | Boolean
 
-**UnaryOperator** ::= "!" | "-" | "~"  
+**UnaryOperator** ::= "!" | "-" | "~"
 
-**BinaryOperator** ::= "+" | "-" | "*" | "/" | ">" | ">=" | "=" | "<=" | "<" | "%" | "&" | "|"  
+**BinaryOperator** ::= "+" | "-" | "*" | "/" | ">" | ">=" | "=" | "<=" | "<" | "%" | "&" | "|"
 
-**Identifier** ::= Letters  
+**Identifier** ::= Letters
 
-**AttributePath** ::= IdShortPath [ "#" AttributeName ]  
+**AttributePath** ::= IdShortPath [ "#" AttributeName ]
 
-**IdShortPath** ::= /* as defined by AAS specification */  
+**IdShortPath** ::= /* as defined by AAS specification */
 
-**AttributeName** ::= Character { Character }  
+**AttributeName** ::= Character { Character }
 
-**IterationVariable** ::= Variable [ "[" Variable ]" ]  
+**IterationVariable** ::= Variable [ "[" Variable ]" ]
 
-**Variable** ::= Letters  
+**Variable** ::= Letters
 
 ### Terminal Symbols
 
-**Boolean** ::= "true" | "false"  
+**Boolean** ::= "true" | "false"
 
-**Zero** ::= "0"  
+**Zero** ::= "0"
 
-**NotZero** ::= "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"  
+**NotZero** ::= "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
 
-**Digit** ::= Zero | NotZero  
+**Digit** ::= Zero | NotZero
 
-**Integer** ::= ( [ "-" ] NotZero { Digit } ) | "0"  
+**Integer** ::= ( [ "-" ] NotZero { Digit } ) | "0"
 
-**Number** ::= Integer "." Digit { Digit }  
+**Number** ::= Integer "." Digit { Digit }
 
-**Letter** ::= [A-Z] | [a-z]  
+**Letter** ::= [A-Z] | [a-z]
 
-**Letters** ::= Letter { Letter }  
+**Letters** ::= Letter { Letter }
 
-**Character** ::= Letter | Digit | "/" | "*" | "[" | "]" | "(" | ")" | " " | "_" | "@" | "#" | "\" | "+" | "-" | "." | "," | ":" | "$" | "^"  
+**Character** ::= Letter | Digit | "/" | "*" | "[" | "]" | "(" | ")" | " " | "_" | "@" | "#" | "\" | "+" | "-" | "." | "," | ":" | "$" | "^"
 
-**StringLiteral** ::= "'" { Character } "'"  
+**StringLiteral** ::= "'" { Character } "'"
 
 ### Notes
 

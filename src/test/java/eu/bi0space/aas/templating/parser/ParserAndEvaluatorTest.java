@@ -1,0 +1,273 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package eu.bi0space.aas.templating.parser;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import de.fraunhofer.iosb.ilt.faaast.service.Service;
+import de.fraunhofer.iosb.ilt.faaast.service.assetconnection.AssetConnectionException;
+import de.fraunhofer.iosb.ilt.faaast.service.exception.ConfigurationException;
+import de.fraunhofer.iosb.ilt.faaast.service.exception.MessageBusException;
+import de.fraunhofer.iosb.ilt.faaast.service.model.exception.PersistenceException;
+import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
+import eu.bi0space.aas.templating.context.EvaluationContextImpl;
+import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
+import java.time.Instant;
+import java.util.Map;
+import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+
+public class ParserAndEvaluatorTest {
+
+    private Object eval(String source) throws EnvironmentCommunicationException {
+        Value result;
+        try {
+            result = parse(source).accept(
+                    new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
+                            asSubmodel("bi0space-dpp")),
+                            new Service(ServiceConfigHelper.getDefaultServiceConfig()))));
+        }
+        catch (MessageBusException | ConfigurationException | PersistenceException | AssetConnectionException e) {
+            throw new RuntimeException(e);
+        }
+        return result.value();
+    }
+
+
+    private TemplateExpression parse(String source) {
+        var parser = new TemplateExpressionParser(source);
+        return parser.parseExpression();
+
+    }
+
+
+    private Submodel asSubmodel(String id) {
+        return new DefaultSubmodel.Builder()
+                .id(id)
+                .build();
+    }
+
+
+    @Test
+    public void testIntegerConstant() throws EnvironmentCommunicationException {
+        assertEquals(42L, eval("42"));
+    }
+
+
+    @Test
+    public void testProcessReference() {
+        // TODO eval with stub
+        parse("${process:thus.one.idshort#value}");
+    }
+
+
+    @Test
+    public void testNumberConstant() throws EnvironmentCommunicationException {
+        assertEquals(3.14, eval("3.14"));
+    }
+
+
+    @Test
+    public void testStringConstant() throws EnvironmentCommunicationException {
+        assertEquals("Hello World", eval("'Hello World'"));
+    }
+
+
+    @Test
+    public void testBooleanTrue() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("true"));
+    }
+
+
+    @Test
+    public void testBooleanFalse() throws EnvironmentCommunicationException {
+        assertEquals(false, eval("false"));
+    }
+
+
+    @Test
+    public void testIdShortIndex() {
+        // TODO evaluate with stub
+        parse("${service:Sensor():[0]}");
+    }
+
+
+    @Test
+    public void testOnlyField() {
+        // TODO evaluate with stub
+        parse("${service:Sensor():a#value}");
+    }
+
+
+    @Test
+    public void testTimeSeries() throws EnvironmentCommunicationException {
+        Map<Instant, Double> expected = Map.ofEntries(
+                Map.entry(Instant.parse("2026-01-01T00:00:00Z"), 42.),
+                Map.entry(Instant.parse("2026-01-31T00:00:00Z"), 0.0));
+
+        assertEquals(expected, eval("[(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)]"));
+    }
+
+
+    @Test
+    public void testYearBuiltIn() throws EnvironmentCommunicationException {
+        assertEquals(2026, eval("YEAR('2026-07-30T11:17:18')"));
+    }
+
+
+    @Test
+    public void testMaxAggregate() throws EnvironmentCommunicationException {
+        assertEquals(4.0, eval("MAX(1, 2, 3.5, 4)"));
+    }
+
+
+    @Test
+    public void testMaxAggregateTimeSeries() throws EnvironmentCommunicationException {
+        assertEquals(42.0, eval("MAX([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])"));
+    }
+
+
+    @Test
+    public void testMinAggregate() throws EnvironmentCommunicationException {
+        assertEquals(1.5, eval("MIN(1.5, 2, 3, 4)"));
+    }
+
+
+    @Test
+    public void testConcat() throws EnvironmentCommunicationException {
+        assertEquals("Serie-A", eval("CONCAT('Serie-', 'A')"));
+    }
+
+
+    @Test
+    public void testIntegral() throws EnvironmentCommunicationException {
+        assertEquals(2.375, eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-02T00:00:00Z, 2.0), (2026-01-04T00:00:00Z, 4.0), (2026-01-05T00:00:00Z, 1.0)])"));
+    }
+
+
+    @Test
+    public void testIntegralWithDateTimes() throws EnvironmentCommunicationException {
+        double actual = (double) eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
+                + "999.0)])");
+        double expected = 0.5 / 365 + (364 * 999.0) / 365;
+        // Due to rounding errors and the step from 2026-01-01T23:59:59Z to 2026-01-02T00:00:00Z, we only look at two digits after the decimal point
+        assertEquals(Math.round(expected * 100), Math.round(actual * 100));
+    }
+
+
+    @Test
+    public void testPrecedence() throws EnvironmentCommunicationException {
+        assertEquals(14.0, eval("2 + 3 * 4"));
+    }
+
+
+    @Test
+    public void testParenthesizedArithmetic() throws EnvironmentCommunicationException {
+        assertEquals(2.5, eval("(10 - 5) / 2"));
+    }
+
+
+    @Test
+    public void testUnaryMinus() throws EnvironmentCommunicationException {
+        assertEquals(-5L, eval("-5"));
+    }
+
+
+    @Test
+    public void testModulo() throws EnvironmentCommunicationException {
+        assertEquals(0., eval("300 % 100"));
+    }
+
+
+    @Test
+    public void testGreaterThan() throws EnvironmentCommunicationException {
+        assertEquals(false, eval("80 > 80"));
+    }
+
+
+    @Test
+    public void testLessOrEqual() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("100 <= 100"));
+    }
+
+
+    @Test
+    public void testStringEquality() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("'OK' = 'OK'"));
+    }
+
+
+    @Test
+    public void testLogicalAnd() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("25 > 20 & 25 < 30"));
+    }
+
+
+    @Test
+    public void testLogicalOr() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("false | true"));
+    }
+
+
+    @Test
+    public void testLogicalNot() throws EnvironmentCommunicationException {
+        assertEquals(false, eval("!true"));
+    }
+
+
+    @Test
+    public void testTernaryHot() throws EnvironmentCommunicationException {
+        assertEquals("Heiß", eval("120 > 100 ? 'Heiß' : 'Normal'"));
+    }
+
+
+    @Test
+    public void testTernaryNormal() throws EnvironmentCommunicationException {
+        assertEquals("Normal", eval("50 > 100 ? 'Heiß' : 'Normal'"));
+    }
+
+
+    @Test
+    @Disabled("Service calls unimplemented")
+    public void testServiceCall() throws EnvironmentCommunicationException {
+        assertEquals("unknown::todo", eval("${service:weatherApi(city='Berlin'):temperature#value}"));
+    }
+
+
+    @Test
+    public void testNestedConcatWithYear() throws EnvironmentCommunicationException {
+        assertEquals("Bericht-2026-7",
+                eval("CONCAT('Bericht-', YEAR('2026-07-30T11:17:18'), '-', 7)"));
+    }
+
+
+    @Test
+    public void testNestedArithmetic() throws EnvironmentCommunicationException {
+        assertEquals(5., eval("(2 * 2 + 1) / 1"));
+    }
+
+
+    @Test
+    public void testNestedArithmetic2() throws EnvironmentCommunicationException {
+        assertEquals(1.5, eval("2 * 3 / 4 % 5"));
+    }
+}
