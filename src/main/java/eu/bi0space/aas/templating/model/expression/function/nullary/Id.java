@@ -25,6 +25,12 @@ import java.util.UUID;
 
 
 public class Id extends NullaryFunction {
+
+    public Id() {
+        super();
+    }
+
+
     @Override
     public StringValue eval(EvaluationContext context, List<Value> parameters) {
         return new StringValue(UUID.randomUUID().toString());

@@ -25,6 +25,12 @@ import java.util.List;
 
 
 public class Now extends NullaryFunction {
+
+    public Now() {
+        super();
+    }
+
+
     @Override
     public DateTimeValue eval(EvaluationContext context, List<Value> parameters) {
         return new DateTimeValue(Instant.now());

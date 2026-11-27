@@ -15,12 +15,17 @@
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.util.function.BinaryOperator;
 
 
 public class Subtract extends ArithmeticFunction {
+
+    public Subtract(TemplateExpression left, TemplateExpression right) {
+        super(left, right);
+    }
+
 
     @Override
     protected BinaryOperator<Double> getFunction() {

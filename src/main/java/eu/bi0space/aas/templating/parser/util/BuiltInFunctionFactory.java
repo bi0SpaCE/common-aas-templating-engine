@@ -15,6 +15,7 @@
 package eu.bi0space.aas.templating.parser.util;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.Function;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Concat;
@@ -43,24 +44,29 @@ import eu.bi0space.aas.templating.parser.ast.BIF_MONTH;
 import eu.bi0space.aas.templating.parser.ast.BIF_NOW;
 import eu.bi0space.aas.templating.parser.ast.BIF_SECONDS;
 import eu.bi0space.aas.templating.parser.ast.BIF_YEAR;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 
 /**
- * Note: This factory returns valid template expressions only for (>1)-ary functions.
+ * Creates built-in functions such as {@code YEAR(...)}, {@code NOW()} or {@code MAX(...)}.
  */
 public class BuiltInFunctionFactory {
 
-    private static final Map<Class<? extends Node>, Supplier<Function>> FACTORIES = Map.ofEntries(
+    private static final Map<Class<? extends Node>, java.util.function.Function<TemplateExpression, Function>> UNARY = Map.ofEntries(
             Map.entry(BIF_YEAR.class, Year::new),
             Map.entry(BIF_MONTH.class, Month::new),
             Map.entry(BIF_DAY.class, Day::new),
             Map.entry(BIF_HOURS.class, Hours::new),
             Map.entry(BIF_MINUTES.class, Minutes::new),
-            Map.entry(BIF_SECONDS.class, Seconds::new),
+            Map.entry(BIF_SECONDS.class, Seconds::new));
+
+    private static final Map<Class<? extends Node>, Supplier<Function>> NULLARY = Map.ofEntries(
             Map.entry(BIF_NOW.class, Now::new),
-            Map.entry(BIF_ID.class, Id::new),
+            Map.entry(BIF_ID.class, Id::new));
+
+    private static final Map<Class<? extends Node>, java.util.function.Function<List<TemplateExpression>, Function>> VARIADIC = Map.ofEntries(
             Map.entry(BIF_MIN.class, Min::new),
             Map.entry(BIF_MAX.class, Max::new),
             Map.entry(BIF_AVG.class, Avg::new),
@@ -70,12 +76,27 @@ public class BuiltInFunctionFactory {
     private BuiltInFunctionFactory() {}
 
 
-    public static Function getFor(Node operator) {
-        Supplier<Function> factory = FACTORIES.get(operator.getClass());
+    public static Function unary(Node function, TemplateExpression operand) {
+        return lookup(UNARY, function).apply(operand);
+    }
+
+
+    public static Function nullary(Node function) {
+        return lookup(NULLARY, function).get();
+    }
+
+
+    public static Function variadic(Node function, List<TemplateExpression> arguments) {
+        return lookup(VARIADIC, function).apply(arguments);
+    }
+
+
+    private static <T> T lookup(Map<Class<? extends Node>, T> factories, Node function) {
+        T factory = factories.get(function.getClass());
         if (factory == null) {
             throw new MalformedTemplateExpressionException(
-                    "Built-in function %s not supported".formatted(operator));
+                    "Built-in function %s not supported".formatted(function));
         }
-        return factory.get();
+        return factory;
     }
 }

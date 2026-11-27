@@ -13,32 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.value.internal.aas;
+package eu.bi0space.aas.templating.model.expression.function.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import java.util.Objects;
 import javax.annotation.Nullable;
 
 
-public record AttributePathValue(IdShortPath idShortPath, @Nullable String attributeName) implements Value {
-
-    @Override
-    public boolean isAttributePath() {
-        return true;
-    }
-
-
-    @Override
-    public AttributePathValue asAttributePathConstant() {
-        return this;
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+/**
+ * Path to an element, optionally followed by the name of one of its attributes, e.g. {@code Info.Lot#value}.
+ *
+ * @param idShortPath path to the element
+ * @param attributeName name of the attribute to read, or {@code null} for the element itself
+ */
+public record AttributePath(IdShortPath idShortPath, @Nullable String attributeName) {
+    public AttributePath {
+        Objects.requireNonNull(idShortPath, "idShortPath must not be null");
     }
 }

@@ -15,12 +15,18 @@
 package eu.bi0space.aas.templating.model.expression.function.logical;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.util.List;
 
 
 public class And extends LogicalFunction {
+
+    public And(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
+
     @Override
     protected Boolean compute(List<Boolean> booleans) {
         return booleans.stream().reduce(true, (x, y) -> x && y);

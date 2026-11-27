@@ -15,18 +15,24 @@
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-
 import java.util.List;
 import java.util.function.BinaryOperator;
 
 
 public abstract class ArithmeticFunction extends UnconditionalFunction {
+
+    protected ArithmeticFunction(TemplateExpression left, TemplateExpression right) {
+        super(List.of(left, right));
+    }
+
+
     @Override
     public void validate(List<Value> parameters) {
-        if (!parameters.stream().allMatch(Value::isNumber) || parameters.size() != 2) {
+        if (!parameters.stream().allMatch(Value::isNumber)) {
             doThrow(parameters);
         }
     }

@@ -15,13 +15,18 @@
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.time.LocalDateTime;
 import java.util.function.Function;
 
 
 public class Day extends DateTimeFunction {
+
+    public Day(TemplateExpression operand) {
+        super(operand);
+    }
+
 
     protected Function<LocalDateTime, Integer> accessor() {
         // TODO this is intuitive imo, but should be specified

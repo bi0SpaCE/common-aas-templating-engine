@@ -15,14 +15,20 @@
 package eu.bi0space.aas.templating.model.expression.function.logical;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-
 import java.util.List;
 
 
 public abstract class LogicalFunction extends UnconditionalFunction {
+
+    protected LogicalFunction(List<? extends TemplateExpression> operands) {
+        super(operands);
+    }
+
+
     @Override
     public void validate(List<Value> parameters) {
         if (!parameters.stream().allMatch(Value::isBoolean)) {

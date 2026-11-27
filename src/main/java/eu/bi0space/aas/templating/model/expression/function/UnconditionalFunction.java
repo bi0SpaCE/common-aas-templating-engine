@@ -17,6 +17,7 @@ package eu.bi0space.aas.templating.model.expression.function;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 
 import java.util.List;
@@ -27,6 +28,11 @@ import java.util.List;
  * either way.
  */
 public abstract class UnconditionalFunction extends Function {
+
+    protected UnconditionalFunction(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
 
     protected void doThrow(List<Value> parameters) throws MalformedTemplateExpressionException {
         throw new MalformedTemplateExpressionException(String.format("%s does not support parameters %s", this.getClass().getSimpleName(), parameters));

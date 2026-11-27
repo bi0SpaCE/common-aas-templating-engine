@@ -16,18 +16,22 @@ package eu.bi0space.aas.templating.model.expression.function.unary;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.util.List;
 
 
 public class NegateBoolean extends UnaryFunction {
 
+    public NegateBoolean(TemplateExpression operand) {
+        super(operand);
+    }
+
+
     @Override
     public void validate(List<Value> parameters) {
-        super.validate(parameters);
         if (!parameters.get(0).isBoolean()) {
             doThrow(parameters);
         }

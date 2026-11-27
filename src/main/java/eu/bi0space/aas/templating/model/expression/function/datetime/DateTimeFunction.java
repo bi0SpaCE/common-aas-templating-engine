@@ -15,19 +15,25 @@
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Function;
 
 
 public abstract class DateTimeFunction extends UnconditionalFunction {
+
+    protected DateTimeFunction(TemplateExpression operand) {
+        super(List.of(operand));
+    }
+
+
     @Override
     public void validate(List<Value> parameters) {
-        if (parameters.size() != 1 || !parameters.get(0).isString()) {
+        if (!parameters.get(0).isString()) {
             doThrow(parameters);
         }
     }

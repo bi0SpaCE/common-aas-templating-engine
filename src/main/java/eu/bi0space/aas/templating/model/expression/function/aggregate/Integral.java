@@ -15,10 +15,10 @@
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +30,11 @@ import java.util.function.Function;
  * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">...</a>
  */
 public class Integral extends AggregateFunction {
+
+    public Integral(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
 
     @Override
     public void validate(List<Value> parameters) {

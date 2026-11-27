@@ -15,11 +15,11 @@
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +28,11 @@ import java.util.function.Function;
 
 
 public class Max extends AggregateFunction {
+
+    public Max(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
 
     @Override
     public void validate(List<Value> parameters) {

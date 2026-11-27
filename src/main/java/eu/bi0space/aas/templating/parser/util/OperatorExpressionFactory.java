@@ -27,7 +27,6 @@ import eu.bi0space.aas.templating.model.expression.function.comparison.GreaterTh
 import eu.bi0space.aas.templating.model.expression.function.comparison.LessThan;
 import eu.bi0space.aas.templating.model.expression.function.comparison.LessThanEqual;
 import eu.bi0space.aas.templating.parser.Node;
-import eu.bi0space.aas.templating.parser.ast.DOT;
 import eu.bi0space.aas.templating.parser.ast.EQ;
 import eu.bi0space.aas.templating.parser.ast.GT;
 import eu.bi0space.aas.templating.parser.ast.GTE;
@@ -38,17 +37,16 @@ import eu.bi0space.aas.templating.parser.ast.PCT;
 import eu.bi0space.aas.templating.parser.ast.PLUS;
 import eu.bi0space.aas.templating.parser.ast.SLASH;
 import eu.bi0space.aas.templating.parser.ast.STAR;
-import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.BinaryOperator;
 
 
 /**
- * Note: This factory returns valid template expressions only for (>1)-ary functions.
+ * Creates the function for a binary operator such as {@code +} or {@code <=}.
  */
 public class OperatorExpressionFactory {
 
-    private static final Map<Class<? extends Node>, Supplier<TemplateExpression>> FACTORIES = Map.ofEntries(
+    private static final Map<Class<? extends Node>, BinaryOperator<TemplateExpression>> FACTORIES = Map.ofEntries(
             Map.entry(EQ.class, Equal::new),
             Map.entry(GTE.class, GreaterThanEqual::new),
             Map.entry(GT.class, GreaterThan::new),
@@ -58,18 +56,17 @@ public class OperatorExpressionFactory {
             Map.entry(MINUS.class, Subtract::new),
             Map.entry(STAR.class, Multiply::new),
             Map.entry(SLASH.class, Divide::new),
-            Map.entry(PCT.class, Modulo::new),
-            Map.entry(DOT.class, IdShortPathCombiner::new));
+            Map.entry(PCT.class, Modulo::new));
 
     private OperatorExpressionFactory() {}
 
 
-    public static TemplateExpression getFor(Node operator) {
-        Supplier<TemplateExpression> factory = FACTORIES.get(operator.getClass());
+    public static TemplateExpression getFor(Node operator, TemplateExpression left, TemplateExpression right) {
+        BinaryOperator<TemplateExpression> factory = FACTORIES.get(operator.getClass());
         if (factory == null) {
             throw new MalformedTemplateExpressionException(
                     "Operator %s not supported".formatted(operator));
         }
-        return factory.get();
+        return factory.apply(left, right);
     }
 }

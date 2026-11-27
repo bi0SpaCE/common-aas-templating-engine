@@ -15,18 +15,23 @@
 package eu.bi0space.aas.templating.model.expression.function.comparison;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-
 import java.util.List;
 
 
 public abstract class ComparisonFunction extends UnconditionalFunction {
 
+    protected ComparisonFunction(TemplateExpression left, TemplateExpression right) {
+        super(List.of(left, right));
+    }
+
+
     @Override
     public void validate(List<Value> parameters) {
-        if (parameters.stream().map(Object::getClass).distinct().count() != 1 || parameters.size() != 2) {
+        if (parameters.stream().map(Object::getClass).distinct().count() != 1) {
             doThrow(parameters);
         }
     }

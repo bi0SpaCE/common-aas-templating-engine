@@ -15,13 +15,18 @@
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.time.LocalDateTime;
 import java.util.function.Function;
 
 
 public class Hours extends DateTimeFunction {
+
+    public Hours(TemplateExpression operand) {
+        super(operand);
+    }
+
 
     protected Function<LocalDateTime, Integer> accessor() {
         return LocalDateTime::getHour;

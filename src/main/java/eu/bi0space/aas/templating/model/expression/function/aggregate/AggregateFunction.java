@@ -15,12 +15,12 @@
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
 import eu.bi0space.aas.templating.context.EvaluationContext;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
 import eu.bi0space.aas.templating.model.expression.value.NumberValue;
 import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +29,11 @@ import java.util.function.Function;
 
 
 public abstract class AggregateFunction extends UnconditionalFunction {
+
+    protected AggregateFunction(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
 
     @Override
     public Value eval(EvaluationContext context, List<Value> parameters) {

@@ -15,22 +15,20 @@
 package eu.bi0space.aas.templating.model.expression.function;
 
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-
-import java.util.ArrayList;
 import java.util.List;
 
 
 public abstract class Function implements TemplateExpression {
-    private final List<TemplateExpression> parameters = new ArrayList<>();
+    private final List<TemplateExpression> children;
 
-    @Override
-    public void addParameter(TemplateExpression parameter) {
-        parameters.add(parameter);
+    protected Function(List<? extends TemplateExpression> children) {
+        this.children = List.copyOf(children);
     }
 
 
-    public List<TemplateExpression> getParameters() {
-        return parameters.stream().toList();
+    @Override
+    public List<TemplateExpression> children() {
+        return children;
     }
 
 }

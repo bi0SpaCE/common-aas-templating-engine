@@ -15,13 +15,18 @@
 package eu.bi0space.aas.templating.model.expression.function.comparison;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
 import java.util.List;
 
 
 public class GreaterThan extends ComparisonFunction {
+
+    public GreaterThan(TemplateExpression left, TemplateExpression right) {
+        super(left, right);
+    }
+
 
     @Override
     public void validate(List<Value> parameters) {

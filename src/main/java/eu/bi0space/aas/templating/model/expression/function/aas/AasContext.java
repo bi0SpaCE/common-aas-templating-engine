@@ -12,34 +12,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.value.internal.aas;
+package eu.bi0space.aas.templating.model.expression.function.aas;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
-
-public enum AasContext implements Value {
+/**
+ * The scope an AAS reference such as {@code ${dpp:...}} is resolved in.
+ */
+public enum AasContext {
     PROCESS,
     THIS,
     BATCH,
     DPP,
-    VAR;
-
-    @Override
-    public boolean isAasContext() {
-        return true;
-    }
-
-
-    @Override
-    public AasContext asAasContext() {
-        return this;
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
-    }
+    VAR
 }

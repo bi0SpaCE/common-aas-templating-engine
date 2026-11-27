@@ -17,22 +17,28 @@ package eu.bi0space.aas.templating.model.expression.function;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import java.util.List;
 
 
 public class TernaryFunction extends Function {
 
+    public TernaryFunction(TemplateExpression condition, TemplateExpression firstOption, TemplateExpression secondOption) {
+        super(List.of(condition, firstOption, secondOption));
+    }
+
+
     public TemplateExpression getCondition() {
-        return getParameters().get(0);
+        return children().get(0);
     }
 
 
     public TemplateExpression getFirstOption() {
-        return getParameters().get(1);
+        return children().get(1);
     }
 
 
     public TemplateExpression getSecondOption() {
-        return getParameters().get(2);
+        return children().get(2);
     }
 
 

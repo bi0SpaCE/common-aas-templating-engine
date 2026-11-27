@@ -17,16 +17,14 @@ package eu.bi0space.aas.templating.visitor;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.Function;
-import eu.bi0space.aas.templating.model.expression.function.NamedArgumentFunction;
 import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
 
 
 /**
- * Walks a {@link TemplateExpression} tree depth-first, recursing into the parameters of every {@link Function} and into
- * the constant of a {@link NamedArgumentValue} automatically.
+ * Walks a {@link TemplateExpression} tree depth-first, recursing into the parameters of every {@link Function}
+ * automatically.
  *
  * <p>Unlike {@link TemplateExpressionEvaluator}, this class contains no evaluation logic; it only traverses.
  * Implementations override the {@code visit} hooks for the node categories they care about:
@@ -98,22 +96,9 @@ public abstract class TemplateExpressionWalker<T> implements TemplateExpressionV
     }
 
 
-    @Override
-    public T visit(NamedArgumentFunction expr) throws EnvironmentCommunicationException {
-        return visitChildren(expr, visit((TemplateExpression) expr));
-    }
-
-
-    @Override
-    public T visit(NamedArgumentValue expr) throws EnvironmentCommunicationException {
-        T result = visit((Value) expr);
-        return combineResults(result, expr.constant().accept(this));
-    }
-
-
     private T visitChildren(Function expr, T parentResult) throws EnvironmentCommunicationException {
         T result = parentResult;
-        for (TemplateExpression parameter: expr.getParameters()) {
+        for (TemplateExpression parameter: expr.children()) {
             result = combineResults(result, parameter.accept(this));
         }
         return result;

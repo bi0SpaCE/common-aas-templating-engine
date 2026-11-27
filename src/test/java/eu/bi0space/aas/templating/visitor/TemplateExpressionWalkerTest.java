@@ -20,8 +20,6 @@ import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -88,8 +86,8 @@ public class TemplateExpressionWalkerTest {
 
     @Test
     public void testWalkTimeSeries() throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
-        assertEquals(List.of("TimeSeriesCombiner", "DateTimeValue", "NumberValue", "DateTimeValue", "NumberValue"),
-                walk("[(2026-01-01T00:00:00Z, 1.0), (2026-01-31T00:00:00Z, 2.0)]"));
+        // Time series literals are built at parse time.
+        assertEquals(List.of("TimeSeriesValue"), walk("[(2026-01-01T00:00:00Z, 1.0), (2026-01-31T00:00:00Z, 2.0)]"));
     }
 
 
@@ -106,10 +104,8 @@ public class TemplateExpressionWalkerTest {
 
 
     @Test
-    public void testWalkNamedArgumentValueConstant() throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
-        NameCollector collector = new NameCollector();
-        collector.walk(new NamedArgumentValue("key", new NumberValue(42)));
-        assertEquals(List.of("NamedArgumentValue", "NumberValue"), collector.names);
+    public void testWalkServiceCallArguments() throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
+        assertEquals(List.of("AASServiceCall", "StringValue", "Add", "NumberValue", "NumberValue"), walk("${service:weather(city='Berlin', days=1 + 2):Weather.Temperature}"));
     }
 
 

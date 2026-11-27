@@ -15,11 +15,17 @@
 package eu.bi0space.aas.templating.model.expression.function.comparison;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
 
 public class Equal extends ComparisonFunction {
+
+    public Equal(TemplateExpression left, TemplateExpression right) {
+        super(left, right);
+    }
+
 
     @Override
     protected boolean compare(Value left, Value right) {

@@ -15,16 +15,23 @@
 package eu.bi0space.aas.templating.model.expression.function.aas;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.value.OtherValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import java.util.List;
 import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 
 public abstract class AASFunction extends UnconditionalFunction {
+
+    protected AASFunction(List<? extends TemplateExpression> arguments) {
+        super(arguments);
+    }
+
 
     protected Value getAndCast(Referable referable, @Nullable String attributeName) {
         // Could also be done by serializing...

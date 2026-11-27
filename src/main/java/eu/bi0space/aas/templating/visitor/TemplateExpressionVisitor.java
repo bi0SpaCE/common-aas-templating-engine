@@ -16,7 +16,6 @@ package eu.bi0space.aas.templating.visitor;
 
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.NamedArgumentFunction;
 import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
 import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import eu.bi0space.aas.templating.model.expression.function.aas.AASReferenceFunction;
@@ -55,13 +54,6 @@ import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.AasContext;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.IdShortPathValue;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.NamedArgumentValue;
-import eu.bi0space.aas.templating.parser.combiner.AttributePathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.TimeSeriesCombiner;
 
 
 /**
@@ -97,11 +89,6 @@ public interface TemplateExpressionVisitor<T> {
     }
 
 
-    default T visit(AasContext expr) throws EnvironmentCommunicationException {
-        return visit((Value) expr);
-    }
-
-
     default T visit(Add expr) throws EnvironmentCommunicationException {
         return visit((UnconditionalFunction) expr);
     }
@@ -109,16 +96,6 @@ public interface TemplateExpressionVisitor<T> {
 
     default T visit(And expr) throws EnvironmentCommunicationException {
         return visit((UnconditionalFunction) expr);
-    }
-
-
-    default T visit(AttributePathCombiner expr) throws EnvironmentCommunicationException {
-        return visit((UnconditionalFunction) expr);
-    }
-
-
-    default T visit(AttributePathValue expr) throws EnvironmentCommunicationException {
-        return visit((Value) expr);
     }
 
 
@@ -177,16 +154,6 @@ public interface TemplateExpressionVisitor<T> {
     }
 
 
-    default T visit(IdShortPathCombiner expr) throws EnvironmentCommunicationException {
-        return visit((UnconditionalFunction) expr);
-    }
-
-
-    default T visit(IdShortPathValue expr) throws EnvironmentCommunicationException {
-        return visit((Value) expr);
-    }
-
-
     default T visit(Integral expr) throws EnvironmentCommunicationException {
         return visit((UnconditionalFunction) expr);
     }
@@ -229,16 +196,6 @@ public interface TemplateExpressionVisitor<T> {
 
     default T visit(Multiply expr) throws EnvironmentCommunicationException {
         return visit((UnconditionalFunction) expr);
-    }
-
-
-    default T visit(NamedArgumentFunction expr) throws EnvironmentCommunicationException {
-        return visit((TemplateExpression) expr);
-    }
-
-
-    default T visit(NamedArgumentValue expr) throws EnvironmentCommunicationException {
-        return visit((Value) expr);
     }
 
 
@@ -289,11 +246,6 @@ public interface TemplateExpressionVisitor<T> {
 
     default T visit(TernaryFunction expr) throws EnvironmentCommunicationException {
         return visit((TemplateExpression) expr);
-    }
-
-
-    default T visit(TimeSeriesCombiner expr) throws EnvironmentCommunicationException {
-        return visit((UnconditionalFunction) expr);
     }
 
 

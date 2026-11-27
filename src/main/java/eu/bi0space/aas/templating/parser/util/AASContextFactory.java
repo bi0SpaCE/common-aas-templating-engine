@@ -15,7 +15,7 @@
 package eu.bi0space.aas.templating.parser.util;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.AasContext;
+import eu.bi0space.aas.templating.model.expression.function.aas.AasContext;
 import eu.bi0space.aas.templating.parser.Node;
 import eu.bi0space.aas.templating.parser.ast.KW_BATCH;
 import eu.bi0space.aas.templating.parser.ast.KW_DPP;
