@@ -21,61 +21,47 @@ import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.ContextFunction;
+import eu.bi0space.aas.templating.model.expression.OtherValue;
+import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import javax.annotation.Nullable;
-import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 
 /**
  * Call of a registered service, e.g. {@code ${service:weather(city='Berlin'):Weather.Temperature}}.
+ *
+ * @param name the name of the service
+ * @param arguments the arguments, evaluated as {@link #children()}
+ * @param path the path into the result, or {@code null} for the whole result
  */
-public class AASServiceCall extends AASFunction {
-    private final String name;
-    private final List<NamedArgument> arguments;
-    private final @Nullable AttributePath path;
+public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullable AttributePath path) implements ContextFunction {
 
-    public AASServiceCall(String name, List<NamedArgument> arguments, @Nullable AttributePath path) {
-        super(arguments.stream().map(NamedArgument::value).toList());
-        this.name = Objects.requireNonNull(name, "name must not be null");
-        this.arguments = List.copyOf(arguments);
-        this.path = path;
-    }
-
-
-    public String getName() {
-        return name;
-    }
-
-
-    public List<NamedArgument> getArguments() {
-        return arguments;
-    }
-
-
-    public @Nullable AttributePath getPath() {
-        return path;
+    public AASServiceCall {
+        Objects.requireNonNull(name, "name must not be null");
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        // Shape is fixed by the constructor; argument values may be of any type.
+    public List<TemplateExpression> children() {
+        return arguments.stream().map(NamedArgument::value).toList();
     }
 
 
     @Override
-    public Value eval(EvaluationContext context, List<Value> argumentValues) throws EnvironmentCommunicationException {
-        Map<String, String> namedArguments = IntStream.range(0, arguments.size())
-                .boxed()
-                .collect(Collectors.toMap(i -> arguments.get(i).name(), i -> argumentValues.get(i).value().toString()));
+    public Value apply(EvaluationContext context, List<Value> argumentValues) throws EnvironmentCommunicationException {
+        Map<String, String> namedArguments = new LinkedHashMap<>();
+        for (int i = 0; i < arguments.size(); i++) {
+            namedArguments.put(arguments.get(i).name(), String.valueOf(argumentValues.get(i).value()));
+        }
         Value result;
         try {
             result = context.invoke(name, namedArguments);
@@ -86,31 +72,34 @@ public class AASServiceCall extends AASFunction {
         catch (TemplatingEngineException e) {
             throw new RuntimeException(e);
         }
-
-        if (path != null && result.isSubmodelElement()) {
-            return retrieve(result.asSubmodelElement(), path);
+        if (path == null) {
+            return result;
         }
-        return result;
+        return switch (result) {
+            case SubmodelElementValue(SubmodelElement element) -> retrieve(element);
+            case TimeSeriesValue series -> retrieve(series.toSubmodelElement());
+            default -> result;
+        };
     }
 
 
-    private Value retrieve(SubmodelElement resultingElement, AttributePath attributePath) {
-        Reference accessor = attributePath.idShortPath().toReference();
+    private Value retrieve(SubmodelElement resultingElement) {
+        SubmodelElement retrieved;
         try {
-            var retrieved = new SubmodelElementValue((SubmodelElement) EnvironmentHelper.resolve(accessor, resultingElement));
-            if (attributePath.attributeName() != null) {
-                return getAndCast(retrieved.asSubmodelElement(), attributePath.attributeName());
-            }
-            return retrieved;
+            retrieved = (SubmodelElement) EnvironmentHelper.resolve(path.idShortPath().toReference(), resultingElement);
         }
         catch (ResourceNotFoundException e) {
-            throw new MalformedTemplateExpressionException(String.format("Could not find idShortPath %s", attributePath.idShortPath()), e);
+            throw new MalformedTemplateExpressionException(String.format("Could not find idShortPath %s", path.idShortPath()), e);
         }
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+        if (path.attributeName() == null) {
+            return new SubmodelElementValue(retrieved);
+        }
+        try {
+            // TODO ReflectionHelper.getField()
+            return new OtherValue(retrieved.getClass().getField(path.attributeName()).get(retrieved));
+        }
+        catch (IllegalAccessException | NoSuchFieldException e) {
+            throw new MalformedTemplateExpressionException(String.format("Could not get field %s from %s", path.attributeName(), retrieved.getIdShort()), e);
+        }
     }
 }

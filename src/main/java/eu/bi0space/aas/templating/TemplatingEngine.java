@@ -18,7 +18,7 @@ import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.parser.TemplateExpressionParser;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 
@@ -36,7 +36,7 @@ public class TemplatingEngine {
 
 
     public Value evaluate(String templateExpression) throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
-        return parse(templateExpression).accept(new TemplateExpressionEvaluator(evaluationContext));
+        return new TemplateExpressionEvaluator(evaluationContext).evaluate(parse(templateExpression));
     }
 
 

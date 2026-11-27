@@ -31,9 +31,9 @@ import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.model.expression.value.OtherValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.OtherValue;
+import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -182,11 +182,11 @@ public class EvaluationContextImpl implements EvaluationContext {
                 && !qualifiable.getQualifiers().isEmpty()
                 // only one qualifier with this semantic id
                 && qualifiable.getQualifiers().stream()
-                .map(HasSemantics::getSemanticId)
-                .map(ReferenceHelper::getEffectiveKey)
-                .map(Key::getValue)
-                .filter(semanticId::equals)
-                .count() == 1;
+                        .map(HasSemantics::getSemanticId)
+                        .map(ReferenceHelper::getEffectiveKey)
+                        .map(Key::getValue)
+                        .filter(semanticId::equals)
+                        .count() == 1;
     }
 
 
@@ -206,7 +206,6 @@ public class EvaluationContextImpl implements EvaluationContext {
                         .build())
                 .toArray(OperationVariable[]::new);
     }
-
 
     private record ReferenceFieldTuple(Reference reference, String field) {}
 }

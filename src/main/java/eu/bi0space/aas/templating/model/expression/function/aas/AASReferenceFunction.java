@@ -20,8 +20,9 @@ import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.ContextFunction;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
 import java.util.Objects;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
@@ -29,36 +30,32 @@ import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 
 /**
  * Reference to an element (or one of its attributes) in an AAS context, e.g. {@code ${dpp:Info.Lot#value}}.
+ *
+ * @param context the context to resolve the path in
+ * @param path the path to the element
  */
-public class AASReferenceFunction extends AASFunction {
-    private final AasContext context;
-    private final AttributePath path;
+public record AASReferenceFunction(AasContext context, AttributePath path) implements ContextFunction {
 
-    public AASReferenceFunction(AasContext context, AttributePath path) {
-        super(List.of());
-        this.context = Objects.requireNonNull(context, "context must not be null");
-        this.path = Objects.requireNonNull(path, "path must not be null");
-    }
-
-
-    public AasContext getContext() {
-        return context;
-    }
-
-
-    public AttributePath getPath() {
-        return path;
+    public AASReferenceFunction {
+        Objects.requireNonNull(context, "context must not be null");
+        Objects.requireNonNull(path, "path must not be null");
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        // Shape is fixed by the constructor.
+    public String name() {
+        return context.name().toLowerCase();
     }
 
 
     @Override
-    public Value eval(EvaluationContext evaluationContext, List<Value> parameters) throws EnvironmentCommunicationException {
+    public List<TemplateExpression> children() {
+        return List.of();
+    }
+
+
+    @Override
+    public Value apply(EvaluationContext evaluationContext, List<Value> arguments) throws EnvironmentCommunicationException {
         Reference reference = path.idShortPath().toReference();
         String attribute = path.attributeName();
         try {
@@ -76,11 +73,5 @@ public class AASReferenceFunction extends AASFunction {
         catch (ResourceNotFoundException | NoSuchFieldException | OutOfScopeException | IllegalAccessException e) {
             throw new MalformedTemplateExpressionException(e);
         }
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
     }
 }

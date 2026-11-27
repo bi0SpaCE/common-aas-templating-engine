@@ -14,62 +14,56 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 
 /**
  * Computes the integral of time series according to the trapezoidal rule: <a
  * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">...</a>
  */
-public class Integral extends AggregateFunction {
+public record Integral(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    public Integral(List<? extends TemplateExpression> arguments) {
-        super(arguments);
+    public Integral {
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (parameters.size() != 1 || !parameters.getFirst().isTimeSeries()) {
-            doThrow(parameters);
+    public String name() {
+        return "INTEGRAL";
+    }
+
+
+    @Override
+    public Value apply(List<Value> values) {
+        if (values.size() != 1 || !(values.getFirst() instanceof TimeSeriesValue(Map<Instant, Double> series))) {
+            throw unsupported(values);
         }
-    }
+        Values.samples(this, series);
+        List<Map.Entry<Instant, Double>> sortedTs = series.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .toList();
 
+        double result = 0.0;
 
-    @Override
-    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> {
-            List<Map.Entry<Instant, Double>> sortedTs = ts.entrySet().stream()
-                    .sorted(Map.Entry.comparingByKey())
-                    .toList();
+        // use the relative time slot between two measurements as width.
+        double totalTime = sortedTs.getLast().getKey().toEpochMilli() - sortedTs.getFirst().getKey().toEpochMilli();
+        for (int i = 0; i < sortedTs.size() - 1; i++) {
+            Map.Entry<Instant, Double> tZero = sortedTs.get(i);
+            Map.Entry<Instant, Double> tOne = sortedTs.get(i + 1);
+            double x = (tOne.getKey().toEpochMilli() - tZero.getKey().toEpochMilli()) / totalTime;
+            double y = (tOne.getValue() + tZero.getValue()) / 2.0;
+            result += x * y;
+        }
 
-            double result = 0.0;
-
-            // use the relative time slot between two measurements as width.
-            double totalTime = sortedTs.getLast().getKey().toEpochMilli() - sortedTs.getFirst().getKey().toEpochMilli();
-            for (int i = 0; i < sortedTs.size() - 1; i++) {
-                var tZero = sortedTs.get(i);
-                var tOne = sortedTs.get(i + 1);
-                double x = (tOne.getKey().toEpochMilli() - tZero.getKey().toEpochMilli()) / totalTime;
-                double y = (tOne.getValue() + tZero.getValue()) / 2.0;
-                result += x * y;
-            }
-
-            return new NumberValue(result);
-        };
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+        return new NumberValue(result);
     }
 }

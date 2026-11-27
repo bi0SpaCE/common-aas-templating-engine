@@ -12,23 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import java.util.List;
 
 
-public abstract class Function implements TemplateExpression {
-    private final List<TemplateExpression> children;
+/**
+ * Function of any number of evaluated arguments, e.g. {@code MAX(a, b, c)}.
+ */
+public non-sealed interface VariadicFunction extends Function {
 
-    protected Function(List<? extends TemplateExpression> children) {
-        this.children = List.copyOf(children);
-    }
+    List<TemplateExpression> arguments();
+
+
+    Value apply(List<Value> arguments);
 
 
     @Override
-    public List<TemplateExpression> children() {
-        return children;
+    default List<TemplateExpression> children() {
+        return arguments();
     }
-
 }

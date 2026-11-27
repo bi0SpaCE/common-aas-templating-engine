@@ -117,9 +117,7 @@ public class TemplateExpressionWalkerTest {
 
 
     @Test
-    public void testAcceptStartsWalk() throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
-        NameCollector collector = new NameCollector();
-        TemplatingEngine.parse("true").accept(collector);
-        assertEquals(List.of("BooleanValue"), collector.names);
+    public void testWalkAasReference() throws MalformedTemplateExpressionException, EnvironmentCommunicationException {
+        assertEquals(List.of("Add", "AASReferenceFunction", "NumberValue"), walk("${dpp:Info.Lot} + 1"));
     }
 }

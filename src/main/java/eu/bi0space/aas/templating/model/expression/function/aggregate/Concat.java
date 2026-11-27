@@ -14,66 +14,40 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.StringValue;
-import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values;
+import eu.bi0space.aas.templating.model.expression.Values.Series;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BinaryOperator;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
-public class Concat extends AggregateFunction {
+/**
+ * Merges time series, or concatenates the text of any other values.
+ */
+public record Concat(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    public Concat(List<? extends TemplateExpression> arguments) {
-        super(arguments);
+    public Concat {
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {}
-
-
-    @Override
-    protected Function<List<Double>, Value> numberAggregateFunction() {
-        return x -> new StringValue(x.stream().reduce("", (a, b) -> a.concat(b.toString()), String::concat));
+    public String name() {
+        return "CONCAT";
     }
 
 
     @Override
-    protected BinaryOperator<Object> aggregateFunction() {
-        return (x, y) -> x.toString().concat(y.toString());
-    }
-
-
-    @Override
-    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return TimeSeriesValue::new;
-    }
-
-
-    @Override
-    protected Function<List<Map<Instant, Double>>, Value> multiTimeSeriesAggregateFunction() {
-        return Concat::concat;
-    }
-
-
-    public static Value concat(List<Map<Instant, Double>> multipleTimeSeries) {
-        return new TimeSeriesValue(multipleTimeSeries.stream()
-                .flatMap(m -> m.entrySet().stream())
-                // For duplicate keys, take the one closer to the start of the list
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a)));
-
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public Value apply(List<Value> values) {
+        if (Values.classify(values) instanceof Series(Map<Instant, Double> series)) {
+            return new TimeSeriesValue(series);
+        }
+        return new StringValue(values.stream().map(value -> String.valueOf(value.value())).collect(Collectors.joining()));
     }
 }

@@ -14,35 +14,25 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import java.util.List;
-import java.util.function.BinaryOperator;
+import eu.bi0space.aas.templating.model.expression.BinaryFunction;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values.Pair;
 
 
-public abstract class ArithmeticFunction extends UnconditionalFunction {
+/**
+ * Binary function on two numbers.
+ */
+public interface ArithmeticFunction extends BinaryFunction {
 
-    protected ArithmeticFunction(TemplateExpression left, TemplateExpression right) {
-        super(List.of(left, right));
-    }
+    double compute(double left, double right);
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.stream().allMatch(Value::isNumber)) {
-            doThrow(parameters);
+    default Value apply(Value left, Value right) {
+        if (new Pair(left, right) instanceof Pair(NumberValue(Number l), NumberValue(Number r))) {
+            return new NumberValue(compute(l.doubleValue(), r.doubleValue()));
         }
+        throw unsupported(java.util.List.of(left, right));
     }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        return new NumberValue(getFunction().apply(parameters.get(0).asNumber().doubleValue(), parameters.get(1).asNumber().doubleValue()));
-    }
-
-
-    protected abstract BinaryOperator<Double> getFunction();
 }

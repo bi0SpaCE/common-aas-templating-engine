@@ -14,28 +14,26 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import java.time.LocalDateTime;
-import java.util.function.Function;
+import java.util.Objects;
 
 
-public class Month extends DateTimeFunction {
+public record Month(TemplateExpression operand) implements DateTimeFunction {
 
-    public Month(TemplateExpression operand) {
-        super(operand);
-    }
-
-
-    protected Function<LocalDateTime, Integer> accessor() {
-        // TODO i think month as number is better, e.g. for further calculations, similarity to year, day, hour, ... . Should be specified
-        return LocalDateTime::getMonthValue;
+    public Month {
+        Objects.requireNonNull(operand, "operand must not be null");
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public String name() {
+        return "MONTH";
+    }
+
+
+    @Override
+    public int extract(LocalDateTime dateTime) {
+        return dateTime.getMonthValue();
     }
 }

@@ -14,50 +14,49 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values;
+import eu.bi0space.aas.templating.model.expression.Values.Instants;
+import eu.bi0space.aas.templating.model.expression.Values.Mixed;
+import eu.bi0space.aas.templating.model.expression.Values.Numbers;
+import eu.bi0space.aas.templating.model.expression.Values.Series;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 
-public class Avg extends AggregateFunction {
+/**
+ * Mean of numbers or of the samples of time series.
+ */
+public record Avg(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    public Avg(List<? extends TemplateExpression> arguments) {
-        super(arguments);
+    public Avg {
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
-                !parameters.getFirst().isNumber()) {
-            doThrow(parameters);
-        }
+    public String name() {
+        return "AVG";
     }
 
 
     @Override
-    protected Function<List<Double>, Value> numberAggregateFunction() {
-        return x -> new NumberValue(x.stream().reduce(Double::sum).map(n -> n / x.size()).orElseThrow());
+    public Value apply(List<Value> values) {
+        return switch (Values.classify(values)) {
+            case Numbers(List<Number> numbers) -> new NumberValue(numbers.stream().mapToDouble(Number::doubleValue).average().orElseThrow());
+            case Series(Map<Instant, Double> series) -> new NumberValue(mean(Values.samples(this, series)));
+            case Instants instants -> throw unsupported(values);
+            case Mixed mixed -> throw unsupported(values);
+        };
     }
 
 
-    @Override
-    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new NumberValue(ts.values().stream()
-                .reduce(Double::sum)
-                .map(res -> res / ts.size())
-                .orElseThrow(() -> new RuntimeException("Cannot compute avg of empty time series")));
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    private static double mean(Collection<Double> samples) {
+        return samples.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
     }
 }

@@ -15,8 +15,8 @@
 package eu.bi0space.aas.templating.parser.util;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.Function;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.Function;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Concat;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Integral;

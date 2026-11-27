@@ -17,19 +17,27 @@ package eu.bi0space.aas.templating.visitor;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.BinaryFunction;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.ContextFunction;
+import eu.bi0space.aas.templating.model.expression.Function;
+import eu.bi0space.aas.templating.model.expression.NullaryFunction;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
+import eu.bi0space.aas.templating.model.expression.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.UnaryFunction;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.util.ArrayList;
 import java.util.List;
 
 
 /**
  * Evaluates a {@link TemplateExpression} tree against an {@link EvaluationContext}.
+ *
+ * <p>Each function shape is handled in its own small method, which keeps every method far below the JIT limit for
+ * hot methods (8000 bytes of bytecode).
  */
-public class TemplateExpressionEvaluator implements TemplateExpressionVisitor<Value> {
+public class TemplateExpressionEvaluator {
 
     private final EvaluationContext context;
 
@@ -38,37 +46,47 @@ public class TemplateExpressionEvaluator implements TemplateExpressionVisitor<Va
     }
 
 
-    @Override
-    public Value visit(TemplateExpression expr) throws EnvironmentCommunicationException {
-        throw new UnsupportedOperationException(String.format("%s cannot be evaluated", expr.getClass().getSimpleName()));
+    /**
+     * Evaluates an expression.
+     *
+     * @param expr the expression
+     * @return the resulting value
+     * @throws EnvironmentCommunicationException if the environment cannot be reached
+     */
+    public Value evaluate(TemplateExpression expr) throws EnvironmentCommunicationException {
+        return switch (expr) {
+            case Value value -> value;
+            case Function function -> apply(function);
+        };
     }
 
 
-    @Override
-    public Value visit(Value expr) {
-        return expr;
+    private Value apply(Function function) throws EnvironmentCommunicationException {
+        return switch (function) {
+            case NullaryFunction f -> f.apply();
+            case UnaryFunction f -> f.apply(evaluate(f.operand()));
+            case BinaryFunction f -> f.apply(evaluate(f.left()), evaluate(f.right()));
+            case VariadicFunction f -> f.apply(evaluateAll(f.arguments()));
+            case ContextFunction f -> f.apply(context, evaluateAll(f.children()));
+            case TernaryFunction f -> ternary(f);
+        };
     }
 
 
-    @Override
-    public Value visit(UnconditionalFunction expr) throws EnvironmentCommunicationException {
-        List<Value> evaluatedParameters = new ArrayList<>();
-        for (TemplateExpression param: expr.children()) {
-            evaluatedParameters.add(param.accept(this));
+    private Value ternary(TernaryFunction function) throws EnvironmentCommunicationException {
+        Value condition = evaluate(function.condition());
+        if (!(condition instanceof BooleanValue(Boolean selectFirst))) {
+            throw new MalformedTemplateExpressionException(String.format("Ternary condition must be a boolean, but was %s", condition));
         }
-
-        expr.validate(evaluatedParameters);
-
-        return expr.eval(context, evaluatedParameters);
+        return evaluate(selectFirst ? function.firstOption() : function.secondOption());
     }
 
 
-    @Override
-    public Value visit(TernaryFunction expr) throws EnvironmentCommunicationException {
-        Value conditionResult = expr.getCondition().accept(this);
-        if (!conditionResult.isBoolean()) {
-            throw new MalformedTemplateExpressionException(String.format("Ternary condition must be a boolean, but was %s", conditionResult));
+    private List<Value> evaluateAll(List<TemplateExpression> expressions) throws EnvironmentCommunicationException {
+        List<Value> values = new ArrayList<>(expressions.size());
+        for (TemplateExpression expression: expressions) {
+            values.add(evaluate(expression));
         }
-        return conditionResult.asBoolean() ? expr.getFirstOption().accept(this) : expr.getSecondOption().accept(this);
+        return values;
     }
 }

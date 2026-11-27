@@ -15,6 +15,7 @@
 package eu.bi0space.aas.templating.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.fraunhofer.iosb.ilt.faaast.service.Service;
 import de.fraunhofer.iosb.ilt.faaast.service.assetconnection.AssetConnectionException;
@@ -25,8 +26,9 @@ import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import java.time.Instant;
 import java.util.Map;
@@ -41,10 +43,9 @@ public class ParserAndEvaluatorTest {
     private Object eval(String source) throws EnvironmentCommunicationException {
         Value result;
         try {
-            result = parse(source).accept(
-                    new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
-                            asSubmodel("bi0space-dpp")),
-                            new Service(ServiceConfigHelper.getDefaultServiceConfig()))));
+            result = new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
+                    asSubmodel("bi0space-dpp")),
+                    new Service(ServiceConfigHelper.getDefaultServiceConfig()))).evaluate(parse(source));
         }
         catch (MessageBusException | ConfigurationException | PersistenceException | AssetConnectionException e) {
             throw new RuntimeException(e);
@@ -269,5 +270,65 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testNestedArithmetic2() throws EnvironmentCommunicationException {
         assertEquals(1.5, eval("2 * 3 / 4 % 5"));
+    }
+
+
+    @Test
+    public void testMaxOfDateTimes() throws EnvironmentCommunicationException {
+        assertEquals(Instant.parse("2026-03-01T00:00:00Z"), eval("MAX(2026-01-01T00:00:00Z, 2026-03-01T00:00:00Z)"));
+    }
+
+
+    @Test
+    public void testMinOfDateTimes() throws EnvironmentCommunicationException {
+        assertEquals(Instant.parse("2026-01-01T00:00:00Z"), eval("MIN(2026-03-01T00:00:00Z, 2026-01-01T00:00:00Z)"));
+    }
+
+
+    @Test
+    public void testMinAggregateTimeSeries() throws EnvironmentCommunicationException {
+        assertEquals(0.0, eval("MIN([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])"));
+    }
+
+
+    @Test
+    public void testAvgAggregateTimeSeries() throws EnvironmentCommunicationException {
+        assertEquals(21.0, eval("AVG([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])"));
+    }
+
+
+    @Test
+    public void testAvgOfIntegersIsNotTruncated() throws EnvironmentCommunicationException {
+        assertEquals(1.5, eval("AVG(1, 2)"));
+    }
+
+
+    @Test
+    public void testMaxOfIntegersStaysIntegral() throws EnvironmentCommunicationException {
+        assertEquals(2L, eval("MAX(1, 2)"));
+    }
+
+
+    @Test
+    public void testConcatOfNumbers() throws EnvironmentCommunicationException {
+        assertEquals("12", eval("CONCAT(1, 2)"));
+    }
+
+
+    @Test
+    public void testYearOfDateTime() throws EnvironmentCommunicationException {
+        assertEquals(2026, eval("YEAR(2026-07-30T11:17:18Z)"));
+    }
+
+
+    @Test
+    public void testYearOfInvalidString() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("YEAR('not a date')"));
+    }
+
+
+    @Test
+    public void testMaxOfMixedArguments() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("MAX('a', 1)"));
     }
 }

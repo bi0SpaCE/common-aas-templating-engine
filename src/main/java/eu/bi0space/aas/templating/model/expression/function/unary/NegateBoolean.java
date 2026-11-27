@@ -14,38 +14,32 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.unary;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.UnaryFunction;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
+import java.util.Objects;
 
 
-public class NegateBoolean extends UnaryFunction {
+public record NegateBoolean(TemplateExpression operand) implements UnaryFunction {
 
-    public NegateBoolean(TemplateExpression operand) {
-        super(operand);
+    public NegateBoolean {
+        Objects.requireNonNull(operand, "operand must not be null");
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.get(0).isBoolean()) {
-            doThrow(parameters);
+    public String name() {
+        return "!";
+    }
+
+
+    @Override
+    public Value apply(Value value) {
+        if (value instanceof BooleanValue(Boolean b)) {
+            return new BooleanValue(!b);
         }
-    }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        return new BooleanValue(!parameters.get(0).asBoolean());
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+        throw unsupported(List.of(value));
     }
 }

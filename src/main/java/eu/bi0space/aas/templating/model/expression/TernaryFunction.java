@@ -12,22 +12,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function.nullary;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.Value;
 import java.util.List;
+import java.util.Objects;
 
 
-public abstract class NullaryFunction extends UnconditionalFunction {
+/**
+ * {@code condition ? firstOption : secondOption}. Only the selected option is evaluated.
+ */
+public record TernaryFunction(TemplateExpression condition, TemplateExpression firstOption, TemplateExpression secondOption) implements Function {
 
-    protected NullaryFunction() {
-        super(List.of());
+    public TernaryFunction {
+        Objects.requireNonNull(condition, "condition must not be null");
+        Objects.requireNonNull(firstOption, "firstOption must not be null");
+        Objects.requireNonNull(secondOption, "secondOption must not be null");
     }
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        // No parameters by construction.
+    public String name() {
+        return "?:";
+    }
+
+
+    @Override
+    public List<TemplateExpression> children() {
+        return List.of(condition, firstOption, secondOption);
     }
 }

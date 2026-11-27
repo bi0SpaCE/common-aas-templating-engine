@@ -14,31 +14,22 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.nullary;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.StringValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
-import java.util.List;
+import eu.bi0space.aas.templating.model.expression.NullaryFunction;
+import eu.bi0space.aas.templating.model.expression.StringValue;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.UUID;
 
 
-public class Id extends NullaryFunction {
+public record Id() implements NullaryFunction {
 
-    public Id() {
-        super();
+    @Override
+    public String name() {
+        return "ID";
     }
 
 
     @Override
-    public StringValue eval(EvaluationContext context, List<Value> parameters) {
+    public Value apply() {
         return new StringValue(UUID.randomUUID().toString());
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
     }
 }

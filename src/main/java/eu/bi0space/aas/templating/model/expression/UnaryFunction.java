@@ -12,16 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function.unary;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
 import java.util.List;
 
 
-public abstract class UnaryFunction extends UnconditionalFunction {
+/**
+ * Function of one evaluated argument, e.g. {@code !a} or {@code YEAR(a)}.
+ */
+public non-sealed interface UnaryFunction extends Function {
 
-    protected UnaryFunction(TemplateExpression operand) {
-        super(List.of(operand));
+    TemplateExpression operand();
+
+
+    Value apply(Value operand);
+
+
+    @Override
+    default List<TemplateExpression> children() {
+        return List.of(operand());
     }
 }

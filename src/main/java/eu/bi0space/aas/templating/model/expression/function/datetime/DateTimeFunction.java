@@ -14,36 +14,42 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.StringValue;
+import eu.bi0space.aas.templating.model.expression.UnaryFunction;
+import eu.bi0space.aas.templating.model.expression.Value;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.function.Function;
 
 
-public abstract class DateTimeFunction extends UnconditionalFunction {
+/**
+ * Extracts a field from a date time, given as date time (in UTC) or as local date time string.
+ */
+public interface DateTimeFunction extends UnaryFunction {
 
-    protected DateTimeFunction(TemplateExpression operand) {
-        super(List.of(operand));
-    }
+    int extract(LocalDateTime dateTime);
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.get(0).isString()) {
-            doThrow(parameters);
+    default Value apply(Value value) {
+        return switch (value) {
+            case DateTimeValue(Instant instant) -> new NumberValue(extract(LocalDateTime.ofInstant(instant, ZoneOffset.UTC)));
+            case StringValue(String text) -> new NumberValue(extract(parse(text)));
+            default -> throw unsupported(List.of(value));
+        };
+    }
+
+
+    private LocalDateTime parse(String text) {
+        try {
+            return LocalDateTime.parse(text);
+        }
+        catch (DateTimeParseException e) {
+            throw unsupported(List.of(new StringValue(text)));
         }
     }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        return new NumberValue(accessor().apply(LocalDateTime.parse(parameters.get(0).asString())));
-    }
-
-
-    protected abstract Function<LocalDateTime, Integer> accessor();
 }

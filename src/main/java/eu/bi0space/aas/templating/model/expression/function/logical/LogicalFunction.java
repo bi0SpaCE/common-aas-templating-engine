@@ -14,39 +14,30 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.logical;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
+import java.util.ArrayList;
 import java.util.List;
 
 
-public abstract class LogicalFunction extends UnconditionalFunction {
+/**
+ * Combines booleans.
+ */
+public interface LogicalFunction extends VariadicFunction {
 
-    protected LogicalFunction(List<? extends TemplateExpression> operands) {
-        super(operands);
-    }
+    boolean compute(List<Boolean> booleans);
 
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.stream().allMatch(Value::isBoolean)) {
-            doThrow(parameters);
+    default Value apply(List<Value> arguments) {
+        List<Boolean> booleans = new ArrayList<>(arguments.size());
+        for (Value argument: arguments) {
+            if (!(argument instanceof BooleanValue(Boolean b))) {
+                throw unsupported(arguments);
+            }
+            booleans.add(b);
         }
-    }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        List<Boolean> booleans = parameters.stream()
-                .map(Value::asBoolean)
-                .toList();
-
         return new BooleanValue(compute(booleans));
     }
-
-
-    protected abstract Boolean compute(List<Boolean> booleans);
-
 }

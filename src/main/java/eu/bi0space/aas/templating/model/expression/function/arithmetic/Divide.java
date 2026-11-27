@@ -14,27 +14,26 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-import java.util.function.BinaryOperator;
+import java.util.Objects;
 
 
-public class Divide extends ArithmeticFunction {
+public record Divide(TemplateExpression left, TemplateExpression right) implements ArithmeticFunction {
 
-    public Divide(TemplateExpression left, TemplateExpression right) {
-        super(left, right);
+    public Divide {
+        Objects.requireNonNull(left, "left must not be null");
+        Objects.requireNonNull(right, "right must not be null");
     }
 
 
     @Override
-    protected BinaryOperator<Double> getFunction() {
-        return (x, y) -> x / y;
+    public String name() {
+        return "/";
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public double compute(double left, double right) {
+        return left / right;
     }
 }

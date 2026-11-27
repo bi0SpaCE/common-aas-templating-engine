@@ -110,10 +110,10 @@ public class AasExpressionTest {
         context.registerService("weather", variables -> {
             lastServiceArguments.clear();
             lastServiceArguments.putAll(toMap(variables));
-            return new eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue(
+            return new eu.bi0space.aas.templating.model.expression.SubmodelElementValue(
                     collection("Weather", property("Temperature", "12"), collection("Wind", property("Speed", "7"))));
         });
-        context.registerService("answer", variables -> new eu.bi0space.aas.templating.model.expression.value.NumberValue(41L));
+        context.registerService("answer", variables -> new eu.bi0space.aas.templating.model.expression.NumberValue(41L));
         return new TemplatingEngine(context).evaluate(source).value();
     }
 

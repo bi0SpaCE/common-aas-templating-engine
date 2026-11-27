@@ -14,27 +14,25 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.logical;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import java.util.List;
 
 
-public class And extends LogicalFunction {
+public record And(List<TemplateExpression> arguments) implements LogicalFunction {
 
-    public And(List<? extends TemplateExpression> arguments) {
-        super(arguments);
+    public And {
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    protected Boolean compute(List<Boolean> booleans) {
-        return booleans.stream().reduce(true, (x, y) -> x && y);
+    public String name() {
+        return "&&";
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public boolean compute(List<Boolean> booleans) {
+        return booleans.stream().allMatch(Boolean::booleanValue);
     }
 }

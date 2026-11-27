@@ -15,19 +15,19 @@
 package eu.bi0space.aas.templating.parser;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.function.aas.AASReferenceFunction;
 import eu.bi0space.aas.templating.model.expression.function.aas.AASServiceCall;
 import eu.bi0space.aas.templating.model.expression.function.logical.And;
 import eu.bi0space.aas.templating.model.expression.function.logical.Or;
 import eu.bi0space.aas.templating.model.expression.function.unary.NegateBoolean;
 import eu.bi0space.aas.templating.model.expression.function.unary.NegateNumber;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.StringValue;
-import eu.bi0space.aas.templating.model.expression.value.TimeSeriesValue;
 import eu.bi0space.aas.templating.parser.ast.AASReference;
 import eu.bi0space.aas.templating.parser.ast.ARRAY_INDEX;
 import eu.bi0space.aas.templating.parser.ast.AdditiveExpression;
