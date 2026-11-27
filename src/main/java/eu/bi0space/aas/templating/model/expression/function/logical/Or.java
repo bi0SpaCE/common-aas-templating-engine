@@ -32,7 +32,7 @@ public record Or(List<TemplateExpression> arguments) implements LogicalFunction 
 
 
     @Override
-    public boolean compute(List<Boolean> booleans) {
-        return booleans.stream().anyMatch(Boolean::booleanValue);
+    public boolean decisive() {
+        return true;
     }
 }

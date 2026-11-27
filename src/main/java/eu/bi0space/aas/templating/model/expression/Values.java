@@ -106,21 +106,6 @@ public final class Values {
     }
 
 
-    /**
-     * Returns the number as long if all inputs are integers, else as double.
-     *
-     * @param inputs the inputs of the computation
-     * @param result the result of the computation
-     * @return the result
-     */
-    public static NumberValue keepIntegral(List<Number> inputs, double result) {
-        if (inputs.stream().allMatch(NumberValue::isIntegral)) {
-            return new NumberValue((long) result);
-        }
-        return new NumberValue(result);
-    }
-
-
     private static Homogeneous numbers(List<Value> values) {
         List<Number> numbers = new ArrayList<>(values.size());
         for (Value value: values) {

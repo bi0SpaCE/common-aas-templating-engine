@@ -31,6 +31,7 @@ import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
@@ -377,5 +378,80 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testTimeAverageOfSingleSample() throws EnvironmentCommunicationException {
         assertEquals(42.0, eval("TIME_AVG([(2026-01-01T00:00:00Z, 42.0)])"));
+    }
+
+
+    @Test
+    public void testTrailingInputIsRejected() {
+        for (String source: List.of("1 2", "1 + 2 )", "1.5.2", "1 < 2 < 3")) {
+            assertThrows(MalformedTemplateExpressionException.class, () -> eval(source), source);
+        }
+    }
+
+
+    @Test
+    public void testMinusWithoutSpaces() throws EnvironmentCommunicationException {
+        assertEquals(3.5, eval("5-1.5"));
+        assertEquals(4L, eval("5-1"));
+    }
+
+
+    @Test
+    public void testTimeSeriesNegativeSample() throws EnvironmentCommunicationException {
+        assertEquals(Map.of(Instant.parse("2026-01-01T00:00:00Z"), -5.0), eval("[(2026-01-01T00:00:00Z, -5)]"));
+    }
+
+
+    @Test
+    public void testTimeSeriesDuplicateTimestamp() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("[(2026-01-01T00:00:00Z, 1), (2026-01-01T00:00:00Z, 2)]"));
+    }
+
+
+    @Test
+    public void testEscapedQuote() throws EnvironmentCommunicationException {
+        assertEquals("it's", eval("'it''s'"));
+    }
+
+
+    @Test
+    public void testHoursOfUtcString() throws EnvironmentCommunicationException {
+        assertEquals(10L, eval("HOURS('2020-01-01T10:00:00Z')"));
+    }
+
+
+    @Test
+    public void testMaxOfLargeIntegers() throws EnvironmentCommunicationException {
+        assertEquals(9007199254740993L, eval("MAX(9007199254740993, 1)"));
+    }
+
+
+    @Test
+    public void testSignedZeroAndNaN() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("0.0 = -0.0"));
+        assertEquals(false, eval("0.0 / 0.0 = 0.0 / 0.0"));
+        assertEquals(false, eval("0.0 / 0.0 < 1"));
+    }
+
+
+    @Test
+    public void testInvalidLiterals() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("123456789012345678901"));
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("YEAR(2020-02-31T00:00:00Z)"));
+    }
+
+
+    @Test
+    public void testLogicalShortCircuit() throws EnvironmentCommunicationException {
+        assertEquals(false, eval("false & 5"));
+        assertEquals(true, eval("true | 5"));
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("true & 5"));
+    }
+
+
+    @Test
+    public void testArrayIndexAfterIdShort() {
+        parse("${this:a[0]}");
+        parse("${this:a.b[0].c}");
     }
 }

@@ -80,7 +80,12 @@ public class TemplateExpressionParser {
 
     public TemplateExpressionParser(String expressionString) {
         GrammarParser grammarParser = new GrammarParser(expressionString);
-        grammarParser.Expression();
+        try {
+            grammarParser.Template();
+        }
+        catch (ParseException e) {
+            throw new MalformedTemplateExpressionException(String.format("Invalid expression %s: %s", expressionString, e.getMessage()), e);
+        }
         this.root = grammarParser.rootNode();
     }
 
@@ -114,7 +119,7 @@ public class TemplateExpressionParser {
             case ForEach n -> throw new UnsupportedOperationException("FOREACH is not supported");
             case NUMBER n -> NumberValue.parseDouble(n.toString());
             case INTEGER n -> NumberValue.parseLong(n.toString());
-            case STRING n -> new StringValue(n.toString().substring(1, n.toString().length() - 1));
+            case STRING n -> new StringValue(n.toString().substring(1, n.toString().length() - 1).replace("''", "'"));
             case DATETIME n -> DateTimeValue.parseLocalDateTime(n.toString());
             case KW_TRUE n -> BooleanValue.TRUE();
             case KW_FALSE n -> BooleanValue.FALSE();
@@ -234,9 +239,12 @@ public class TemplateExpressionParser {
     private static TimeSeriesValue timeSeries(TimeSeries node) {
         Map<Instant, Double> timeSeries = new HashMap<>();
         for (TimeSeriesItem item: node.childrenOfType(TimeSeriesItem.class)) {
-            // ( DATETIME , NUM )
-            // 0     1    2  3  4
-            timeSeries.put(Instant.parse(item.get(1).toString()), Double.parseDouble(item.get(3).toString()));
+            // ( DATETIME , [-] NUM )
+            Instant timestamp = DateTimeValue.parseLocalDateTime(item.get(1).toString()).value();
+            double sample = Double.parseDouble(item.get(item.size() - 2).toString());
+            if (timeSeries.put(timestamp, item.get(3) instanceof MINUS ? -sample : sample) != null) {
+                throw new MalformedTemplateExpressionException(String.format("Duplicate timestamp %s in time series", timestamp));
+            }
         }
         return new TimeSeriesValue(timeSeries);
     }

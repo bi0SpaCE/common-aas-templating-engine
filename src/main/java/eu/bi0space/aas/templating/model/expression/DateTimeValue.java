@@ -14,11 +14,38 @@
  */
 package eu.bi0space.aas.templating.model.expression;
 
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 
 
 public record DateTimeValue(Instant value) implements Value {
+
     public static DateTimeValue parseLocalDateTime(String localDateTimeString) {
-        return new DateTimeValue(Instant.parse(localDateTimeString));
+        try {
+            return new DateTimeValue(parseInstant(localDateTimeString));
+        }
+        catch (DateTimeParseException e) {
+            throw new MalformedTemplateExpressionException(String.format("Invalid date time %s", localDateTimeString), e);
+        }
+    }
+
+
+    /**
+     * Parses a date time with time zone, or a local date time, which is read as UTC.
+     *
+     * @param text the date time
+     * @return the instant
+     * @throws DateTimeParseException if the text is no date time
+     */
+    public static Instant parseInstant(String text) {
+        try {
+            return Instant.parse(text);
+        }
+        catch (DateTimeParseException e) {
+            return LocalDateTime.parse(text).toInstant(ZoneOffset.UTC);
+        }
     }
 }

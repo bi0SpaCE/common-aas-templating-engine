@@ -21,6 +21,7 @@ import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
 
 
 /**
@@ -43,7 +44,7 @@ public record Equal(TemplateExpression left, TemplateExpression right) implement
     @Override
     public Value apply(Value left, Value right) {
         if (left instanceof NumberValue l && right instanceof NumberValue r) {
-            return new BooleanValue(NumberValue.compare(l, r) == 0);
+            return new BooleanValue(NumberValue.compare(l, r).equals(OptionalInt.of(0)));
         }
         if (left.getClass() != right.getClass()) {
             throw unsupported(List.of(left, right));

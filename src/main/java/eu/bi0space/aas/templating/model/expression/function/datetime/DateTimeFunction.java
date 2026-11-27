@@ -46,7 +46,7 @@ public interface DateTimeFunction extends UnaryFunction {
 
     private LocalDateTime parse(String text) {
         try {
-            return LocalDateTime.parse(text);
+            return LocalDateTime.ofInstant(DateTimeValue.parseInstant(text), ZoneOffset.UTC);
         }
         catch (DateTimeParseException e) {
             throw unsupported(List.of(new StringValue(text)));

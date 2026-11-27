@@ -27,6 +27,7 @@ import eu.bi0space.aas.templating.model.expression.TernaryFunction;
 import eu.bi0space.aas.templating.model.expression.UnaryFunction;
 import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.model.expression.VariadicFunction;
+import eu.bi0space.aas.templating.model.expression.function.logical.LogicalFunction;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,6 +67,7 @@ public class TemplateExpressionEvaluator {
             case NullaryFunction f -> f.apply();
             case UnaryFunction f -> f.apply(evaluate(f.operand()));
             case BinaryFunction f -> f.apply(evaluate(f.left()), evaluate(f.right()));
+            case LogicalFunction f -> logical(f);
             case VariadicFunction f -> f.apply(evaluateAll(f.arguments()));
             case ContextFunction f -> f.apply(context, evaluateAll(f.children()));
             case TernaryFunction f -> ternary(f);
@@ -79,6 +81,23 @@ public class TemplateExpressionEvaluator {
             throw new MalformedTemplateExpressionException(String.format("Ternary condition must be a boolean, but was %s", condition));
         }
         return evaluate(selectFirst ? function.firstOption() : function.secondOption());
+    }
+
+
+    /**
+     * Evaluates and/or lazily: arguments after the decisive one are not evaluated.
+     */
+    private Value logical(LogicalFunction function) throws EnvironmentCommunicationException {
+        for (TemplateExpression argument: function.arguments()) {
+            Value value = evaluate(argument);
+            if (!(value instanceof BooleanValue(Boolean b))) {
+                throw function.unsupported(List.of(value));
+            }
+            if (b == function.decisive()) {
+                return value;
+            }
+        }
+        return new BooleanValue(!function.decisive());
     }
 
 

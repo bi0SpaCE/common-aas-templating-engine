@@ -17,27 +17,32 @@ package eu.bi0space.aas.templating.model.expression.function.logical;
 import eu.bi0space.aas.templating.model.expression.BooleanValue;
 import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.model.expression.VariadicFunction;
-import java.util.ArrayList;
 import java.util.List;
 
 
 /**
- * Combines booleans.
+ * Combines booleans. The evaluator stops at the first argument equal to {@link #decisive()}.
  */
 public interface LogicalFunction extends VariadicFunction {
 
-    boolean compute(List<Boolean> booleans);
+    /**
+     * The value that decides the result on its own: {@code false} for and, {@code true} for or.
+     *
+     * @return the decisive value
+     */
+    boolean decisive();
 
 
     @Override
     default Value apply(List<Value> arguments) {
-        List<Boolean> booleans = new ArrayList<>(arguments.size());
         for (Value argument: arguments) {
             if (!(argument instanceof BooleanValue(Boolean b))) {
                 throw unsupported(arguments);
             }
-            booleans.add(b);
+            if (b == decisive()) {
+                return argument;
+            }
         }
-        return new BooleanValue(compute(booleans));
+        return new BooleanValue(!decisive());
     }
 }

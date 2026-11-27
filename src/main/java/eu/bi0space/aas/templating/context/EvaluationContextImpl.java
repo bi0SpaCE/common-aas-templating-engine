@@ -28,19 +28,23 @@ import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.OtherValue;
 import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import eu.bi0space.aas.templating.model.expression.Value;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import org.eclipse.digitaltwin.aas4j.v3.model.HasSemantics;
-import org.eclipse.digitaltwin.aas4j.v3.model.Key;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Qualifiable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Qualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
@@ -64,6 +68,7 @@ public class EvaluationContextImpl implements EvaluationContext {
     // TODO later: function registry
     private final Map<String, Function<OperationVariable[], Value>> serviceRegistry = new ConcurrentHashMap<>();
     private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
+    private final ThreadLocal<Set<ReferenceFieldTuple>> inProgress = ThreadLocal.withInitial(HashSet::new);
 
     private Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
         throw new UnsupportedOperationException("No OperationVariable[] mapper registered.");
@@ -153,10 +158,20 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
         Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
 
-        if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
-            Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().getFirst().getValue());
-            transitiveValueCache.put(new ReferenceFieldTuple(referenceWithParent, field), evaluated);
-            return evaluated;
+        Optional<String> expression = field == null || "value".equals(field) ? templateExpression(resolved) : Optional.empty();
+        if (expression.isPresent()) {
+            ReferenceFieldTuple key = new ReferenceFieldTuple(referenceWithParent, field);
+            if (!inProgress.get().add(key)) {
+                throw new MalformedTemplateExpressionException(String.format("Cyclic template expression at %s", IdShortPath.fromReference(reference)));
+            }
+            try {
+                Value evaluated = evaluate(expression.get());
+                transitiveValueCache.put(key, evaluated);
+                return evaluated;
+            }
+            finally {
+                inProgress.get().remove(key);
+            }
         }
 
         if (field != null) {
@@ -175,17 +190,23 @@ public class EvaluationContextImpl implements EvaluationContext {
     }
 
 
-    private boolean hasSingleQualifierWithSemanticId(Referable referable, String semanticId) {
-        return referable instanceof Qualifiable qualifiable
-                && qualifiable.getQualifiers() != null
-                && !qualifiable.getQualifiers().isEmpty()
-                // only one qualifier with this semantic id
-                && qualifiable.getQualifiers().stream()
-                        .map(HasSemantics::getSemanticId)
-                        .map(ReferenceHelper::getEffectiveKey)
-                        .map(Key::getValue)
-                        .filter(semanticId::equals)
-                        .count() == 1;
+    /**
+     * Returns the template expression of an element, given by the qualifier with the template expression semantic id.
+     */
+    private static Optional<String> templateExpression(Referable referable) {
+        if (!(referable instanceof Qualifiable qualifiable) || qualifiable.getQualifiers() == null) {
+            return Optional.empty();
+        }
+        List<Qualifier> expressions = qualifiable.getQualifiers().stream()
+                .filter(qualifier -> qualifier.getSemanticId() != null
+                        && qualifier.getSemanticId().getKeys() != null
+                        && !qualifier.getSemanticId().getKeys().isEmpty()
+                        && TEMPLATE_EXPRESSION_QUALIFIER.value().equals(ReferenceHelper.getEffectiveKey(qualifier.getSemanticId()).getValue()))
+                .toList();
+        if (expressions.size() > 1) {
+            throw new MalformedTemplateExpressionException(String.format("%s has more than one template expression", referable.getIdShort()));
+        }
+        return expressions.stream().findFirst().map(Qualifier::getValue);
     }
 
 

@@ -14,6 +14,10 @@
  */
 package eu.bi0space.aas.templating.model.expression;
 
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import java.util.OptionalInt;
+
+
 public record NumberValue(Number value) implements Value {
 
     public static NumberValue parseDouble(String doubleString) {
@@ -22,7 +26,12 @@ public record NumberValue(Number value) implements Value {
 
 
     public static NumberValue parseLong(String longString) {
-        return new NumberValue(Long.parseLong(longString));
+        try {
+            return new NumberValue(Long.parseLong(longString));
+        }
+        catch (NumberFormatException e) {
+            throw new MalformedTemplateExpressionException(String.format("Integer %s is out of range", longString), e);
+        }
     }
 
 
@@ -48,16 +57,21 @@ public record NumberValue(Number value) implements Value {
 
 
     /**
-     * Compares two numbers by value, so {@code 1} equals {@code 1.0}.
+     * Compares two numbers by value, so {@code 1} equals {@code 1.0} and {@code 0.0} equals {@code -0.0}.
      *
      * @param left the left number
      * @param right the right number
-     * @return negative, zero or positive as left is less than, equal to or greater than right
+     * @return negative, zero or positive as left is less than, equal to or greater than right, empty if one is NaN
      */
-    public static int compare(NumberValue left, NumberValue right) {
+    public static OptionalInt compare(NumberValue left, NumberValue right) {
         if (left.isIntegral() && right.isIntegral()) {
-            return Long.compare(left.value.longValue(), right.value.longValue());
+            return OptionalInt.of(Long.compare(left.value.longValue(), right.value.longValue()));
         }
-        return Double.compare(left.value.doubleValue(), right.value.doubleValue());
+        double l = left.value.doubleValue();
+        double r = right.value.doubleValue();
+        if (Double.isNaN(l) || Double.isNaN(r)) {
+            return OptionalInt.empty();
+        }
+        return OptionalInt.of(l < r ? -1 : (l > r ? 1 : 0));
     }
 }

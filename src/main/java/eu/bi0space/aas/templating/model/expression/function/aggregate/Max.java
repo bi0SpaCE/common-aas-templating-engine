@@ -49,7 +49,9 @@ public record Max(List<TemplateExpression> arguments) implements VariadicFunctio
     @Override
     public Value apply(List<Value> values) {
         return switch (Values.classify(values)) {
-            case Numbers(List<Number> numbers) -> Values.keepIntegral(numbers, numbers.stream().mapToDouble(Number::doubleValue).max().orElseThrow());
+            case Numbers(List<Number> numbers) when numbers.stream().allMatch(NumberValue::isIntegral) ->
+                new NumberValue(numbers.stream().mapToLong(Number::longValue).max().orElseThrow());
+            case Numbers(List<Number> numbers) -> new NumberValue(numbers.stream().mapToDouble(Number::doubleValue).max().orElseThrow());
             case Instants(List<Instant> instants) -> new DateTimeValue(Collections.max(instants));
             case Series(Map<Instant, Double> series) -> new NumberValue(Collections.max(Values.samples(this, series)));
             case Mixed mixed -> throw unsupported(values);

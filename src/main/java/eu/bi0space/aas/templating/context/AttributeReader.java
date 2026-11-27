@@ -22,9 +22,6 @@ import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.OtherValue;
 import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.Value;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
@@ -57,8 +54,7 @@ public final class AttributeReader {
         return switch (require(attribute, element, attributeName)) {
             case String s -> new StringValue(s);
             case Boolean b -> new BooleanValue(b);
-            case Long n -> new NumberValue(n);
-            case Integer n -> new NumberValue(n.longValue());
+            case Number n when NumberValue.isIntegral(n) -> new NumberValue(n.longValue());
             case Number n -> new NumberValue(n.doubleValue());
             case Enum<?> e -> new StringValue(e.name());
             default -> new OtherValue(attribute);
@@ -84,7 +80,7 @@ public final class AttributeReader {
                     new NumberValue(Long.parseLong(text.strip()));
                 case FLOAT, DOUBLE, DECIMAL -> new NumberValue(parseDouble(text.strip()));
                 case BOOLEAN -> new BooleanValue(parseBoolean(text.strip()));
-                case DATE_TIME -> new DateTimeValue(parseDateTime(text.strip()));
+                case DATE_TIME -> new DateTimeValue(DateTimeValue.parseInstant(text.strip()));
                 default -> new StringValue(text);
             };
         }
@@ -119,14 +115,4 @@ public final class AttributeReader {
         };
     }
 
-
-    private static Instant parseDateTime(String text) {
-        try {
-            return Instant.parse(text);
-        }
-        catch (DateTimeParseException e) {
-            // xs:dateTime without time zone
-            return LocalDateTime.parse(text).toInstant(ZoneOffset.UTC);
-        }
-    }
 }

@@ -26,6 +26,7 @@ import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +36,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.KeyTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
+import org.eclipse.digitaltwin.aas4j.v3.model.Qualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.ReferenceTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
@@ -85,6 +87,20 @@ public class AasExpressionTest {
     }
 
 
+    private static Property computedAfterOtherQualifier(String idShort, String expression) {
+        Property property = computed(idShort, expression);
+        var qualifiers = new ArrayList<Qualifier>();
+        qualifiers.add(new DefaultQualifier.Builder()
+                .type("Cardinality")
+                .valueType(DataTypeDefXsd.STRING)
+                .value("One")
+                .build());
+        qualifiers.addAll(property.getQualifiers());
+        property.setQualifiers(qualifiers);
+        return property;
+    }
+
+
     private static SubmodelElementCollection collection(String idShort, SubmodelElement... elements) {
         return new DefaultSubmodelElementCollection.Builder()
                 .idShort(idShort)
@@ -107,7 +123,8 @@ public class AasExpressionTest {
                 submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
                         property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"), property("Broken", DataTypeDefXsd.INT, "x")),
                 submodel("batch", collection("Info", property("Lot", "L-42"))),
-                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2")));
+                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"), computed("Loop", "${dpp:Loop#value}"),
+                        computedAfterOtherQualifier("Later", "2 * 3")));
     }
 
 
@@ -253,5 +270,29 @@ public class AasExpressionTest {
     @Test
     public void testServiceCallDuplicateArgument() {
         assertThrows(MalformedTemplateExpressionException.class, () -> eval("${service:weather(city='Berlin', city='Paris')}"));
+    }
+
+
+    @Test
+    public void testExpressionQualifierNotFirst() throws Exception {
+        assertEquals(6L, eval("${dpp:Later#value}"));
+    }
+
+
+    @Test
+    public void testAttributeOfComputedElement() throws Exception {
+        assertEquals("Computed", eval("${dpp:Computed#idShort}"));
+    }
+
+
+    @Test
+    public void testCyclicExpression() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("${dpp:Loop#value}"));
+    }
+
+
+    @Test
+    public void testShortCircuitSkipsReference() throws Exception {
+        assertEquals(true, eval("true | ${process:Missing#value}"));
     }
 }
