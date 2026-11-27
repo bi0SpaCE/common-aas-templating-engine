@@ -27,10 +27,12 @@ import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.Value;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
@@ -47,6 +49,12 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullab
     public AASServiceCall {
         Objects.requireNonNull(name, "name must not be null");
         arguments = List.copyOf(arguments);
+        Set<String> names = new HashSet<>();
+        for (NamedArgument argument: arguments) {
+            if (!names.add(argument.name())) {
+                throw new MalformedTemplateExpressionException(String.format("Duplicate argument %s in call of %s", argument.name(), name));
+            }
+        }
     }
 
 

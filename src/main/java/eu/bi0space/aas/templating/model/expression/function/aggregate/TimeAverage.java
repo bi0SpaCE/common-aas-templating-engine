@@ -26,19 +26,19 @@ import java.util.Map;
 
 
 /**
- * Computes the integral of time series according to the trapezoidal rule: <a
- * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">...</a>
+ * Time-weighted average of a time series: the area under the series according to the <a
+ * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">trapezoidal rule</a>, divided by the covered time span.
  */
-public record Integral(List<TemplateExpression> arguments) implements VariadicFunction {
+public record TimeAverage(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    public Integral {
+    public TimeAverage {
         arguments = List.copyOf(arguments);
     }
 
 
     @Override
     public String name() {
-        return "INTEGRAL";
+        return "TIME_AVG";
     }
 
 
@@ -51,6 +51,9 @@ public record Integral(List<TemplateExpression> arguments) implements VariadicFu
         List<Map.Entry<Instant, Double>> sortedTs = series.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
+        if (sortedTs.size() == 1) {
+            return new NumberValue(sortedTs.getFirst().getValue());
+        }
 
         double result = 0.0;
 

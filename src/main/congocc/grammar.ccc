@@ -34,7 +34,7 @@ TOKEN :
   | <BIF_MIN      : "MIN">
   | <BIF_MAX      : "MAX">
   | <BIF_AVG      : "AVG">
-  | <BIF_INTEGRAL : "INTEGRAL">
+  | <BIF_TIME_AVG : "TIME_AVG">
   | <BIF_CONCAT   : "CONCAT">
   | <BIF_DURATION   : "DURATION">
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
@@ -147,7 +147,7 @@ NullaryBuiltIn :
 
 AggregateBuiltIn :
     ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
-    | <BIF_INTEGRAL> | <BIF_CONCAT> | <BIF_DURATION> )
+    | <BIF_TIME_AVG> | <BIF_CONCAT> | <BIF_DURATION> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 

@@ -19,9 +19,9 @@ import eu.bi0space.aas.templating.model.expression.Function;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Avg;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Concat;
-import eu.bi0space.aas.templating.model.expression.function.aggregate.Integral;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Max;
 import eu.bi0space.aas.templating.model.expression.function.aggregate.Min;
+import eu.bi0space.aas.templating.model.expression.function.aggregate.TimeAverage;
 import eu.bi0space.aas.templating.model.expression.function.datetime.Day;
 import eu.bi0space.aas.templating.model.expression.function.datetime.Hours;
 import eu.bi0space.aas.templating.model.expression.function.datetime.Minutes;
@@ -36,13 +36,13 @@ import eu.bi0space.aas.templating.parser.ast.BIF_CONCAT;
 import eu.bi0space.aas.templating.parser.ast.BIF_DAY;
 import eu.bi0space.aas.templating.parser.ast.BIF_HOURS;
 import eu.bi0space.aas.templating.parser.ast.BIF_ID;
-import eu.bi0space.aas.templating.parser.ast.BIF_INTEGRAL;
 import eu.bi0space.aas.templating.parser.ast.BIF_MAX;
 import eu.bi0space.aas.templating.parser.ast.BIF_MIN;
 import eu.bi0space.aas.templating.parser.ast.BIF_MINUTES;
 import eu.bi0space.aas.templating.parser.ast.BIF_MONTH;
 import eu.bi0space.aas.templating.parser.ast.BIF_NOW;
 import eu.bi0space.aas.templating.parser.ast.BIF_SECONDS;
+import eu.bi0space.aas.templating.parser.ast.BIF_TIME_AVG;
 import eu.bi0space.aas.templating.parser.ast.BIF_YEAR;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +70,7 @@ public class BuiltInFunctionFactory {
             Map.entry(BIF_MIN.class, Min::new),
             Map.entry(BIF_MAX.class, Max::new),
             Map.entry(BIF_AVG.class, Avg::new),
-            Map.entry(BIF_INTEGRAL.class, Integral::new),
+            Map.entry(BIF_TIME_AVG.class, TimeAverage::new),
             Map.entry(BIF_CONCAT.class, Concat::new));
 
     private BuiltInFunctionFactory() {}

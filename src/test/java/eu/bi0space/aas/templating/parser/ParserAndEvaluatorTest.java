@@ -160,14 +160,14 @@ public class ParserAndEvaluatorTest {
 
 
     @Test
-    public void testIntegral() throws EnvironmentCommunicationException {
-        assertEquals(2.375, eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-02T00:00:00Z, 2.0), (2026-01-04T00:00:00Z, 4.0), (2026-01-05T00:00:00Z, 1.0)])"));
+    public void testTimeAverage() throws EnvironmentCommunicationException {
+        assertEquals(2.375, eval("TIME_AVG([(2026-01-01T00:00:00Z, 0.0), (2026-01-02T00:00:00Z, 2.0), (2026-01-04T00:00:00Z, 4.0), (2026-01-05T00:00:00Z, 1.0)])"));
     }
 
 
     @Test
-    public void testIntegralWithDateTimes() throws EnvironmentCommunicationException {
-        double actual = (double) eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
+    public void testTimeAverageWithDateTimes() throws EnvironmentCommunicationException {
+        double actual = (double) eval("TIME_AVG([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
                 + "999.0)])");
         double expected = 0.5 / 365 + (364 * 999.0) / 365;
         // Due to rounding errors and the step from 2026-01-01T23:59:59Z to 2026-01-02T00:00:00Z, we only look at two digits after the decimal point
@@ -371,5 +371,11 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testMaxOfDecimalsStaysDecimal() throws EnvironmentCommunicationException {
         assertEquals(2.0, eval("MAX(1.0, 2.0)"));
+    }
+
+
+    @Test
+    public void testTimeAverageOfSingleSample() throws EnvironmentCommunicationException {
+        assertEquals(42.0, eval("TIME_AVG([(2026-01-01T00:00:00Z, 42.0)])"));
     }
 }
