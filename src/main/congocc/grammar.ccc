@@ -16,8 +16,8 @@ TOKEN :
   | <DOLLAR_BRACE  : "${">
   | <KW_FOREACH : "foreach">
   | <KW_IN      : "in">
-  | <KW_TRUE  : "true">
-  | <KW_FALSE : "false">
+  | <KW_TRUE  : ["t","T"]["r","R"]["u","U"]["e","E"]>
+  | <KW_FALSE : ["f","F"]["a","A"]["l","L"]["s","S"]["e","E"]>
   | <KW_THIS    : "this">
   | <KW_PROCESS : "process">
   | <KW_BATCH   : "batch">
@@ -184,7 +184,15 @@ AttributePath :
 ;
 
 IdShortPath :
-    ( <ARRAY_INDEX> | <IDENTIFIER> ) ( <ARRAY_INDEX> | <DOT> ( <ARRAY_INDEX> | <IDENTIFIER> ) )*
+    ( <ARRAY_INDEX> | IdShort ) ( <ARRAY_INDEX> | <DOT> ( <ARRAY_INDEX> | IdShort ) )*
+;
+
+// Keywords are valid idShorts, e.g. ${this:in}.
+IdShort :
+    <IDENTIFIER> | <KW_FOREACH> | <KW_IN> | <KW_TRUE> | <KW_FALSE> | <KW_THIS>
+  | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR> | <BIF_YEAR> | <BIF_MONTH>
+  | <BIF_DAY> | <BIF_HOURS> | <BIF_MINUTES> | <BIF_SECONDS> | <BIF_NOW> | <BIF_ID>
+  | <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_TIME_AVG> | <BIF_CONCAT> | <BIF_DURATION>
 ;
 
 TimeSeries :

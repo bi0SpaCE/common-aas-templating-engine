@@ -14,6 +14,9 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
@@ -24,11 +27,11 @@ import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 
 /**
- * Merges time series, or concatenates the text of any other values.
+ * Merges time series, or concatenates strings, numbers, booleans and date times as text. Time series cannot be mixed
+ * with other values, and elements must be dereferenced first, e.g. with {@code #value}.
  */
 public record Concat(List<TemplateExpression> arguments) implements VariadicFunction {
 
@@ -48,6 +51,16 @@ public record Concat(List<TemplateExpression> arguments) implements VariadicFunc
         if (Values.classify(values) instanceof Series(Map<Instant, Double> series)) {
             return new TimeSeriesValue(series);
         }
-        return new StringValue(values.stream().map(value -> String.valueOf(value.value())).collect(Collectors.joining()));
+        StringBuilder text = new StringBuilder();
+        for (Value value: values) {
+            text.append(switch (value) {
+                case StringValue(String string) -> string;
+                case NumberValue number -> number.toPlainString();
+                case BooleanValue(Boolean bool) -> bool.toString();
+                case DateTimeValue(Instant instant) -> instant.toString();
+                default -> throw unsupported(values);
+            });
+        }
+        return new StringValue(text.toString());
     }
 }

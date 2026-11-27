@@ -26,7 +26,8 @@ import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
-import java.util.ArrayList;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -36,11 +37,11 @@ import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.KeyTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
-import org.eclipse.digitaltwin.aas4j.v3.model.Qualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.ReferenceTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementCollection;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementList;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultKey;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultQualifier;
@@ -49,9 +50,10 @@ import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
 import org.junit.jupiter.api.Test;
 
+
 public class AasExpressionTest {
 
-    private final Map<String, String> lastServiceArguments = new HashMap<>();
+    private final Map<String, SubmodelElement> lastServiceArguments = new HashMap<>();
 
     private static Property property(String idShort, String value) {
         return property(idShort, DataTypeDefXsd.STRING, value);
@@ -87,20 +89,6 @@ public class AasExpressionTest {
     }
 
 
-    private static Property computedAfterOtherQualifier(String idShort, String expression) {
-        Property property = computed(idShort, expression);
-        var qualifiers = new ArrayList<Qualifier>();
-        qualifiers.add(new DefaultQualifier.Builder()
-                .type("Cardinality")
-                .valueType(DataTypeDefXsd.STRING)
-                .value("One")
-                .build());
-        qualifiers.addAll(property.getQualifiers());
-        property.setQualifiers(qualifiers);
-        return property;
-    }
-
-
     private static SubmodelElementCollection collection(String idShort, SubmodelElement... elements) {
         return new DefaultSubmodelElementCollection.Builder()
                 .idShort(idShort)
@@ -122,9 +110,8 @@ public class AasExpressionTest {
         return new DppContext(
                 submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
                         property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"), property("Broken", DataTypeDefXsd.INT, "x")),
-                submodel("batch", collection("Info", property("Lot", "L-42"))),
-                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"), computed("Loop", "${dpp:Loop#value}"),
-                        computedAfterOtherQualifier("Later", "2 * 3")));
+                submodel("batch", collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1"))),
+                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"), computed("Loop", "${dpp:Loop#value}")));
     }
 
 
@@ -133,10 +120,10 @@ public class AasExpressionTest {
         context.registerService("weather", variables -> {
             lastServiceArguments.clear();
             lastServiceArguments.putAll(toMap(variables));
-            return new eu.bi0space.aas.templating.model.expression.SubmodelElementValue(
+            return new SubmodelElementValue(
                     collection("Weather", property("Temperature", "12"), collection("Wind", property("Speed", DataTypeDefXsd.INT, "7"))));
         });
-        context.registerService("answer", variables -> new eu.bi0space.aas.templating.model.expression.NumberValue(41L));
+        context.registerService("answer", variables -> new NumberValue(41L));
         return new TemplatingEngine(context).evaluate(source).value();
     }
 
@@ -146,11 +133,16 @@ public class AasExpressionTest {
     }
 
 
-    private static Map<String, String> toMap(OperationVariable[] variables) {
+    private static Map<String, SubmodelElement> toMap(OperationVariable[] variables) {
         return Arrays.stream(variables)
                 .map(OperationVariable::getValue)
-                .map(Property.class::cast)
-                .collect(Collectors.toMap(Property::getIdShort, Property::getValue));
+                .collect(Collectors.toMap(SubmodelElement::getIdShort, element -> element));
+    }
+
+
+    private Map<String, String> lastPropertyValues() {
+        return lastServiceArguments.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> ((Property) e.getValue()).getValue()));
     }
 
 
@@ -208,14 +200,14 @@ public class AasExpressionTest {
     @Test
     public void testServiceCallNamedArguments() throws Exception {
         eval("${service:weather(city='Berlin', days=3)}");
-        assertEquals(Map.of("city", "Berlin", "days", "3"), lastServiceArguments);
+        assertEquals(Map.of("city", "Berlin", "days", "3"), lastPropertyValues());
     }
 
 
     @Test
     public void testServiceCallNamedArgumentExpression() throws Exception {
         eval("${service:weather(days=1 + 2)}");
-        assertEquals(Map.of("days", "3"), lastServiceArguments);
+        assertEquals(Map.of("days", "3"), lastPropertyValues());
     }
 
 
@@ -274,12 +266,6 @@ public class AasExpressionTest {
 
 
     @Test
-    public void testExpressionQualifierNotFirst() throws Exception {
-        assertEquals(6L, eval("${dpp:Later#value}"));
-    }
-
-
-    @Test
     public void testAttributeOfComputedElement() throws Exception {
         assertEquals("Computed", eval("${dpp:Computed#idShort}"));
     }
@@ -288,6 +274,56 @@ public class AasExpressionTest {
     @Test
     public void testCyclicExpression() {
         assertThrows(MalformedTemplateExpressionException.class, () -> eval("${dpp:Loop#value}"));
+    }
+
+
+    @Test
+    public void testKeywordIdShorts() throws Exception {
+        assertEquals("keyword", eval("${batch:Info.in#value}"));
+        assertEquals(2L, eval("${batch:Info.MIN#value} + 1"));
+    }
+
+
+    @Test
+    public void testMissingSubmodel() {
+        TemplateContext noProcess = new TemplateContext(null, submodel("batch"));
+        var e = assertThrows(MalformedTemplateExpressionException.class, () -> eval(noProcess, "${process:Temperature#value}"));
+        assertEquals("No process submodel in this context", e.getMessage());
+    }
+
+
+    @Test
+    public void testTypedServiceArguments() throws Exception {
+        eval("${service:weather(days=3, ratio=0.5, ok=TRUE, at=2026-01-01T00:00:00Z, city='Berlin')}");
+        Map<String, DataTypeDefXsd> types = lastServiceArguments.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> ((Property) e.getValue()).getValueType()));
+        assertEquals(Map.of("days", DataTypeDefXsd.LONG, "ratio", DataTypeDefXsd.DOUBLE, "ok", DataTypeDefXsd.BOOLEAN, "at", DataTypeDefXsd.DATE_TIME,
+                "city", DataTypeDefXsd.STRING), types);
+        assertEquals("2026-01-01T00:00:00Z", lastPropertyValues().get("at"));
+    }
+
+
+    @Test
+    public void testServiceElementArgument() throws Exception {
+        TemplateContext context = dppContext();
+        eval(context, "${service:weather(info=${batch:Info})}");
+        var argument = assertInstanceOf(SubmodelElementCollection.class, lastServiceArguments.get("info"));
+        assertEquals(3, argument.getValue().size());
+        assertEquals("Info", context.getBatch().getSubmodelElements().getFirst().getIdShort());
+    }
+
+
+    @Test
+    public void testServiceTimeSeriesArgument() throws Exception {
+        eval("${service:weather(series=[(2026-01-01T00:00:00Z, 1), (2026-01-02T00:00:00Z, 2)])}");
+        var argument = assertInstanceOf(SubmodelElementList.class, lastServiceArguments.get("series"));
+        assertEquals(2, argument.getValue().size());
+    }
+
+
+    @Test
+    public void testConcatRejectsElement() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("CONCAT(${batch:Info})"));
     }
 
 

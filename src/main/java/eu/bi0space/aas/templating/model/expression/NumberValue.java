@@ -15,6 +15,7 @@
 package eu.bi0space.aas.templating.model.expression;
 
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import java.math.BigDecimal;
 import java.util.OptionalInt;
 
 
@@ -53,6 +54,21 @@ public record NumberValue(Number value) implements Value {
      */
     public static boolean isIntegral(Number number) {
         return number instanceof Long || number instanceof Integer || number instanceof Short || number instanceof Byte;
+    }
+
+
+    /**
+     * Formats this number without exponent, decimals always contain a decimal point, e.g. {@code 10000000.0}.
+     *
+     * @return the number as text
+     */
+    public String toPlainString() {
+        double number = value.doubleValue();
+        if (isIntegral() || !Double.isFinite(number)) {
+            return String.valueOf(value);
+        }
+        String plain = BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
+        return plain.contains(".") ? plain : plain + ".0";
     }
 
 

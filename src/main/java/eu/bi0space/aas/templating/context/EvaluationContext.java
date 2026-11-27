@@ -111,7 +111,8 @@ public interface EvaluationContext {
      * AssetConnectionManager services.
      *
      * @param serviceIdentifier The name of the service.
-     * @param arguments The arguments with which to call the service.
+     * @param arguments The arguments with which to call the service, by name. See {@link OperationArguments} for how they
+     *            are passed.
      * @return The result of the service call.
      * @throws ResourceNotFoundException If the service was not found in either the serviceRegistry or the
      *             AssetConnectionManager.
@@ -119,7 +120,7 @@ public interface EvaluationContext {
      * @throws EnvironmentCommunicationException If an exception occurs during evaluation of a transitive expression.
      * @throws TemplatingEngineException If any other exception is thrown before, during or after calling the service.
      */
-    Value invoke(String serviceIdentifier, Map<String, String> arguments)
+    Value invoke(String serviceIdentifier, Map<String, Value> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException;
 
 

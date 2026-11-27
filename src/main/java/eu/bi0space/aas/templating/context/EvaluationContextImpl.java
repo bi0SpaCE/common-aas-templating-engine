@@ -49,8 +49,6 @@ import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,14 +93,14 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromProcess(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getProcess(), field);
+        return resolve(reference, require(templateContext.getProcess(), "process"), field);
     }
 
 
     @Override
     public Value getFromBatch(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getBatch(), field);
+        return resolve(reference, require(templateContext.getBatch(), "batch"), field);
     }
 
 
@@ -110,7 +108,7 @@ public class EvaluationContextImpl implements EvaluationContext {
     public Value getFromDPP(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
         if (templateContext instanceof DppContext dppContext) {
-            return resolve(reference, dppContext.getDpp(), field);
+            return resolve(reference, require(dppContext.getDpp(), "dpp"), field);
         }
 
         throw new OutOfScopeException("Tried to reference non-existent DPP.");
@@ -120,23 +118,23 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromSelf(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getSelf(), field);
+        return resolve(reference, require(templateContext.getSelf(), "this"), field);
     }
 
 
     @Override
-    public Value invoke(String serviceIdentifier, Map<String, String> arguments)
+    public Value invoke(String serviceIdentifier, Map<String, Value> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException {
         // InOutputVariables unsupported
         LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
         if (serviceRegistry.containsKey(serviceIdentifier)) {
-            return serviceRegistry.get(serviceIdentifier).apply(toVariables(arguments));
+            return serviceRegistry.get(serviceIdentifier).apply(OperationArguments.toVariables(arguments));
         }
         else if (serviceContext.getAssetConnectionManager().hasOperationProvider(toReference(serviceIdentifier))) {
             try {
                 return serviceContext.getAssetConnectionManager()
-                        .invoke(toReference(serviceIdentifier), toVariables(arguments), new OperationVariable[] {})
+                        .invoke(toReference(serviceIdentifier), OperationArguments.toVariables(arguments), new OperationVariable[] {})
                         .map(operationVariableArrayMapper)
                         .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
             }
@@ -211,20 +209,16 @@ public class EvaluationContextImpl implements EvaluationContext {
 
 
     private Reference toReference(String serviceIdentifier) throws ResourceNotFoundException, AmbiguousElementException {
-        return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), templateContext.getProcess()),
-                templateContext.getProcess());
+        Submodel process = require(templateContext.getProcess(), "process");
+        return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), process), process);
     }
 
 
-    private OperationVariable[] toVariables(Map<String, String> arguments) {
-        return arguments.entrySet().stream()
-                .map(e -> new DefaultOperationVariable.Builder()
-                        .value(new DefaultProperty.Builder()
-                                .idShort(e.getKey())
-                                .value(e.getValue())
-                                .build())
-                        .build())
-                .toArray(OperationVariable[]::new);
+    private static Submodel require(Submodel submodel, String scope) {
+        if (submodel == null) {
+            throw new MalformedTemplateExpressionException(String.format("No %s submodel in this context", scope));
+        }
+        return submodel;
     }
 
     private record ReferenceFieldTuple(Reference reference, String field) {}

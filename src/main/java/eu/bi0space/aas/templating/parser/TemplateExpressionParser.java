@@ -43,6 +43,7 @@ import eu.bi0space.aas.templating.parser.ast.ForEach;
 import eu.bi0space.aas.templating.parser.ast.FunctionCall;
 import eu.bi0space.aas.templating.parser.ast.IDENTIFIER;
 import eu.bi0space.aas.templating.parser.ast.INTEGER;
+import eu.bi0space.aas.templating.parser.ast.IdShort;
 import eu.bi0space.aas.templating.parser.ast.IdShortPath;
 import eu.bi0space.aas.templating.parser.ast.KW_FALSE;
 import eu.bi0space.aas.templating.parser.ast.KW_TRUE;
@@ -224,7 +225,7 @@ public class TemplateExpressionParser {
         var builder = de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath.builder();
         for (Node element: node.children()) {
             switch (element) {
-                case IDENTIFIER identifier -> builder.idShort(identifier.toString());
+                case IdShort idShort -> builder.idShort(idShort.getFirst().toString());
                 case ARRAY_INDEX index -> builder.index(Integer.parseInt(index.toString().substring(1, index.toString().length() - 1)));
                 case DOT dot -> {
                     // separator

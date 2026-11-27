@@ -66,9 +66,9 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullab
 
     @Override
     public Value apply(EvaluationContext context, List<Value> argumentValues) throws EnvironmentCommunicationException {
-        Map<String, String> namedArguments = new LinkedHashMap<>();
+        Map<String, Value> namedArguments = new LinkedHashMap<>();
         for (int i = 0; i < arguments.size(); i++) {
-            namedArguments.put(arguments.get(i).name(), String.valueOf(argumentValues.get(i).value()));
+            namedArguments.put(arguments.get(i).name(), argumentValues.get(i));
         }
         Value result;
         try {

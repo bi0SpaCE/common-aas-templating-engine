@@ -311,6 +311,24 @@ public class ParserAndEvaluatorTest {
 
 
     @Test
+    public void testConcatFormatting() throws EnvironmentCommunicationException {
+        assertEquals("v10000000.0|0.00001|2.0|true", eval("CONCAT('v', 10000000.0, '|', 0.00001, '|', 2.0, '|', TRUE)"));
+    }
+
+
+    @Test
+    public void testConcatRejectsMixedSeries() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("CONCAT([(2026-01-01T00:00:00Z, 1)], 'a')"));
+    }
+
+
+    @Test
+    public void testBooleanLiteralsIgnoreCase() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("TRUE & !False"));
+    }
+
+
+    @Test
     public void testConcatOfNumbers() throws EnvironmentCommunicationException {
         assertEquals("12", eval("CONCAT(1, 2)"));
     }
