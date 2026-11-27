@@ -1,0 +1,218 @@
+/*
+ * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
+ * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
+ * Forschung e.V.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package eu.bi0space.aas.templating.parser;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import de.fraunhofer.iosb.ilt.faaast.service.Service;
+import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
+import eu.bi0space.aas.templating.TemplatingEngine;
+import eu.bi0space.aas.templating.context.Constants;
+import eu.bi0space.aas.templating.context.EvaluationContextImpl;
+import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.context.scope.TemplateContext;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
+import org.eclipse.digitaltwin.aas4j.v3.model.KeyTypes;
+import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Property;
+import org.eclipse.digitaltwin.aas4j.v3.model.ReferenceTypes;
+import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementCollection;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultKey;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultQualifier;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultReference;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
+import org.junit.jupiter.api.Test;
+
+public class AasExpressionTest {
+
+    private final Map<String, String> lastServiceArguments = new HashMap<>();
+
+    private static Property property(String idShort, String value) {
+        return new DefaultProperty.Builder()
+                .idShort(idShort)
+                .valueType(DataTypeDefXsd.STRING)
+                .value(value)
+                .build();
+    }
+
+
+    private static Property computed(String idShort, String expression) {
+        return new DefaultProperty.Builder()
+                .idShort(idShort)
+                .valueType(DataTypeDefXsd.STRING)
+                .qualifiers(new DefaultQualifier.Builder()
+                        .type("Expression")
+                        .valueType(DataTypeDefXsd.STRING)
+                        .value(expression)
+                        .semanticId(new DefaultReference.Builder()
+                                .type(ReferenceTypes.EXTERNAL_REFERENCE)
+                                .keys(new DefaultKey.Builder()
+                                        .type(KeyTypes.GLOBAL_REFERENCE)
+                                        .value(Constants.TEMPLATE_EXPRESSION_QUALIFIER.value())
+                                        .build())
+                                .build())
+                        .build())
+                .build();
+    }
+
+
+    private static SubmodelElementCollection collection(String idShort, SubmodelElement... elements) {
+        return new DefaultSubmodelElementCollection.Builder()
+                .idShort(idShort)
+                .value(List.of(elements))
+                .build();
+    }
+
+
+    private static Submodel submodel(String id, SubmodelElement... elements) {
+        return new DefaultSubmodel.Builder()
+                .id(id)
+                .idShort(id)
+                .submodelElements(List.of(elements))
+                .build();
+    }
+
+
+    private static TemplateContext dppContext() {
+        return new DppContext(
+                submodel("process", property("Temperature", "21.5")),
+                submodel("batch", collection("Info", property("Lot", "L-42"))),
+                submodel("dpp", property("Temperature", "30"), computed("Computed", "1 + 2")));
+    }
+
+
+    private Object eval(TemplateContext templateContext, String source) throws Exception {
+        EvaluationContextImpl context = new EvaluationContextImpl(templateContext, new Service(ServiceConfigHelper.getDefaultServiceConfig()));
+        context.registerService("weather", variables -> {
+            lastServiceArguments.clear();
+            lastServiceArguments.putAll(toMap(variables));
+            return new eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue(
+                    collection("Weather", property("Temperature", "12"), collection("Wind", property("Speed", "7"))));
+        });
+        context.registerService("answer", variables -> new eu.bi0space.aas.templating.model.expression.value.NumberValue(41L));
+        return new TemplatingEngine(context).evaluate(source).value();
+    }
+
+
+    private Object eval(String source) throws Exception {
+        return eval(dppContext(), source);
+    }
+
+
+    private static Map<String, String> toMap(OperationVariable[] variables) {
+        return Arrays.stream(variables)
+                .map(OperationVariable::getValue)
+                .map(Property.class::cast)
+                .collect(Collectors.toMap(Property::getIdShort, Property::getValue));
+    }
+
+
+    @Test
+    public void testProcessReferenceField() throws Exception {
+        assertEquals("21.5", eval("${process:Temperature#value}"));
+    }
+
+
+    @Test
+    public void testBatchReferenceNestedPath() throws Exception {
+        assertEquals("L-42", eval("${batch:Info.Lot#value}"));
+    }
+
+
+    @Test
+    public void testDppReferenceWithoutField() throws Exception {
+        Property property = assertInstanceOf(Property.class, eval("${dpp:Temperature}"));
+        assertEquals("30", property.getValue());
+    }
+
+
+    @Test
+    public void testThisReferenceIsDppInDppContext() throws Exception {
+        assertEquals("30", eval("${this:Temperature#value}"));
+    }
+
+
+    @Test
+    public void testTransitiveExpression() throws Exception {
+        assertEquals(3.0, eval("${dpp:Computed#value}"));
+    }
+
+
+    @Test
+    public void testDppReferenceOutOfScope() {
+        TemplateContext noDpp = new TemplateContext(submodel("process"), submodel("batch"));
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval(noDpp, "${dpp:Temperature#value}"));
+    }
+
+
+    @Test
+    public void testMissingReference() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("${process:Missing#value}"));
+    }
+
+
+    @Test
+    public void testServiceCallWithoutArguments() throws Exception {
+        assertInstanceOf(SubmodelElementCollection.class, eval("${service:weather()}"));
+        assertEquals(Map.of(), lastServiceArguments);
+    }
+
+
+    @Test
+    public void testServiceCallNamedArguments() throws Exception {
+        eval("${service:weather(city='Berlin', days=3)}");
+        assertEquals(Map.of("city", "Berlin", "days", "3"), lastServiceArguments);
+    }
+
+
+    @Test
+    public void testServiceCallNamedArgumentExpression() throws Exception {
+        eval("${service:weather(days=1 + 2)}");
+        assertEquals(Map.of("days", "3.0"), lastServiceArguments);
+    }
+
+
+    @Test
+    public void testServiceCallPath() throws Exception {
+        Property property = assertInstanceOf(Property.class, eval("${service:weather(city='Berlin'):Weather.Wind.Speed}"));
+        assertEquals("7", property.getValue());
+    }
+
+
+    @Test
+    public void testServiceCallInArithmetic() throws Exception {
+        assertEquals(42.0, eval("${service:answer()} + 1"));
+    }
+
+
+    @Test
+    public void testTypeErrors() {
+        for (String source: List.of("1 + 'a'", "!5", "-'a'", "'a' < 'b'", "1 & true", "5 ? 1 : 2", "MAX('a', 'b')", "INTEGRAL(1)", "YEAR(1)")) {
+            assertThrows(MalformedTemplateExpressionException.class, () -> eval(source), source);
+        }
+    }
+}
