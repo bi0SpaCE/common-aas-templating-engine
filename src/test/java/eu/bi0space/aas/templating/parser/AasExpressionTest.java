@@ -52,9 +52,14 @@ public class AasExpressionTest {
     private final Map<String, String> lastServiceArguments = new HashMap<>();
 
     private static Property property(String idShort, String value) {
+        return property(idShort, DataTypeDefXsd.STRING, value);
+    }
+
+
+    private static Property property(String idShort, DataTypeDefXsd valueType, String value) {
         return new DefaultProperty.Builder()
                 .idShort(idShort)
-                .valueType(DataTypeDefXsd.STRING)
+                .valueType(valueType)
                 .value(value)
                 .build();
     }
@@ -99,9 +104,10 @@ public class AasExpressionTest {
 
     private static TemplateContext dppContext() {
         return new DppContext(
-                submodel("process", property("Temperature", "21.5")),
+                submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
+                        property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"), property("Broken", DataTypeDefXsd.INT, "x")),
                 submodel("batch", collection("Info", property("Lot", "L-42"))),
-                submodel("dpp", property("Temperature", "30"), computed("Computed", "1 + 2")));
+                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2")));
     }
 
 
@@ -111,7 +117,7 @@ public class AasExpressionTest {
             lastServiceArguments.clear();
             lastServiceArguments.putAll(toMap(variables));
             return new eu.bi0space.aas.templating.model.expression.SubmodelElementValue(
-                    collection("Weather", property("Temperature", "12"), collection("Wind", property("Speed", "7"))));
+                    collection("Weather", property("Temperature", "12"), collection("Wind", property("Speed", DataTypeDefXsd.INT, "7"))));
         });
         context.registerService("answer", variables -> new eu.bi0space.aas.templating.model.expression.NumberValue(41L));
         return new TemplatingEngine(context).evaluate(source).value();
@@ -133,7 +139,7 @@ public class AasExpressionTest {
 
     @Test
     public void testProcessReferenceField() throws Exception {
-        assertEquals("21.5", eval("${process:Temperature#value}"));
+        assertEquals(21.5, eval("${process:Temperature#value}"));
     }
 
 
@@ -152,13 +158,13 @@ public class AasExpressionTest {
 
     @Test
     public void testThisReferenceIsDppInDppContext() throws Exception {
-        assertEquals("30", eval("${this:Temperature#value}"));
+        assertEquals(30L, eval("${this:Temperature#value}"));
     }
 
 
     @Test
     public void testTransitiveExpression() throws Exception {
-        assertEquals(3.0, eval("${dpp:Computed#value}"));
+        assertEquals(3L, eval("${dpp:Computed#value}"));
     }
 
 
@@ -192,7 +198,7 @@ public class AasExpressionTest {
     @Test
     public void testServiceCallNamedArgumentExpression() throws Exception {
         eval("${service:weather(days=1 + 2)}");
-        assertEquals(Map.of("days", "3.0"), lastServiceArguments);
+        assertEquals(Map.of("days", "3"), lastServiceArguments);
     }
 
 
@@ -205,7 +211,7 @@ public class AasExpressionTest {
 
     @Test
     public void testServiceCallInArithmetic() throws Exception {
-        assertEquals(42.0, eval("${service:answer()} + 1"));
+        assertEquals(42L, eval("${service:answer()} + 1"));
     }
 
 
@@ -214,5 +220,32 @@ public class AasExpressionTest {
         for (String source: List.of("1 + 'a'", "!5", "-'a'", "'a' < 'b'", "1 & true", "5 ? 1 : 2", "MAX('a', 'b')", "INTEGRAL(1)", "YEAR(1)")) {
             assertThrows(MalformedTemplateExpressionException.class, () -> eval(source), source);
         }
+    }
+
+
+    @Test
+    public void testTypedPropertyValues() throws Exception {
+        assertEquals(22.5, eval("${process:Temperature#value} + 1"));
+        assertEquals(true, eval("${process:Ok#value}"));
+        assertEquals(2026L, eval("YEAR(${process:Start#value})"));
+        assertEquals(31L, eval("${dpp:Temperature#value} + 1"));
+    }
+
+
+    @Test
+    public void testOtherAttribute() throws Exception {
+        assertEquals("Lot", eval("${batch:Info.Lot#idShort}"));
+    }
+
+
+    @Test
+    public void testInvalidTypedValue() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("${process:Broken#value}"));
+    }
+
+
+    @Test
+    public void testServiceCallPathAttribute() throws Exception {
+        assertEquals(7L, eval("${service:weather():Weather.Wind.Speed#value}"));
     }
 }

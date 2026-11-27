@@ -16,6 +16,7 @@ package eu.bi0space.aas.templating.model.expression.function.comparison;
 
 import eu.bi0space.aas.templating.model.expression.BinaryFunction;
 import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
@@ -41,6 +42,9 @@ public record Equal(TemplateExpression left, TemplateExpression right) implement
 
     @Override
     public Value apply(Value left, Value right) {
+        if (left instanceof NumberValue l && right instanceof NumberValue r) {
+            return new BooleanValue(NumberValue.compare(l, r) == 0);
+        }
         if (left.getClass() != right.getClass()) {
             throw unsupported(List.of(left, right));
         }

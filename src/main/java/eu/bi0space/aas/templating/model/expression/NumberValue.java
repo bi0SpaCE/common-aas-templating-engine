@@ -24,4 +24,40 @@ public record NumberValue(Number value) implements Value {
     public static NumberValue parseLong(String longString) {
         return new NumberValue(Long.parseLong(longString));
     }
+
+
+    /**
+     * Whether this is an integer rather than a decimal number.
+     *
+     * @return true for integers
+     */
+    public boolean isIntegral() {
+        return isIntegral(value);
+    }
+
+
+    /**
+     * Whether a number is an integer rather than a decimal number, by its type: {@code 2.0} is a decimal.
+     *
+     * @param number the number
+     * @return true for integers
+     */
+    public static boolean isIntegral(Number number) {
+        return number instanceof Long || number instanceof Integer || number instanceof Short || number instanceof Byte;
+    }
+
+
+    /**
+     * Compares two numbers by value, so {@code 1} equals {@code 1.0}.
+     *
+     * @param left the left number
+     * @param right the right number
+     * @return negative, zero or positive as left is less than, equal to or greater than right
+     */
+    public static int compare(NumberValue left, NumberValue right) {
+        if (left.isIntegral() && right.isIntegral()) {
+            return Long.compare(left.value.longValue(), right.value.longValue());
+        }
+        return Double.compare(left.value.doubleValue(), right.value.doubleValue());
+    }
 }

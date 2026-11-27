@@ -131,7 +131,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testYearBuiltIn() throws EnvironmentCommunicationException {
-        assertEquals(2026, eval("YEAR('2026-07-30T11:17:18')"));
+        assertEquals(2026L, eval("YEAR('2026-07-30T11:17:18')"));
     }
 
 
@@ -177,7 +177,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testPrecedence() throws EnvironmentCommunicationException {
-        assertEquals(14.0, eval("2 + 3 * 4"));
+        assertEquals(14L, eval("2 + 3 * 4"));
     }
 
 
@@ -195,7 +195,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testModulo() throws EnvironmentCommunicationException {
-        assertEquals(0., eval("300 % 100"));
+        assertEquals(0L, eval("300 % 100"));
     }
 
 
@@ -317,7 +317,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testYearOfDateTime() throws EnvironmentCommunicationException {
-        assertEquals(2026, eval("YEAR(2026-07-30T11:17:18Z)"));
+        assertEquals(2026L, eval("YEAR(2026-07-30T11:17:18Z)"));
     }
 
 
@@ -330,5 +330,46 @@ public class ParserAndEvaluatorTest {
     @Test
     public void testMaxOfMixedArguments() {
         assertThrows(MalformedTemplateExpressionException.class, () -> eval("MAX('a', 1)"));
+    }
+
+
+    @Test
+    public void testIntegerArithmeticStaysIntegral() throws EnvironmentCommunicationException {
+        assertEquals(2L, eval("1 + 1"));
+        assertEquals(-3L, eval("-3"));
+    }
+
+
+    @Test
+    public void testDecimalArithmetic() throws EnvironmentCommunicationException {
+        assertEquals(2.5, eval("1 + 1.5"));
+        assertEquals(-2.0, eval("-2.0"));
+        assertEquals(0.5, eval("1 / 2"));
+    }
+
+
+    @Test
+    public void testIntegerOverflowFallsBackToDecimal() throws EnvironmentCommunicationException {
+        assertEquals(9223372036854775807.0 + 1, eval("9223372036854775807 + 1"));
+    }
+
+
+    @Test
+    public void testModuloByZero() throws EnvironmentCommunicationException {
+        assertEquals(Double.NaN, eval("1 % 0"));
+    }
+
+
+    @Test
+    public void testNumbersEqualByValue() throws EnvironmentCommunicationException {
+        assertEquals(true, eval("1 = 1.0"));
+        assertEquals(true, eval("YEAR('2026-07-30T11:17:18') = 2026"));
+        assertEquals(false, eval("1 = 2"));
+    }
+
+
+    @Test
+    public void testMaxOfDecimalsStaysDecimal() throws EnvironmentCommunicationException {
+        assertEquals(2.0, eval("MAX(1.0, 2.0)"));
     }
 }

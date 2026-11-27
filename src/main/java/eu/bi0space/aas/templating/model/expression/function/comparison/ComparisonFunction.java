@@ -41,7 +41,7 @@ public interface ComparisonFunction extends BinaryFunction {
     @Override
     default Value apply(Value left, Value right) {
         return switch (new Pair(left, right)) {
-            case Pair(NumberValue(Number l), NumberValue(Number r)) -> new BooleanValue(test(Double.compare(l.doubleValue(), r.doubleValue())));
+            case Pair(NumberValue l, NumberValue r) -> new BooleanValue(test(NumberValue.compare(l, r)));
             case Pair(DateTimeValue(Instant l), DateTimeValue(Instant r)) -> new BooleanValue(test(l.compareTo(r)));
             default -> throw unsupported(List.of(left, right));
         };

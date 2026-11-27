@@ -17,12 +17,12 @@ package eu.bi0space.aas.templating.model.expression.function.aas;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
+import eu.bi0space.aas.templating.context.AttributeReader;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.ContextFunction;
-import eu.bi0space.aas.templating.model.expression.OtherValue;
 import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
@@ -95,8 +95,7 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullab
             return new SubmodelElementValue(retrieved);
         }
         try {
-            // TODO ReflectionHelper.getField()
-            return new OtherValue(retrieved.getClass().getField(path.attributeName()).get(retrieved));
+            return AttributeReader.read(retrieved, path.attributeName());
         }
         catch (IllegalAccessException | NoSuchFieldException e) {
             throw new MalformedTemplateExpressionException(String.format("Could not get field %s from %s", path.attributeName(), retrieved.getIdShort()), e);

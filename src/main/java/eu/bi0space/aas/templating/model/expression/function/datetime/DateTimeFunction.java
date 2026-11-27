@@ -37,8 +37,8 @@ public interface DateTimeFunction extends UnaryFunction {
     @Override
     default Value apply(Value value) {
         return switch (value) {
-            case DateTimeValue(Instant instant) -> new NumberValue(extract(LocalDateTime.ofInstant(instant, ZoneOffset.UTC)));
-            case StringValue(String text) -> new NumberValue(extract(parse(text)));
+            case DateTimeValue(Instant instant) -> new NumberValue((long) extract(LocalDateTime.ofInstant(instant, ZoneOffset.UTC)));
+            case StringValue(String text) -> new NumberValue((long) extract(parse(text)));
             default -> throw unsupported(List.of(value));
         };
     }

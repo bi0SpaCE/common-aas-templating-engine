@@ -16,6 +16,7 @@ package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import java.util.Objects;
+import java.util.OptionalLong;
 
 
 public record Modulo(TemplateExpression left, TemplateExpression right) implements ArithmeticFunction {
@@ -29,6 +30,12 @@ public record Modulo(TemplateExpression left, TemplateExpression right) implemen
     @Override
     public String name() {
         return "%";
+    }
+
+
+    @Override
+    public OptionalLong computeExact(long left, long right) {
+        return right == 0 ? OptionalLong.empty() : OptionalLong.of(left % right);
     }
 
 

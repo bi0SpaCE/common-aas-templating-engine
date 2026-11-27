@@ -24,7 +24,6 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundExc
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
-import de.fraunhofer.iosb.ilt.faaast.service.util.ReflectionHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
@@ -161,7 +160,7 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
 
         if (field != null) {
-            return new OtherValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
+            return AttributeReader.read(resolved, field);
         }
 
         if (resolved instanceof SubmodelElement submodelElement) {

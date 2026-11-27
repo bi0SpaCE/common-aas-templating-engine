@@ -16,6 +16,7 @@ package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import java.util.Objects;
+import java.util.OptionalLong;
 
 
 public record Subtract(TemplateExpression left, TemplateExpression right) implements ArithmeticFunction {
@@ -29,6 +30,17 @@ public record Subtract(TemplateExpression left, TemplateExpression right) implem
     @Override
     public String name() {
         return "-";
+    }
+
+
+    @Override
+    public OptionalLong computeExact(long left, long right) {
+        try {
+            return OptionalLong.of(Math.subtractExact(left, right));
+        }
+        catch (ArithmeticException e) {
+            return OptionalLong.empty();
+        }
     }
 
 

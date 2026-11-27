@@ -37,12 +37,12 @@ public record NegateNumber(TemplateExpression operand) implements UnaryFunction 
 
     @Override
     public Value apply(Value value) {
-        if (!(value instanceof NumberValue(Number n))) {
+        if (!(value instanceof NumberValue number)) {
             throw unsupported(List.of(value));
         }
-        if (n.longValue() == n.doubleValue()) {
-            return new NumberValue(-n.longValue());
+        if (number.isIntegral() && number.value().longValue() != Long.MIN_VALUE) {
+            return new NumberValue(-number.value().longValue());
         }
-        return new NumberValue(-n.doubleValue());
+        return new NumberValue(-number.value().doubleValue());
     }
 }

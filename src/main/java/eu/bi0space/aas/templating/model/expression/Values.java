@@ -107,14 +107,14 @@ public final class Values {
 
 
     /**
-     * Returns the number as long if all inputs are integral, else as double.
+     * Returns the number as long if all inputs are integers, else as double.
      *
      * @param inputs the inputs of the computation
      * @param result the result of the computation
      * @return the result
      */
     public static NumberValue keepIntegral(List<Number> inputs, double result) {
-        if (inputs.stream().allMatch(n -> n.longValue() == n.doubleValue())) {
+        if (inputs.stream().allMatch(NumberValue::isIntegral)) {
             return new NumberValue((long) result);
         }
         return new NumberValue(result);
