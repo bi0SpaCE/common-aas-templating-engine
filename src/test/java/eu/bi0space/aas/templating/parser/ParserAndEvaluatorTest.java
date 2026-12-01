@@ -23,8 +23,9 @@ import de.fraunhofer.iosb.ilt.faaast.service.exception.MessageBusException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.PersistenceException;
 import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
-import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.context.scope.DPPContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.helper.DPPHelper;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
@@ -42,8 +43,8 @@ public class ParserAndEvaluatorTest {
         Value result;
         try {
             result = parse(source).accept(
-                    new TemplateExpressionEvaluator(new EvaluationContextImpl(new DppContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
-                            asSubmodel("bi0space-dpp")),
+                    new TemplateExpressionEvaluator(new EvaluationContextImpl(new DPPContext(asSubmodel("bi0space-process"), asSubmodel("bi0space-batch"),
+                            DPPHelper.asDPP("bi0space-dpp")),
                             new Service(ServiceConfigHelper.getDefaultServiceConfig()))));
         }
         catch (MessageBusException | ConfigurationException | PersistenceException | AssetConnectionException e) {

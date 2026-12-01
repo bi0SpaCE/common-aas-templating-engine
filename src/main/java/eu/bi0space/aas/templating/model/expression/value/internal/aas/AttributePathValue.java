@@ -20,10 +20,8 @@ import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 
-import javax.annotation.Nullable;
 
-
-public record AttributePathValue(IdShortPath idShortPath, @Nullable String attributeName) implements Value {
+public record AttributePathValue(IdShortPath idShortPath, String attributeName) implements Value {
 
     @Override
     public boolean isAttributePath() {

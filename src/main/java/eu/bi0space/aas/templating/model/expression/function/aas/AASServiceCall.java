@@ -28,7 +28,6 @@ import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Nonnull;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
@@ -79,7 +78,7 @@ public class AASServiceCall extends AASFunction {
     }
 
 
-    private @Nonnull Map<String, String> getNamedArguments(List<Value> parameters) {
+    private Map<String, String> getNamedArguments(List<Value> parameters) {
         return parameters.stream()
                 .filter(Value::isNamedArgument)
                 .map(Value::asNamedArgumentValue)

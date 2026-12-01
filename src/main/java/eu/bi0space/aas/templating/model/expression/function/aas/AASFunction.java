@@ -19,14 +19,13 @@ import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunctio
 import eu.bi0space.aas.templating.model.expression.value.OtherValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
-import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 
 public abstract class AASFunction extends UnconditionalFunction {
 
-    protected Value getAndCast(Referable referable, @Nullable String attributeName) {
+    protected Value getAndCast(Referable referable, String attributeName) {
         // Could also be done by serializing...
         if (attributeName == null && referable instanceof SubmodelElement submodelElement) {
             return new SubmodelElementValue(submodelElement);

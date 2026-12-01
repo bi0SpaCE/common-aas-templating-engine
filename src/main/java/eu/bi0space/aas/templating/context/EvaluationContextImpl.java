@@ -26,7 +26,7 @@ import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReflectionHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
-import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.context.scope.DPPContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
@@ -34,6 +34,7 @@ import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.value.OtherValue;
 import eu.bi0space.aas.templating.model.expression.value.Value;
 import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -105,8 +106,8 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromDPP(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
-        if (templateContext instanceof DppContext dppContext) {
-            return resolve(reference, dppContext.getDpp(), field);
+        if (templateContext instanceof DPPContext dppContext) {
+            return resolve(reference, dppContext.getDpp().getContents(), field);
         }
 
         throw new OutOfScopeException("Tried to reference non-existent DPP.");
@@ -146,14 +147,30 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     private Value resolve(Reference reference, Submodel submodel, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
-        Reference referenceWithParent = ReferenceBuilder.forSubmodel(submodel, IdShortPath.fromReference(reference).getElements().toArray(String[]::new));
+        return resolve(reference, List.of(submodel), field);
+    }
 
-        if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
-            return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));
+
+    private Value resolve(Reference reference, List<Submodel> submodels, String field)
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
+        Reference referenceWithParent = null;
+        Referable resolved = null;
+        for (Submodel submodel: submodels) {
+            referenceWithParent = ReferenceBuilder.forSubmodel(submodel, IdShortPath.fromReference(reference).getElements().toArray(String[]::new));
+            if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
+                return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));
+            }
+            try {
+                resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
+                break;
+            }
+            catch (ResourceNotFoundException ignored) {}
         }
-        Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
-
+        
+        if (resolved == null) {
+            throw new ResourceNotFoundException("Reference not found");
+        }
+        
         if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
             Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().getFirst().getValue());
             transitiveValueCache.put(new ReferenceFieldTuple(referenceWithParent, field), evaluated);

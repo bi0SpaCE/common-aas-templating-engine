@@ -14,7 +14,7 @@
  */
 package eu.bi0space.aas.templating;
 
-import eu.bi0space.aas.templating.context.EvaluationContextImpl;
+import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
@@ -28,9 +28,9 @@ import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
  */
 public class TemplatingEngine {
 
-    private final EvaluationContextImpl evaluationContext;
+    private final EvaluationContext evaluationContext;
 
-    public TemplatingEngine(EvaluationContextImpl evaluationContext) {
+    public TemplatingEngine(EvaluationContext evaluationContext) {
         this.evaluationContext = evaluationContext;
     }
 
