@@ -2,31 +2,34 @@
  * Copyright (c) 2024 Fraunhofer IOSB, eine rechtlich nicht selbstaendige
  * Einrichtung der Fraunhofer-Gesellschaft zur Foerderung der angewandten
  * Forschung e.V.
- * 
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.value;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import java.util.List;
 
 
 /**
- * Value to be returned if the type of the value is yet to be resolved.
- *
- * @param value A value with a type to be resolved.
+ * Function of one evaluated argument, e.g. {@code !a} or {@code YEAR(a)}.
  */
-public record OtherValue(Object value) implements Value {
+public non-sealed interface UnaryFunction extends Function {
+
+    TemplateExpression operand();
+
+
+    Value apply(Value operand);
+
+
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    default List<TemplateExpression> children() {
+        return List.of(operand());
     }
 }

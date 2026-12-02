@@ -14,38 +14,35 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.unary;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.UnaryFunction;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
+import java.util.Objects;
 
 
-public class NegateNumber extends UnaryFunction {
+public record NegateNumber(TemplateExpression operand) implements UnaryFunction {
 
-    @Override
-    public void validate(List<Value> parameters) {
-        super.validate(parameters);
-        if (!parameters.get(0).isNumber()) {
-            doThrow(parameters);
-        }
+    public NegateNumber {
+        Objects.requireNonNull(operand, "operand must not be null");
     }
 
 
     @Override
-    public NumberValue eval(EvaluationContext context, List<Value> parameters) {
-        Number n = parameters.get(0).asNumber();
-        if (n.longValue() == n.doubleValue()) {
-            return new NumberValue(-n.longValue());
-        }
-        return new NumberValue(-n.doubleValue());
+    public String name() {
+        return "-";
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public Value apply(Value value) {
+        if (!(value instanceof NumberValue number)) {
+            throw unsupported(List.of(value));
+        }
+        if (number.isIntegral() && number.value().longValue() != Long.MIN_VALUE) {
+            return new NumberValue(-number.value().longValue());
+        }
+        return new NumberValue(-number.value().doubleValue());
     }
 }

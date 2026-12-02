@@ -12,20 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function.nullary;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
-import java.util.List;
-
-
-public abstract class NullaryFunction extends UnconditionalFunction {
-
-    @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.isEmpty()) {
-            doThrow(parameters);
-        }
-    }
-}
+public record StringValue(String value) implements Value {}

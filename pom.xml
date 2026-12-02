@@ -167,7 +167,7 @@
                             <file>${project.basedir}/license-header</file>
                         </licenseHeader>
                         <eclipse>
-                            <version>4.13.0</version>
+                            <version>4.33</version>
                             <file>${project.basedir}/misc/codestyle/formatter.xml</file>
                         </eclipse>
                     </java>
@@ -214,7 +214,6 @@
                             <goal>ccc-generate</goal>
                         </goals>
                         <configuration>
-                            <grammarFile>grammar.ccc</grammarFile>
                             <outputDirectory>${project.build.directory}/generated-sources/congocc</outputDirectory>
                         </configuration>
                     </execution>

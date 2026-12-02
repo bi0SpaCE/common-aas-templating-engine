@@ -12,28 +12,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function;
-
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.value.StringValue;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+package eu.bi0space.aas.templating.model.expression;
 
 import java.util.List;
+import java.util.Objects;
 
 
 /**
- * Not happy with the package this is in....
+ * {@code condition ? firstOption : secondOption}. Only the selected option is evaluated.
  */
-public class NamedArgumentFunction extends Function {
+public record TernaryFunction(TemplateExpression condition, TemplateExpression firstOption, TemplateExpression secondOption) implements Function {
 
-    public boolean validate(List<TemplateExpression> parameters) {
-        return parameters.size() == 2 && parameters.get(0) instanceof StringValue;
+    public TernaryFunction {
+        Objects.requireNonNull(condition, "condition must not be null");
+        Objects.requireNonNull(firstOption, "firstOption must not be null");
+        Objects.requireNonNull(secondOption, "secondOption must not be null");
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public String name() {
+        return "?:";
+    }
+
+
+    @Override
+    public List<TemplateExpression> children() {
+        return List.of(condition, firstOption, secondOption);
     }
 }

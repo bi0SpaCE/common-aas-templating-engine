@@ -14,29 +14,45 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
+import eu.bi0space.aas.templating.model.expression.BinaryFunction;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values.Pair;
 import java.util.List;
-import java.util.function.BinaryOperator;
+import java.util.OptionalLong;
 
 
-public abstract class ArithmeticFunction extends UnconditionalFunction {
+/**
+ * Binary function on two numbers. Integers stay integers as long as the result is exact.
+ */
+public interface ArithmeticFunction extends BinaryFunction {
+
+    double compute(double left, double right);
+
+
+    /**
+     * Computes the result for two integers.
+     *
+     * @param left the left operand
+     * @param right the right operand
+     * @return the result, or empty if it is no exact integer
+     */
+    default OptionalLong computeExact(long left, long right) {
+        return OptionalLong.empty();
+    }
+
+
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.stream().allMatch(Value::isNumber) || parameters.size() != 2) {
-            doThrow(parameters);
+    default Value apply(Value left, Value right) {
+        if (!(new Pair(left, right) instanceof Pair(NumberValue l, NumberValue r))) {
+            throw unsupported(List.of(left, right));
         }
+        if (l.isIntegral() && r.isIntegral()) {
+            OptionalLong exact = computeExact(l.value().longValue(), r.value().longValue());
+            if (exact.isPresent()) {
+                return new NumberValue(exact.getAsLong());
+            }
+        }
+        return new NumberValue(compute(l.value().doubleValue(), r.value().doubleValue()));
     }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        return new NumberValue(getFunction().apply(parameters.get(0).asNumber().doubleValue(), parameters.get(1).asNumber().doubleValue()));
-    }
-
-
-    protected abstract BinaryOperator<Double> getFunction();
 }

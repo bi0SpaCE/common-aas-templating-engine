@@ -24,30 +24,31 @@ import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundExc
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
-import de.fraunhofer.iosb.ilt.faaast.service.util.ReflectionHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
+import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
 import eu.bi0space.aas.templating.exception.TemplatingEngineException;
-import eu.bi0space.aas.templating.model.expression.value.OtherValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.aas.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.OtherValue;
+import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import org.eclipse.digitaltwin.aas4j.v3.model.HasSemantics;
-import org.eclipse.digitaltwin.aas4j.v3.model.Key;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Qualifiable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Qualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
-import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,9 +65,10 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     // TODO later: function registry
     private final Map<String, Function<OperationVariable[], Value>> serviceRegistry = new ConcurrentHashMap<>();
-    private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
+    private final Map<Reference, Value> transitiveValueCache = new ConcurrentHashMap<>();
+    private final ThreadLocal<Set<Reference>> inProgress = ThreadLocal.withInitial(HashSet::new);
 
-    private Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
+    private volatile Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
         throw new UnsupportedOperationException("No OperationVariable[] mapper registered.");
     };
 
@@ -78,27 +80,29 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     @Override
     public void registerService(String serviceName, Function<OperationVariable[], Value> function) {
+        Objects.requireNonNull(serviceName, "serviceName must not be null");
+        Objects.requireNonNull(function, "function must not be null");
         serviceRegistry.put(serviceName, function);
     }
 
 
     @Override
     public void registerOperationVariableArrayToValueMapper(Function<OperationVariable[], Value> mapper) {
-        this.operationVariableArrayMapper = mapper;
+        this.operationVariableArrayMapper = Objects.requireNonNull(mapper, "mapper must not be null");
     }
 
 
     @Override
     public Value getFromProcess(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getProcess(), field);
+        return resolve(reference, require(templateContext.getProcess(), "process"), field);
     }
 
 
     @Override
     public Value getFromBatch(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getBatch(), field);
+        return resolve(reference, require(templateContext.getBatch(), "batch"), field);
     }
 
 
@@ -106,7 +110,7 @@ public class EvaluationContextImpl implements EvaluationContext {
     public Value getFromDPP(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
         if (templateContext instanceof DppContext dppContext) {
-            return resolve(reference, dppContext.getDpp(), field);
+            return resolve(reference, require(dppContext.getDpp(), "dpp"), field);
         }
 
         throw new OutOfScopeException("Tried to reference non-existent DPP.");
@@ -116,23 +120,25 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromSelf(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        return resolve(reference, templateContext.getSelf(), field);
+        return resolve(reference, require(templateContext.getSelf(), "this"), field);
     }
 
 
     @Override
-    public Value invoke(String serviceIdentifier, Map<String, String> arguments)
+    public Value invoke(String serviceIdentifier, Map<String, Value> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException {
         // InOutputVariables unsupported
         LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
-        if (serviceRegistry.containsKey(serviceIdentifier)) {
-            return serviceRegistry.get(serviceIdentifier).apply(toVariables(arguments));
+        Function<OperationVariable[], Value> registered = serviceRegistry.get(serviceIdentifier);
+        if (registered != null) {
+            return registered.apply(OperationArguments.toVariables(arguments));
         }
-        else if (serviceContext.getAssetConnectionManager().hasOperationProvider(toReference(serviceIdentifier))) {
+        Reference serviceReference = toReference(serviceIdentifier);
+        if (serviceContext.getAssetConnectionManager().hasOperationProvider(serviceReference)) {
             try {
                 return serviceContext.getAssetConnectionManager()
-                        .invoke(toReference(serviceIdentifier), toVariables(arguments), new OperationVariable[] {})
+                        .invoke(serviceReference, OperationArguments.toVariables(arguments), new OperationVariable[] {})
                         .map(operationVariableArrayMapper)
                         .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
             }
@@ -147,21 +153,41 @@ public class EvaluationContextImpl implements EvaluationContext {
     private Value resolve(Reference reference, Submodel submodel, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
-        Reference referenceWithParent = ReferenceBuilder.forSubmodel(submodel, IdShortPath.fromReference(reference).getElements().toArray(String[]::new));
+        Reference referenceWithParent = new ReferenceBuilder()
+                .submodel(submodel)
+                .idShortPath(IdShortPath.fromReference(reference))
+                .build();
 
-        if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
-            return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));
+        boolean valueAccess = field == null || "value".equals(field);
+        if (valueAccess) {
+            Value cached = transitiveValueCache.get(referenceWithParent);
+            if (cached != null) {
+                return cached;
+            }
         }
         Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
 
-        if (hasSingleQualifierWithSemanticId(resolved, TEMPLATE_EXPRESSION_QUALIFIER.value())) {
-            Value evaluated = evaluate(((Qualifiable) resolved).getQualifiers().getFirst().getValue());
-            transitiveValueCache.put(new ReferenceFieldTuple(referenceWithParent, field), evaluated);
-            return evaluated;
+        Optional<String> expression = valueAccess ? templateExpression(resolved) : Optional.empty();
+        if (expression.isPresent()) {
+            Set<Reference> active = inProgress.get();
+            if (!active.add(referenceWithParent)) {
+                throw new MalformedTemplateExpressionException(String.format("Cyclic template expression at %s", IdShortPath.fromReference(reference)));
+            }
+            try {
+                Value evaluated = evaluate(expression.get());
+                transitiveValueCache.put(referenceWithParent, evaluated);
+                return evaluated;
+            }
+            finally {
+                active.remove(referenceWithParent);
+                if (active.isEmpty()) {
+                    inProgress.remove();
+                }
+            }
         }
 
         if (field != null) {
-            return new OtherValue(ReflectionHelper.getField(resolved, field, ReflectionHelper.findField(resolved, field).getType()).toString());
+            return AttributeReader.read(resolved, field);
         }
 
         if (resolved instanceof SubmodelElement submodelElement) {
@@ -176,37 +202,36 @@ public class EvaluationContextImpl implements EvaluationContext {
     }
 
 
-    private boolean hasSingleQualifierWithSemanticId(Referable referable, String semanticId) {
-        return referable instanceof Qualifiable qualifiable
-                && qualifiable.getQualifiers() != null
-                && !qualifiable.getQualifiers().isEmpty()
-                // only one qualifier with this semantic id
-                && qualifiable.getQualifiers().stream()
-                .map(HasSemantics::getSemanticId)
-                .map(ReferenceHelper::getEffectiveKey)
-                .map(Key::getValue)
-                .filter(semanticId::equals)
-                .count() == 1;
+    /**
+     * Returns the template expression of an element, given by the qualifier with the template expression semantic id.
+     */
+    private static Optional<String> templateExpression(Referable referable) {
+        if (!(referable instanceof Qualifiable qualifiable) || qualifiable.getQualifiers() == null) {
+            return Optional.empty();
+        }
+        List<Qualifier> expressions = qualifiable.getQualifiers().stream()
+                .filter(qualifier -> qualifier.getSemanticId() != null
+                        && qualifier.getSemanticId().getKeys() != null
+                        && !qualifier.getSemanticId().getKeys().isEmpty()
+                        && TEMPLATE_EXPRESSION_QUALIFIER.value().equals(ReferenceHelper.getEffectiveKey(qualifier.getSemanticId()).getValue()))
+                .toList();
+        if (expressions.size() > 1) {
+            throw new MalformedTemplateExpressionException(String.format("%s has more than one template expression", referable.getIdShort()));
+        }
+        return expressions.stream().findFirst().map(Qualifier::getValue);
     }
 
 
     private Reference toReference(String serviceIdentifier) throws ResourceNotFoundException, AmbiguousElementException {
-        return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), templateContext.getProcess()),
-                templateContext.getProcess());
+        Submodel process = require(templateContext.getProcess(), "process");
+        return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), process), process);
     }
 
 
-    private OperationVariable[] toVariables(Map<String, String> arguments) {
-        return arguments.entrySet().stream()
-                .map(e -> new DefaultOperationVariable.Builder()
-                        .value(new DefaultProperty.Builder()
-                                .idShort(e.getKey())
-                                .value(e.getValue())
-                                .build())
-                        .build())
-                .toArray(OperationVariable[]::new);
+    private static Submodel require(Submodel submodel, String scope) {
+        if (submodel == null) {
+            throw new MalformedTemplateExpressionException(String.format("No %s submodel in this context", scope));
+        }
+        return submodel;
     }
-
-
-    private record ReferenceFieldTuple(Reference reference, String field) {}
 }

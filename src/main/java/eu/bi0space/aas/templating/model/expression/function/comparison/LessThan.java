@@ -14,37 +14,26 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.comparison;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
-import java.util.List;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import java.util.Objects;
 
 
-public class LessThan extends ComparisonFunction {
+public record LessThan(TemplateExpression left, TemplateExpression right) implements ComparisonFunction {
 
-    @Override
-    public void validate(List<Value> parameters) {
-        super.validate(parameters);
-        if ((!parameters.stream().allMatch(Value::isNumber) && !parameters.stream().allMatch(Value::isInstant))) {
-            doThrow(parameters);
-        }
+    public LessThan {
+        Objects.requireNonNull(left, "left must not be null");
+        Objects.requireNonNull(right, "right must not be null");
     }
 
 
     @Override
-    protected boolean compare(Value left, Value right) {
-        if (left.isNumber()) {
-            return left.asNumber().doubleValue() < right.asNumber().doubleValue();
-        }
-        else {
-            return left.asInstant().isBefore(right.asInstant());
-        }
+    public String name() {
+        return "<";
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public boolean test(int comparison) {
+        return comparison < 0;
     }
 }

@@ -14,23 +14,26 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.datetime;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import java.time.LocalDateTime;
-import java.util.function.Function;
+import java.util.Objects;
 
 
-public class Day extends DateTimeFunction {
+public record Day(TemplateExpression operand) implements DateTimeFunction {
 
-    protected Function<LocalDateTime, Integer> accessor() {
-        // TODO this is intuitive imo, but should be specified
-        return LocalDateTime::getDayOfMonth;
+    public Day {
+        Objects.requireNonNull(operand, "operand must not be null");
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public String name() {
+        return "DAY";
+    }
+
+
+    @Override
+    public int extract(LocalDateTime dateTime) {
+        return dateTime.getDayOfMonth();
     }
 }

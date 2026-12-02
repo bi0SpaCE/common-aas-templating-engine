@@ -14,25 +14,22 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.nullary;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NullaryFunction;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.time.Instant;
-import java.util.List;
 
 
-public class Now extends NullaryFunction {
+public record Now() implements NullaryFunction {
+
     @Override
-    public DateTimeValue eval(EvaluationContext context, List<Value> parameters) {
-        return new DateTimeValue(Instant.now());
+    public String name() {
+        return "NOW";
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public Value apply() {
+        return new DateTimeValue(Instant.now());
     }
 }

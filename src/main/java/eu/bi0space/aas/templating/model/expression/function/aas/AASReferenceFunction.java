@@ -20,46 +20,57 @@ import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.exception.OutOfScopeException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.model.expression.value.internal.aas.AttributePathValue;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import eu.bi0space.aas.templating.model.expression.ContextFunction;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.Value;
 import java.util.List;
+import java.util.Objects;
+import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 
 
-public class AASReferenceFunction extends AASFunction {
-    @Override
-    public void validate(List<Value> parameters) {
-        if (!(parameters.size() == 2 && parameters.get(0).isAasContext() && parameters.get(1).isAttributePath())) {
-            doThrow(parameters);
-        }
+/**
+ * Reference to an element (or one of its attributes) in an AAS context, e.g. {@code ${dpp:Info.Lot#value}}.
+ *
+ * @param context the context to resolve the path in
+ * @param path the path to the element
+ */
+public record AASReferenceFunction(AasContext context, AttributePath path) implements ContextFunction {
+
+    public AASReferenceFunction {
+        Objects.requireNonNull(context, "context must not be null");
+        Objects.requireNonNull(path, "path must not be null");
     }
 
 
     @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) throws EnvironmentCommunicationException {
-        AttributePathValue attributePath = parameters.get(1).asAttributePathConstant();
+    public String name() {
+        return context.name().toLowerCase();
+    }
 
+
+    @Override
+    public List<TemplateExpression> children() {
+        return List.of();
+    }
+
+
+    @Override
+    public Value apply(EvaluationContext evaluationContext, List<Value> arguments) throws EnvironmentCommunicationException {
+        Reference reference = path.idShortPath().toReference();
+        String attribute = path.attributeName();
         try {
-            return switch (parameters.getFirst().asAasContext()) {
-                case PROCESS -> context.getFromProcess(attributePath.idShortPath().toReference(), attributePath.attributeName());
-                case BATCH -> context.getFromBatch(attributePath.idShortPath().toReference(), attributePath.attributeName());
-                case DPP -> context.getFromDPP(attributePath.idShortPath().toReference(), attributePath.attributeName());
-                case THIS -> context.getFromSelf(attributePath.idShortPath().toReference(), attributePath.attributeName());
-                default -> throw new UnsupportedOperationException("Not supported yet");
+            return switch (context) {
+                case PROCESS -> evaluationContext.getFromProcess(reference, attribute);
+                case BATCH -> evaluationContext.getFromBatch(reference, attribute);
+                case DPP -> evaluationContext.getFromDPP(reference, attribute);
+                case THIS -> evaluationContext.getFromSelf(reference, attribute);
             };
         }
         catch (PersistenceException e) {
-            throw new EnvironmentCommunicationException(String.format("Getting reference %s from %s failed.", attributePath.idShortPath(), parameters.get(0).asAasContext()), e);
+            throw new EnvironmentCommunicationException(String.format("Getting reference %s from %s failed.", path.idShortPath(), context), e);
         }
         catch (ResourceNotFoundException | NoSuchFieldException | OutOfScopeException | IllegalAccessException e) {
             throw new MalformedTemplateExpressionException(e);
         }
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
     }
 }

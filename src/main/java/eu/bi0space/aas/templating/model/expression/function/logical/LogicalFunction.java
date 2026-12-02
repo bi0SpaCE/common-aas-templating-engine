@@ -14,33 +14,35 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.logical;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.util.List;
 
 
-public abstract class LogicalFunction extends UnconditionalFunction {
+/**
+ * Combines booleans. The evaluator stops at the first argument equal to {@link #decisive()}.
+ */
+public interface LogicalFunction extends VariadicFunction {
+
+    /**
+     * The value that decides the result on its own: {@code false} for and, {@code true} for or.
+     *
+     * @return the decisive value
+     */
+    boolean decisive();
+
+
     @Override
-    public void validate(List<Value> parameters) {
-        if (!parameters.stream().allMatch(Value::isBoolean)) {
-            doThrow(parameters);
+    default Value apply(List<Value> arguments) {
+        for (Value argument: arguments) {
+            if (!(argument instanceof BooleanValue(Boolean b))) {
+                throw unsupported(arguments);
+            }
+            if (b == decisive()) {
+                return argument;
+            }
         }
+        return new BooleanValue(!decisive());
     }
-
-
-    @Override
-    public Value eval(EvaluationContext context, List<Value> parameters) {
-        List<Boolean> booleans = parameters.stream()
-                .map(Value::asBoolean)
-                .toList();
-
-        return new BooleanValue(compute(booleans));
-    }
-
-
-    protected abstract Boolean compute(List<Boolean> booleans);
-
 }

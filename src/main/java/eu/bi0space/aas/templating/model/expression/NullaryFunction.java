@@ -12,32 +12,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import java.util.List;
 
 
-public class TernaryFunction extends Function {
+/**
+ * Function without arguments, e.g. {@code NOW()}.
+ */
+public non-sealed interface NullaryFunction extends Function {
 
-    public TemplateExpression getCondition() {
-        return getParameters().get(0);
-    }
-
-
-    public TemplateExpression getFirstOption() {
-        return getParameters().get(1);
-    }
-
-
-    public TemplateExpression getSecondOption() {
-        return getParameters().get(2);
-    }
+    Value apply();
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    default List<TemplateExpression> children() {
+        return List.of();
     }
 }

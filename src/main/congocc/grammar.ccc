@@ -16,13 +16,12 @@ TOKEN :
   | <DOLLAR_BRACE  : "${">
   | <KW_FOREACH : "foreach">
   | <KW_IN      : "in">
-  | <KW_TRUE  : "true">
-  | <KW_FALSE : "false">
+  | <KW_TRUE  : ["t","T"]["r","R"]["u","U"]["e","E"]>
+  | <KW_FALSE : ["f","F"]["a","A"]["l","L"]["s","S"]["e","E"]>
   | <KW_THIS    : "this">
   | <KW_PROCESS : "process">
   | <KW_BATCH   : "batch">
   | <KW_DPP     : "dpp">
-  | <KW_VAR     : "var">
   | <BIF_YEAR     : "YEAR">
   | <BIF_MONTH    : "MONTH">
   | <BIF_DAY      : "DAY">
@@ -36,12 +35,11 @@ TOKEN :
   | <BIF_AVG      : "AVG">
   | <BIF_INTEGRAL : "INTEGRAL">
   | <BIF_CONCAT   : "CONCAT">
-  | <BIF_DURATION   : "DURATION">
   | <IDENTIFIER : (["a"-"z","A"-"Z","_"]) (["a"-"z","A"-"Z","0"-"9","_"])*>
-  | <NUMBER : ("-")? ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
-  | <INTEGER : ("-")? "0" | ["1"-"9"] (["0"-"9"])*>
+  | <NUMBER : ("0" | ["1"-"9"] (["0"-"9"])*) "." (["0"-"9"])+ >
+  | <INTEGER : "0" | ["1"-"9"] (["0"-"9"])*>
   | <ARRAY_INDEX : "[" <INTEGER> "]">
-  | <STRING : "'" (~["'"])* "'">
+  | <STRING : "'" (~["'"] | "''")* "'">
   | <DATETIME : <DATE> "T" <TIME> "Z">
   | <DATE :  ["0"-"9"]["0"-"9"]["0"-"9"]["0"-"9"] "-" ["0"-"1"]["0"-"9"] "-" ["0"-"3"]["0"-"9"]>
   | <TIME :  ["0"-"2"]["0"-"9"] ":" ["0"-"5"]["0"-"9"] ":" ["0"-"5"]["0"-"9"]>
@@ -69,6 +67,10 @@ TOKEN :
   | <PIPE  : "|">
   | <BANG  : "!">
   | <TILDE : "~">
+;
+
+Template :
+    Expression <EOF>
 ;
 
 Expression :
@@ -120,7 +122,7 @@ AASReference :
 
 ServiceCall :
     <SERVICE_PREFIX>
-        <IDENTIFIER> <LPAREN> [ NamedArgumentList ] <RPAREN>
+        IdShort <LPAREN> [ NamedArgumentList ] <RPAREN>
         [ <COLON> AttributePath ]
     <RBRACE>
 ;
@@ -147,7 +149,7 @@ NullaryBuiltIn :
 
 AggregateBuiltIn :
     ( <BIF_MIN> | <BIF_MAX> | <BIF_AVG>
-    | <BIF_INTEGRAL> | <BIF_CONCAT> | <BIF_DURATION> )
+    | <BIF_INTEGRAL> | <BIF_CONCAT> )
     <LPAREN> ArgumentList <RPAREN>
 ;
 
@@ -172,7 +174,7 @@ NamedArgumentList :
 ;
 
 NamedArgument :
-    <IDENTIFIER> <EQ> Expression
+    IdShort <EQ> Expression
 ;
 
 AttributePath :
@@ -180,7 +182,15 @@ AttributePath :
 ;
 
 IdShortPath :
-    ( <ARRAY_INDEX> | <IDENTIFIER> ) ( <DOT> ( <ARRAY_INDEX> | <IDENTIFIER> ) )*
+    ( <ARRAY_INDEX> | IdShort ) ( <ARRAY_INDEX> | <DOT> ( <ARRAY_INDEX> | IdShort ) )*
+;
+
+// Keywords are valid idShorts, e.g. ${this:in}.
+IdShort :
+    <IDENTIFIER> | <KW_FOREACH> | <KW_IN> | <KW_TRUE> | <KW_FALSE> | <KW_THIS>
+  | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <BIF_YEAR> | <BIF_MONTH>
+  | <BIF_DAY> | <BIF_HOURS> | <BIF_MINUTES> | <BIF_SECONDS> | <BIF_NOW> | <BIF_ID>
+  | <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_INTEGRAL> | <BIF_CONCAT>
 ;
 
 TimeSeries :
@@ -189,11 +199,7 @@ TimeSeries :
     <RBRACKET>
 ;
 
-TimeSeriesItem : <LPAREN> <DATETIME> <COMMA> (<NUMBER> | <INTEGER>) <RPAREN> ;
-
-PathSegment :
-    <IDENTIFIER> ( <LBRACKET> ( <INTEGER> | <IDENTIFIER> ) <RBRACKET> )*
-;
+TimeSeriesItem : <LPAREN> <DATETIME> <COMMA> [<MINUS>] (<NUMBER> | <INTEGER>) <RPAREN> ;
 
 AttributeName :
     <IDENTIFIER>
@@ -206,10 +212,6 @@ Constant :
   | <DATETIME>
   | TimeSeries
   | BooleanLiteral
-;
-
-DateTimeLiteral :
-    <DATETIME>
 ;
 
 BooleanLiteral :

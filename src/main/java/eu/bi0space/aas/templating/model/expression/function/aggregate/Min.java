@@ -14,52 +14,47 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aggregate;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values;
+import eu.bi0space.aas.templating.model.expression.Values.Instants;
+import eu.bi0space.aas.templating.model.expression.Values.Mixed;
+import eu.bi0space.aas.templating.model.expression.Values.Numbers;
+import eu.bi0space.aas.templating.model.expression.Values.Series;
+import eu.bi0space.aas.templating.model.expression.VariadicFunction;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BinaryOperator;
-import java.util.function.Function;
 
 
-public class Min extends AggregateFunction {
+/**
+ * Smallest of numbers, date times, or the samples of time series. Integral numbers stay integral.
+ */
+public record Min(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    @Override
-    public void validate(List<Value> parameters) {
-        if (parameters.stream().map(Object::getClass).distinct().count() != 1 ||
-                (!parameters.getFirst().isNumber() && !parameters.getFirst().isInstant())) {
-            doThrow(parameters);
-        }
+    public Min {
+        arguments = List.copyOf(arguments);
     }
 
 
     @Override
-    protected Function<List<Double>, Value> numberAggregateFunction() {
-        return x -> new NumberValue(x.stream().reduce(Math::min).orElseThrow());
+    public String name() {
+        return "MIN";
     }
 
 
     @Override
-    protected BinaryOperator<DateTimeValue> dateTimeValueAggregateFunction() {
-        return (x, y) -> x.asInstant().isBefore(y.asInstant()) ? x : y;
-    }
-
-
-    @Override
-    protected Function<Map<Instant, Double>, Value> timeSeriesAggregateFunction() {
-        return ts -> new NumberValue(ts.values().stream()
-                .min(Double::compareTo)
-                .orElseThrow(() -> new RuntimeException("Cannot compute min of empty time series")));
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public Value apply(List<Value> values) {
+        return switch (Values.classify(values)) {
+            case Numbers(List<Number> numbers) when numbers.stream().allMatch(NumberValue::isIntegral) ->
+                new NumberValue(numbers.stream().mapToLong(Number::longValue).min().orElseThrow());
+            case Numbers(List<Number> numbers) -> new NumberValue(numbers.stream().mapToDouble(Number::doubleValue).min().orElseThrow());
+            case Instants(List<Instant> instants) -> new DateTimeValue(Collections.min(instants));
+            case Series(Map<Instant, Double> series) -> new NumberValue(Collections.min(Values.samples(this, series)));
+            case Mixed mixed -> throw unsupported(values);
+        };
     }
 }

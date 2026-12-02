@@ -14,25 +14,18 @@
  */
 package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import java.util.List;
 
 
-public interface TemplateExpression {
+/**
+ * Node of a parsed template expression: either a constant {@link Value} or a {@link Function} of sub-expressions.
+ */
+public sealed interface TemplateExpression permits Value, Function {
 
     /**
-     * Accept a visitor.
+     * The direct sub-expressions of this expression, in source order.
      *
-     * @param v the visitor
-     * @param <T> visitor return type
-     * @return dynamic return value of the visitor
-     * @throws EnvironmentCommunicationException If communication with the environment (e.g., AAS context) fails.
+     * @return the sub-expressions, empty for leaves
      */
-    <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException;
-
-
-    default void addParameter(TemplateExpression parameter) {
-        throw new UnsupportedOperationException(String.format("%s does not allow adding parameters", this.getClass().getSimpleName()));
-    }
-
+    List<TemplateExpression> children();
 }

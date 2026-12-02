@@ -12,12 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.parser.combiner;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
+import java.util.List;
 
 
 /**
- * Combiner functions combine low-level inputs into higher level data structures.
+ * Function of any number of evaluated arguments, e.g. {@code MAX(a, b, c)}.
  */
-public abstract class CombinerFunction extends UnconditionalFunction {}
+public non-sealed interface VariadicFunction extends Function {
+
+    List<TemplateExpression> arguments();
+
+
+    Value apply(List<Value> arguments);
+
+
+    @Override
+    default List<TemplateExpression> children() {
+        return arguments();
+    }
+}

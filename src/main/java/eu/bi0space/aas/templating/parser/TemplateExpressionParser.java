@@ -14,36 +14,35 @@
  */
 package eu.bi0space.aas.templating.parser;
 
-import static eu.bi0space.aas.templating.parser.util.OperatorExpressionFactory.getFor;
-import static java.util.Optional.ofNullable;
-
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-import eu.bi0space.aas.templating.model.expression.function.Function;
-import eu.bi0space.aas.templating.model.expression.function.NamedArgumentFunction;
-import eu.bi0space.aas.templating.model.expression.function.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.TernaryFunction;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.function.aas.AASReferenceFunction;
 import eu.bi0space.aas.templating.model.expression.function.aas.AASServiceCall;
 import eu.bi0space.aas.templating.model.expression.function.logical.And;
 import eu.bi0space.aas.templating.model.expression.function.logical.Or;
 import eu.bi0space.aas.templating.model.expression.function.unary.NegateBoolean;
 import eu.bi0space.aas.templating.model.expression.function.unary.NegateNumber;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.DateTimeValue;
-import eu.bi0space.aas.templating.model.expression.value.NumberValue;
-import eu.bi0space.aas.templating.model.expression.value.StringValue;
 import eu.bi0space.aas.templating.parser.ast.AASReference;
 import eu.bi0space.aas.templating.parser.ast.ARRAY_INDEX;
 import eu.bi0space.aas.templating.parser.ast.AdditiveExpression;
 import eu.bi0space.aas.templating.parser.ast.AggregateBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.AndExpression;
+import eu.bi0space.aas.templating.parser.ast.AttributeName;
 import eu.bi0space.aas.templating.parser.ast.AttributePath;
 import eu.bi0space.aas.templating.parser.ast.BANG;
 import eu.bi0space.aas.templating.parser.ast.DATETIME;
+import eu.bi0space.aas.templating.parser.ast.DOT;
 import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
+import eu.bi0space.aas.templating.parser.ast.ForEach;
 import eu.bi0space.aas.templating.parser.ast.FunctionCall;
-import eu.bi0space.aas.templating.parser.ast.IDENTIFIER;
 import eu.bi0space.aas.templating.parser.ast.INTEGER;
+import eu.bi0space.aas.templating.parser.ast.IdShort;
 import eu.bi0space.aas.templating.parser.ast.IdShortPath;
 import eu.bi0space.aas.templating.parser.ast.KW_FALSE;
 import eu.bi0space.aas.templating.parser.ast.KW_TRUE;
@@ -62,25 +61,35 @@ import eu.bi0space.aas.templating.parser.ast.TernaryExpression;
 import eu.bi0space.aas.templating.parser.ast.TimeSeries;
 import eu.bi0space.aas.templating.parser.ast.TimeSeriesItem;
 import eu.bi0space.aas.templating.parser.ast.UnaryExpression;
-import eu.bi0space.aas.templating.parser.combiner.AttributePathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.IdShortPathCombiner;
-import eu.bi0space.aas.templating.parser.combiner.TimeSeriesCombiner;
 import eu.bi0space.aas.templating.parser.util.AASContextFactory;
 import eu.bi0space.aas.templating.parser.util.BuiltInFunctionFactory;
-import java.util.ArrayList;
+import eu.bi0space.aas.templating.parser.util.OperatorExpressionFactory;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
-import java.util.stream.IntStream;
+import java.util.Map;
 
 
-public class TemplateExpressionParser extends Node.Visitor {
+/**
+ * Translates the congo-cc parse tree into a {@link TemplateExpression} tree. Every node is built bottom-up through its
+ * constructor, so the shape of each expression is fixed at parse time.
+ */
+public class TemplateExpressionParser {
 
-    private final GrammarParser grammarParser;
-
-    private TemplateExpression currentExpression;
+    private final Node root;
 
     public TemplateExpressionParser(String expressionString) {
-        this.grammarParser = new GrammarParser(expressionString);
-        grammarParser.Expression();
+        if (expressionString == null) {
+            throw new MalformedTemplateExpressionException("Expression must not be null");
+        }
+        GrammarParser grammarParser = new GrammarParser(expressionString);
+        try {
+            grammarParser.Template();
+        }
+        catch (ParseException e) {
+            throw new MalformedTemplateExpressionException(String.format("Invalid expression %s: %s", expressionString, e.getMessage()), e);
+        }
+        this.root = grammarParser.rootNode();
     }
 
 
@@ -90,308 +99,166 @@ public class TemplateExpressionParser extends Node.Visitor {
      * @return local AST with evaluation logic
      */
     public TemplateExpression parseExpression() {
-        Node node = grammarParser.rootNode();
-
-        currentExpression = null;
-
-        visit(node);
-        return currentExpression;
+        return build(root);
     }
 
 
-    private void addToCurrentExpression(TemplateExpression toAdd) {
-        if (currentExpression == null) {
-            currentExpression = toAdd;
-        }
-        else {
-            currentExpression.addParameter(toAdd);
-        }
+    private TemplateExpression build(Node node) {
+        return switch (node) {
+            case TernaryExpression n -> ternary(n);
+            case OrExpression n -> n.size() == 1 ? build(n.getFirst()) : new Or(operands(n));
+            case AndExpression n -> n.size() == 1 ? build(n.getFirst()) : new And(operands(n));
+            case RelationalExpression n -> leftAssociative(n);
+            case AdditiveExpression n -> leftAssociative(n);
+            case MultiplicativeExpression n -> leftAssociative(n);
+            case UnaryExpression n -> unary(n);
+            case ServiceCall n -> serviceCall(n);
+            case AASReference n -> new AASReferenceFunction(AASContextFactory.getFor(n.get(1)), attributePath(n.firstChildOfType(AttributePath.class)));
+            case DateTimeBuiltIn n -> BuiltInFunctionFactory.unary(n.getFirst(), build(n.get(2)));
+            case NullaryBuiltIn n -> BuiltInFunctionFactory.nullary(n.getFirst());
+            case AggregateBuiltIn n -> BuiltInFunctionFactory.variadic(n.getFirst(), operands(n.get(2)));
+            case TimeSeries n -> timeSeries(n);
+            case FunctionCall n -> throw new UnsupportedOperationException("Custom function calls are not supported");
+            case ForEach n -> throw new UnsupportedOperationException("FOREACH is not supported");
+            case NUMBER n -> NumberValue.parseDouble(n.toString());
+            case INTEGER n -> NumberValue.parseLong(n.toString());
+            case STRING n -> new StringValue(n.toString().substring(1, n.toString().length() - 1).replace("''", "'"));
+            case DATETIME n -> DateTimeValue.parseLocalDateTime(n.toString());
+            case KW_TRUE n -> BooleanValue.TRUE();
+            case KW_FALSE n -> BooleanValue.FALSE();
+            default -> single(node);
+        };
     }
 
 
-    public void visit(TernaryExpression node) {
+    /**
+     * Wrapper nodes such as {@code Expression}, {@code Constant} or {@code ( Expression )} contain exactly one
+     * meaningful child.
+     */
+    private TemplateExpression single(Node node) {
+        List<TemplateExpression> operands = operands(node);
+        if (operands.size() != 1) {
+            throw new MalformedTemplateExpressionException(String.format("Unexpected expression: %s", node.getSource()));
+        }
+        return operands.getFirst();
+    }
+
+
+    /**
+     * Builds all children that are not punctuation (operators, parentheses, commas, ...).
+     */
+    private List<TemplateExpression> operands(Node node) {
+        return node.children().stream()
+                .filter(child -> !(child instanceof Token) || isLiteral(child))
+                .map(this::build)
+                .toList();
+    }
+
+
+    private static boolean isLiteral(Node node) {
+        return node instanceof NUMBER || node instanceof INTEGER || node instanceof STRING || node instanceof DATETIME
+                || node instanceof KW_TRUE || node instanceof KW_FALSE;
+    }
+
+
+    private TemplateExpression ternary(TernaryExpression node) {
         // Condition ? FirstOption : SecondOption
         //     0     1     2       3      4
         if (node.size() == 1) {
-            visit(node.getFirst());
-            return;
+            return build(node.getFirst());
         }
-
-        baitAndSwitch(new TernaryFunction(), node.childrenOfType(OrExpression.class));
+        return new TernaryFunction(build(node.get(0)), build(node.get(2)), build(node.get(4)));
     }
 
 
-    public void visit(OrExpression node) {
-        if (node.size() == 1) {
-            visit(node.getFirst());
-            return;
-        }
-        delimitedNode(node, new Or());
-    }
-
-
-    public void visit(AndExpression node) {
-        if (node.size() == 1) {
-            visit(node.getFirst());
-            return;
-        }
-        delimitedNode(node, new And());
-    }
-
-
-    public void visit(RelationalExpression node) {
-        if (node.size() == 1) {
-            visit(node.getFirst());
-            return;
-        }
-        if (node.size() != 3) {
-            throw new MalformedTemplateExpressionException("RelationExpression malformed. Can only have one or two operands");
-        }
-        else {
-            delimitedNode(node, getFor(node.get(1)));
-        }
-    }
-
-
-    public void visit(AdditiveExpression node) {
-        stepDown(node);
-    }
-
-
-    public void visit(MultiplicativeExpression node) {
-        stepDown(node);
-    }
-
-
-    private void stepDown(Node node) {
-        List<Node> children = node.children();
-
-        if (node.size() == 1) {
-            visit(node.getFirst());
-        }
-        else {
-            calcRec(children.subList(0, children.size() - 2), children.get(children.size() - 2), children.getLast());
-        }
-    }
-
-
-    private void calcRec(List<Node> left, Node operator, Node right) {
-        TemplateExpression templateExpression = getFor(operator);
-
-        TemplateExpression previousExpression = currentExpression;
-        currentExpression = templateExpression;
-
-        if (left.size() > 1) {
-            calcRec(left.subList(0, left.size() - 2), left.get(left.size() - 2), left.getLast());
-        }
-        else {
-            visit(left.getFirst());
-        }
-        visit(right);
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(templateExpression);
-    }
-
-
-    public void visit(UnaryExpression node) {
-        if (node.size() == 1) {
-            visit(node.getFirstChild());
-            return;
-        }
-        else if (node.size() != 2) {
-            throw new MalformedTemplateExpressionException("UnaryExpression malformed. Must be <!|-|~> <EXP>");
-        }
-
-        if (node.getFirstChild() instanceof BANG) {
-            baitAndSwitch(new NegateBoolean(), node.getLastChild());
-        }
-        else if (node.getFirstChild() instanceof MINUS) {
-            baitAndSwitch(new NegateNumber(), node.getLastChild());
-        }
-        else if (node.getFirstChild() instanceof TILDE) {
-            throw new UnsupportedOperationException("Not implemented");
-        }
-        else {
-            throw new MalformedTemplateExpressionException(String.format("UnaryExpression encountered unknown operator: %s", node.get(1).toString()));
-        }
-    }
-
-
-    public void visit(ServiceCall node) {
-        List<Node> toVisit = new ArrayList<>();
-        toVisit.add(node.firstChildOfType(IDENTIFIER.class));
-        ofNullable(node.firstChildOfType(NamedArgumentList.class)).map(toVisit::add);
-        ofNullable(node.firstChildOfType(AttributePath.class)).map(toVisit::add);
-
-        baitAndSwitch(new AASServiceCall(), toVisit);
-    }
-
-
-    public void visit(AASReference node) {
-        baitAndSwitch(new AASReferenceFunction(), List.of(AASContextFactory.getFor(node.get(1))), node.childrenOfType(AttributePath.class));
-    }
-
-
-    public void visit(FunctionCall node) {
-        throw new UnsupportedOperationException("Don't remember what this was for...");
-    }
-
-
-    public void visit(ARRAY_INDEX node) {
-        addToCurrentExpression(NumberValue.parseInt(node.toString().substring(1, node.toString().length() - 1)));
-    }
-
-
-    public void visit(DateTimeBuiltIn node) {
-        baitAndSwitch(BuiltInFunctionFactory.getFor(node.getFirst()), node.get(2));
-    }
-
-
-    public void visit(NullaryBuiltIn node) {
-        // FUN (  )
-        //  0  1  2
-        Function builtInNullaryFunction = BuiltInFunctionFactory.getFor(node.getFirst());
-        addToCurrentExpression(builtInNullaryFunction);
-    }
-
-
-    public void visit(AggregateBuiltIn node) {
-        // FUN ( EXP )
-        //  0  1  2  3
-        TemplateExpression previousExpression = currentExpression;
-
-        Function builtInAggregateFunction = BuiltInFunctionFactory.getFor(node.get(0));
-        currentExpression = builtInAggregateFunction;
-
-        visit(node.get(2));
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(builtInAggregateFunction);
-    }
-
-
-    public void visit(NamedArgument node) {
-        TemplateExpression previousExpression = currentExpression;
-
-        NamedArgumentFunction namedArgumentFunction = new NamedArgumentFunction();
-        currentExpression = namedArgumentFunction;
-
-        visit(node.get(0));
-        visit(node.get(2));
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(namedArgumentFunction);
-    }
-
-
-    public void visit(AttributePath node) {
-        TemplateExpression previousExpression = currentExpression;
-
-        AttributePathCombiner attributePathCombiner = new AttributePathCombiner();
-        currentExpression = attributePathCombiner;
-        visit(node.get(0));
-        if (node.size() > 2) {
-            visit(node.get(2));
-        }
-        currentExpression = previousExpression;
-        addToCurrentExpression(attributePathCombiner);
-    }
-
-
-    public void visit(IdShortPath node) {
-        if (node.size() == 1) {
-            delimitedNode(node, new IdShortPathCombiner());
-        }
-        else {
-            delimitedNode(node, getFor(node.get(1)));
-        }
-    }
-
-
-    public void visit(TimeSeries node) {
-        TemplateExpression previousExpression = currentExpression;
-
-        TimeSeriesCombiner timeSeriesCombiner = new TimeSeriesCombiner();
-        currentExpression = timeSeriesCombiner;
-        node.forEach(this::visit);
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(timeSeriesCombiner);
-
-    }
-
-
-    public void visit(TimeSeriesItem node) {
-        // ( INT , NUM )
-        // 0  1  2  3  4
-        visit(node.get(1));
-        visit(node.get(3));
-    }
-
-
-    public void visit(NUMBER node) {
-        addToCurrentExpression(NumberValue.parseDouble(node.toString()));
-    }
-
-
-    public void visit(INTEGER node) {
-        addToCurrentExpression(NumberValue.parseLong(node.toString()));
-    }
-
-
-    public void visit(STRING node) {
-        addToCurrentExpression(new StringValue(node.toString().substring(1, node.toString().length() - 1)));
-    }
-
-
-    public void visit(DATETIME node) {
-        addToCurrentExpression(DateTimeValue.parseLocalDateTime(node.toString()));
-    }
-
-
-    public void visit(IDENTIFIER node) {
-        addToCurrentExpression(new StringValue(node.toString()));
-    }
-
-
-    public void visit(KW_FALSE node) {
-        addToCurrentExpression(BooleanValue.FALSE());
-    }
-
-
-    public void visit(KW_TRUE node) {
-        addToCurrentExpression(BooleanValue.TRUE());
-    }
-
-
-    private void delimitedNode(Node node, TemplateExpression templateExpression) {
+    /**
+     * {@code a op b op c} is built as {@code (a op b) op c}.
+     */
+    private TemplateExpression leftAssociative(Node node) {
         if (node.size() % 2 == 0) {
-            throw new MalformedTemplateExpressionException("Expression malformed. Must be <EXP> <DELIM> <EXP> <DELIM> ...");
+            throw new MalformedTemplateExpressionException("Expression malformed. Must be <EXP> <OP> <EXP> <OP> ...");
         }
-        baitAndSwitch(templateExpression, IntStream.range(0, node.size()).filter(n -> n % 2 == 0).mapToObj(node::get).toList());
+        TemplateExpression result = build(node.getFirst());
+        for (int i = 1; i < node.size(); i += 2) {
+            result = OperatorExpressionFactory.getFor(node.get(i), result, build(node.get(i + 1)));
+        }
+        return result;
     }
 
 
-    private void baitAndSwitch(TemplateExpression expression, Node toVisit) {
-        baitAndSwitch(expression, List.of(toVisit));
+    private TemplateExpression unary(UnaryExpression node) {
+        if (node.size() == 1) {
+            return build(node.getFirst());
+        }
+        Node operator = node.getFirst();
+        TemplateExpression operand = build(node.getLast());
+        return switch (operator) {
+            case BANG b -> new NegateBoolean(operand);
+            case MINUS m -> new NegateNumber(operand);
+            case TILDE t -> throw new UnsupportedOperationException("Not implemented");
+            default -> throw new MalformedTemplateExpressionException(String.format("UnaryExpression encountered unknown operator: %s", operator));
+        };
     }
 
 
-    private void baitAndSwitch(TemplateExpression expression, List<? extends Node> toVisit) {
-        baitAndSwitch(expression, List.of(), toVisit);
+    private TemplateExpression serviceCall(ServiceCall node) {
+        NamedArgumentList argumentList = node.firstChildOfType(NamedArgumentList.class);
+        List<NamedArgument> argumentNodes = argumentList == null ? List.of() : argumentList.childrenOfType(NamedArgument.class);
+        List<eu.bi0space.aas.templating.model.expression.function.aas.NamedArgument> arguments = argumentNodes.stream()
+                // IdShort = Expression
+                .map(argument -> new eu.bi0space.aas.templating.model.expression.function.aas.NamedArgument(
+                        argument.getFirst().getFirst().toString(), build(argument.get(2))))
+                .toList();
+        AttributePath path = node.firstChildOfType(AttributePath.class);
+        return new AASServiceCall(node.firstChildOfType(IdShort.class).getFirst().toString(), arguments, path == null ? null : attributePath(path));
     }
 
 
-    private void baitAndSwitch(TemplateExpression expression, List<TemplateExpression> visitedToAdd, List<? extends Node> toVisit) {
-        TemplateExpression previousExpression = currentExpression;
-        currentExpression = expression;
-
-        visitedToAdd.forEach(this::addToCurrentExpression);
-        toVisit.forEach(this::visit);
-
-        currentExpression = previousExpression;
-        addToCurrentExpression(expression);
+    private static eu.bi0space.aas.templating.model.expression.function.aas.AttributePath attributePath(AttributePath node) {
+        // IdShortPath [ # AttributeName ]
+        AttributeName attributeName = node.firstChildOfType(AttributeName.class);
+        return new eu.bi0space.aas.templating.model.expression.function.aas.AttributePath(
+                idShortPath(node.firstChildOfType(IdShortPath.class)),
+                attributeName == null ? null : attributeName.getFirst().toString());
     }
 
+
+    private static de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath idShortPath(IdShortPath node) {
+        var builder = de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath.builder();
+        for (Node element: node.children()) {
+            switch (element) {
+                case IdShort idShort -> builder.idShort(idShort.getFirst().toString());
+                case ARRAY_INDEX index -> builder.index(parseArrayIndex(index.toString()));
+                case DOT dot -> {
+                    // separator
+                }
+                default -> throw new MalformedTemplateExpressionException(String.format("Unexpected idShortPath element: %s", element));
+            }
+        }
+        return builder.build();
+    }
+
+
+    private static int parseArrayIndex(String arrayIndex) {
+        try {
+            return Integer.parseInt(arrayIndex.substring(1, arrayIndex.length() - 1));
+        }
+        catch (NumberFormatException e) {
+            throw new MalformedTemplateExpressionException(String.format("Array index %s is out of range", arrayIndex), e);
+        }
+    }
+
+
+    private static TimeSeriesValue timeSeries(TimeSeries node) {
+        Map<Instant, Double> timeSeries = new HashMap<>();
+        for (TimeSeriesItem item: node.childrenOfType(TimeSeriesItem.class)) {
+            // ( DATETIME , [-] NUM )
+            Instant timestamp = DateTimeValue.parseLocalDateTime(item.get(1).toString()).value();
+            double sample = Double.parseDouble(item.get(item.size() - 2).toString());
+            if (timeSeries.put(timestamp, item.get(3) instanceof MINUS ? -sample : sample) != null) {
+                throw new MalformedTemplateExpressionException(String.format("Duplicate timestamp %s in time series", timestamp));
+            }
+        }
+        return new TimeSeriesValue(timeSeries);
+    }
 }

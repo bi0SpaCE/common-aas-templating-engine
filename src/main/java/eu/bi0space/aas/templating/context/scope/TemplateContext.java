@@ -27,8 +27,8 @@ public class TemplateContext {
     }
 
 
-    public static Builder builder() {
-        return new Builder();
+    public static Builder<?> builder() {
+        return new Builder<>();
     }
 
 

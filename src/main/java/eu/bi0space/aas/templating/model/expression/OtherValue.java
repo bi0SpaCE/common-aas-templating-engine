@@ -12,25 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function;
+package eu.bi0space.aas.templating.model.expression;
 
-import eu.bi0space.aas.templating.model.expression.TemplateExpression;
-
-import java.util.ArrayList;
-import java.util.List;
-
-
-public abstract class Function implements TemplateExpression {
-    private final List<TemplateExpression> parameters = new ArrayList<>();
-
-    @Override
-    public void addParameter(TemplateExpression parameter) {
-        parameters.add(parameter);
-    }
-
-
-    public List<TemplateExpression> getParameters() {
-        return parameters.stream().toList();
-    }
-
-}
+/**
+ * Value to be returned if the type of the value is yet to be resolved.
+ *
+ * @param value A value with a type to be resolved.
+ */
+public record OtherValue(Object value) implements Value {}

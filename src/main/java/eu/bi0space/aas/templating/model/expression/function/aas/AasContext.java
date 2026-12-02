@@ -12,19 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.function.unary;
+package eu.bi0space.aas.templating.model.expression.function.aas;
 
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
-import java.util.List;
-
-
-public abstract class UnaryFunction extends UnconditionalFunction {
-    @Override
-    public void validate(List<Value> parameters) {
-        if (parameters.size() != 1) {
-            doThrow(parameters);
-        }
-    }
+/**
+ * The scope an AAS reference such as {@code ${dpp:...}} is resolved in.
+ */
+public enum AasContext {
+    PROCESS,
+    THIS,
+    BATCH,
+    DPP
 }

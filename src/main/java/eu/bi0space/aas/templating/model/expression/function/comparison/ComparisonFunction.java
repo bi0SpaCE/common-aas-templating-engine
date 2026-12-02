@@ -14,31 +14,36 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.comparison;
 
-import eu.bi0space.aas.templating.context.EvaluationContext;
-import eu.bi0space.aas.templating.model.expression.function.UnconditionalFunction;
-import eu.bi0space.aas.templating.model.expression.value.BooleanValue;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-
+import eu.bi0space.aas.templating.model.expression.BinaryFunction;
+import eu.bi0space.aas.templating.model.expression.BooleanValue;
+import eu.bi0space.aas.templating.model.expression.DateTimeValue;
+import eu.bi0space.aas.templating.model.expression.NumberValue;
+import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.Values.Pair;
+import java.time.Instant;
 import java.util.List;
 
 
-public abstract class ComparisonFunction extends UnconditionalFunction {
+/**
+ * Orders two numbers or two date times.
+ */
+public interface ComparisonFunction extends BinaryFunction {
+
+    /**
+     * Tests the result of comparing left to right.
+     *
+     * @param comparison negative, zero or positive as left is less than, equal to or greater than right
+     * @return the result of this comparison
+     */
+    boolean test(int comparison);
+
 
     @Override
-    public void validate(List<Value> parameters) {
-        if (parameters.stream().map(Object::getClass).distinct().count() != 1 || parameters.size() != 2) {
-            doThrow(parameters);
-        }
+    default Value apply(Value left, Value right) {
+        return switch (new Pair(left, right)) {
+            case Pair(NumberValue l, NumberValue r) -> new BooleanValue(NumberValue.compare(l, r).stream().anyMatch(this::test));
+            case Pair(DateTimeValue(Instant l), DateTimeValue(Instant r)) -> new BooleanValue(test(l.compareTo(r)));
+            default -> throw unsupported(List.of(left, right));
+        };
     }
-
-
-    @Override
-    public BooleanValue eval(EvaluationContext context, List<Value> parameters) {
-        Value left = parameters.get(0);
-        Value right = parameters.get(1);
-        return new BooleanValue(compare(left, right));
-    }
-
-
-    protected abstract boolean compare(Value left, Value right);
 }

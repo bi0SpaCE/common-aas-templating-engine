@@ -14,22 +14,38 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.arithmetic;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import java.util.Objects;
+import java.util.OptionalLong;
 
-import java.util.function.BinaryOperator;
 
+public record Add(TemplateExpression left, TemplateExpression right) implements ArithmeticFunction {
 
-public class Add extends ArithmeticFunction {
-
-    @Override
-    protected BinaryOperator<Double> getFunction() {
-        return Double::sum;
+    public Add {
+        Objects.requireNonNull(left, "left must not be null");
+        Objects.requireNonNull(right, "right must not be null");
     }
 
 
     @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+    public String name() {
+        return "+";
+    }
+
+
+    @Override
+    public OptionalLong computeExact(long left, long right) {
+        try {
+            return OptionalLong.of(Math.addExact(left, right));
+        }
+        catch (ArithmeticException e) {
+            return OptionalLong.empty();
+        }
+    }
+
+
+    @Override
+    public double compute(double left, double right) {
+        return left + right;
     }
 }

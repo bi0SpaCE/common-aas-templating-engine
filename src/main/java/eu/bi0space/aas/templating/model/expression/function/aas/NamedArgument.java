@@ -12,34 +12,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.bi0space.aas.templating.model.expression.value.internal.aas;
+package eu.bi0space.aas.templating.model.expression.function.aas;
 
-import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
-import eu.bi0space.aas.templating.model.expression.value.Value;
-import eu.bi0space.aas.templating.visitor.TemplateExpressionVisitor;
-
-
-public enum AasContext implements Value {
-    PROCESS,
-    THIS,
-    BATCH,
-    DPP,
-    VAR;
-
-    @Override
-    public boolean isAasContext() {
-        return true;
-    }
+import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import java.util.Objects;
 
 
-    @Override
-    public AasContext asAasContext() {
-        return this;
-    }
-
-
-    @Override
-    public <T> T accept(TemplateExpressionVisitor<T> v) throws EnvironmentCommunicationException {
-        return v.visit(this);
+/**
+ * Argument of a service call, e.g. {@code city='Berlin'}.
+ *
+ * @param name argument name
+ * @param value expression computing the argument value
+ */
+public record NamedArgument(String name, TemplateExpression value) {
+    public NamedArgument {
+        Objects.requireNonNull(name, "name must not be null");
+        Objects.requireNonNull(value, "value must not be null");
     }
 }
