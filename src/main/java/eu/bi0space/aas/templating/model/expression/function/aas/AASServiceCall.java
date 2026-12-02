@@ -76,9 +76,6 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, Attribu
         catch (ResourceNotFoundException | AmbiguousElementException e) {
             throw new EnvironmentCommunicationException(String.format("AAS service call to %s with arguments %s failed.", name, namedArguments), e);
         }
-        catch (EnvironmentCommunicationException e) {
-            throw e;
-        }
         catch (TemplatingEngineException e) {
             throw new MalformedTemplateExpressionException(String.format("AAS service call to %s failed: %s", name, e.getMessage()), e);
         }
