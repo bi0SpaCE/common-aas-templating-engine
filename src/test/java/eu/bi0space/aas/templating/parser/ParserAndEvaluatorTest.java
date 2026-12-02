@@ -472,4 +472,10 @@ public class ParserAndEvaluatorTest {
         parse("${this:a[0]}");
         parse("${this:a.b[0].c}");
     }
+
+
+    @Test
+    public void testDateTimeStringWithTimezoneOffset() throws EnvironmentCommunicationException {
+        assertEquals(10L, eval("HOURS('2020-01-01T12:00:00+02:00')"));
+    }
 }

@@ -122,7 +122,9 @@ public class AasExpressionTest {
     private static TemplateContext dppContext() {
         return new DppContext(
                 submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
-                        property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"), property("Broken", DataTypeDefXsd.INT, "x")),
+                        property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"),
+                        property("OffsetStart", DataTypeDefXsd.DATE_TIME, "2026-07-30T13:17:18+02:00"),
+                        property("Broken", DataTypeDefXsd.INT, "x")),
                 submodel("batch",
                         collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1")),
                         list("Items", property(null, DataTypeDefXsd.INT, "10"), property(null, DataTypeDefXsd.INT, "20"))),
@@ -365,5 +367,11 @@ public class AasExpressionTest {
     @Test
     public void testTransitiveExpressionCachedAcrossBareAndValueReference() throws Exception {
         assertEquals(true, eval("${dpp:Generated} = ${dpp:Generated#value}"));
+    }
+
+
+    @Test
+    public void testDateTimePropertyWithTimezoneOffset() throws Exception {
+        assertEquals(11L, eval("HOURS(${process:OffsetStart#value})"));
     }
 }

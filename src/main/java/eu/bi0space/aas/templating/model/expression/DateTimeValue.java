@@ -17,6 +17,7 @@ package eu.bi0space.aas.templating.model.expression;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 
@@ -42,7 +43,7 @@ public record DateTimeValue(Instant value) implements Value {
      */
     public static Instant parseInstant(String text) {
         try {
-            return Instant.parse(text);
+            return OffsetDateTime.parse(text).toInstant();
         }
         catch (DateTimeParseException e) {
             return LocalDateTime.parse(text).toInstant(ZoneOffset.UTC);
