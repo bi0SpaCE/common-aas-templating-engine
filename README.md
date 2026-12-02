@@ -39,9 +39,9 @@ Value result = engine.evaluate("${process:MachineData.Temperature#value} * 1.8 +
 | `YEAR('2026-07-30T11:17:18')` | Date/time extraction (2026) |
 | `MAX(1, 2, 3.5, 4)` | Aggregate over values (4.0) |
 | `MAX([(2026-01-01T00:00:00Z, 42.0), (2026-01-31T00:00:00Z, 0.0)])` | Aggregate over a time series (42.0) |
-| `INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-04T00:00:00Z, 4.0)])` | Integral over a time series |
+| `TIME_AVG([(2026-01-01T00:00:00Z, 0.0), (2026-01-04T00:00:00Z, 4.0)])` | Time-weighted average over a time series (2.0) |
 | `CONCAT('Bericht-', YEAR('2026-07-30T11:17:18'))` | Nested functions ('Bericht-2026') |
 
-Built-in functions: `YEAR`, `MONTH`, `DAY`, `HOURS`, `MINUTES`, `SECONDS`, `NOW`, `ID`, `MIN`, `MAX`, `AVG`, `INTEGRAL`, `CONCAT`.
+Built-in functions: `YEAR`, `MONTH`, `DAY`, `HOURS`, `MINUTES`, `SECONDS`, `NOW`, `ID`, `MIN`, `MAX`, `AVG`, `TIME_AVG`, `CONCAT`.
 
-See [GRAMMAR.md](GRAMMAR.md) for the full grammar.
+See [grammar.ccc](src/main/congocc/grammar.ccc) for the full grammar.
