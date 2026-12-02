@@ -14,8 +14,10 @@
  */
 package eu.bi0space.aas.templating.context.scope;
 
+import static eu.bi0space.aas.templating.helper.DPPHelper.asDPP;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import de.fraunhofer.iosb.ilt.faaast.service.model.dpp.DigitalProductPassport;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
 import org.junit.jupiter.api.Test;
@@ -42,7 +44,7 @@ public class ContextBuilderTest {
 
         assertSame(process, context.getProcess());
         assertSame(batch, context.getBatch());
-        assertSame(batch, context.getSelf());
+        assertSame(batch, context.getSelf().getFirst());
     }
 
 
@@ -50,9 +52,9 @@ public class ContextBuilderTest {
     public void testDppContextBuilder() {
         Submodel process = asSubmodel("bi0space-process");
         Submodel batch = asSubmodel("bi0space-batch");
-        Submodel dpp = asSubmodel("bi0space-dpp");
+        DigitalProductPassport dpp = asDPP("bi0space-dpp");
 
-        DppContext context = DppContext.builder()
+        DPPContext context = DPPContext.builder()
                 .process(process)
                 .batch(batch)
                 .dpp(dpp)
@@ -61,6 +63,6 @@ public class ContextBuilderTest {
         assertSame(process, context.getProcess());
         assertSame(batch, context.getBatch());
         assertSame(dpp, context.getDpp());
-        assertSame(dpp, context.getSelf());
+        assertSame(dpp.getContents(), context.getSelf());
     }
 }

@@ -25,7 +25,7 @@ import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
-import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.context.scope.DPPContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
@@ -109,8 +109,11 @@ public class EvaluationContextImpl implements EvaluationContext {
     @Override
     public Value getFromDPP(Reference reference, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException, OutOfScopeException {
-        if (templateContext instanceof DppContext dppContext) {
-            return resolve(reference, require(dppContext.getDpp(), "dpp"), field);
+        if (templateContext instanceof DPPContext dppContext) {
+            if (dppContext.getDpp() == null) {
+                throw new MalformedTemplateExpressionException("No dpp submodel in this context");
+            }
+            return resolve(reference, require(dppContext.getDpp().getContents(), "dpp"), field);
         }
 
         throw new OutOfScopeException("Tried to reference non-existent DPP.");
@@ -152,26 +155,46 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     private Value resolve(Reference reference, Submodel submodel, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
-        LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
-        Reference referenceWithParent = new ReferenceBuilder()
-                .submodel(submodel)
-                .idShortPath(IdShortPath.fromReference(reference))
-                .build();
+        return resolve(reference, List.of(submodel), field);
+    }
 
+
+    private Value resolve(Reference reference, List<Submodel> submodels, String field)
+            throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         boolean valueAccess = field == null || "value".equals(field);
-        if (valueAccess) {
-            Value cached = transitiveValueCache.get(referenceWithParent);
-            if (cached != null) {
-                return cached;
+        IdShortPath path = IdShortPath.fromReference(reference);
+        Reference referenceWithParent = null;
+        Referable resolved = null;
+        for (Submodel submodel: submodels) {
+            LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
+            referenceWithParent = new ReferenceBuilder()
+                    .submodel(submodel)
+                    .idShortPath(path)
+                    .build();
+            if (valueAccess) {
+                Value cached = transitiveValueCache.get(referenceWithParent);
+                if (cached != null) {
+                    return cached;
+                }
+            }
+            try {
+                resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
+                break;
+            }
+            catch (ResourceNotFoundException ignored) {
+                // try next submodel in scope
             }
         }
-        Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
+
+        if (resolved == null) {
+            throw new ResourceNotFoundException(String.format("Reference %s not found", path));
+        }
 
         Optional<String> expression = valueAccess ? templateExpression(resolved) : Optional.empty();
         if (expression.isPresent()) {
             Set<Reference> active = inProgress.get();
             if (!active.add(referenceWithParent)) {
-                throw new MalformedTemplateExpressionException(String.format("Cyclic template expression at %s", IdShortPath.fromReference(reference)));
+                throw new MalformedTemplateExpressionException(String.format("Cyclic template expression at %s", path));
             }
             try {
                 Value evaluated = evaluate(expression.get());
@@ -233,5 +256,13 @@ public class EvaluationContextImpl implements EvaluationContext {
             throw new MalformedTemplateExpressionException(String.format("No %s submodel in this context", scope));
         }
         return submodel;
+    }
+
+
+    private static List<Submodel> require(List<Submodel> submodels, String scope) {
+        if (submodels == null || submodels.isEmpty()) {
+            throw new MalformedTemplateExpressionException(String.format("No %s submodel in this context", scope));
+        }
+        return submodels;
     }
 }

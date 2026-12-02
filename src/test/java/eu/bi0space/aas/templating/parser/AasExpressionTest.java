@@ -24,9 +24,10 @@ import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.context.Constants;
 import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
-import eu.bi0space.aas.templating.context.scope.DppContext;
+import eu.bi0space.aas.templating.context.scope.DPPContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
+import eu.bi0space.aas.templating.helper.DPPHelper;
 import eu.bi0space.aas.templating.model.expression.NumberValue;
 import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import java.util.Arrays;
@@ -120,7 +121,7 @@ public class AasExpressionTest {
 
 
     private static TemplateContext dppContext() {
-        return new DppContext(
+        return new DPPContext(
                 submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
                         property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"),
                         property("OffsetStart", DataTypeDefXsd.DATE_TIME, "2026-07-30T13:17:18+02:00"),
@@ -128,8 +129,8 @@ public class AasExpressionTest {
                 submodel("batch",
                         collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1")),
                         list("Items", property(null, DataTypeDefXsd.INT, "10"), property(null, DataTypeDefXsd.INT, "20"))),
-                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"),
-                        computed("Generated", "ID()"), computed("Loop", "${dpp:Loop#value}")));
+                DPPHelper.asDPP(submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"),
+                        computed("Generated", "ID()"), computed("Loop", "${dpp:Loop#value}"))));
     }
 
 

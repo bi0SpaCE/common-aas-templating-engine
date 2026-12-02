@@ -18,7 +18,7 @@ Evaluate an expression against process, batch, and DPP submodels:
 
 ```java
 EvaluationContext context = new EvaluationContextImpl(
-		new DppContext(processSubmodel, batchSubmodel, dppSubmodel), faaastService);
+		new DPPContext(processSubmodel, batchSubmodel, dpp), faaastService);
 
 TemplatingEngine engine = new TemplatingEngine(context);
 
