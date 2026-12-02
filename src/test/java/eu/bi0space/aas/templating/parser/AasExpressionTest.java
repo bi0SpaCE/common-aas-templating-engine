@@ -22,6 +22,7 @@ import de.fraunhofer.iosb.ilt.faaast.service.Service;
 import de.fraunhofer.iosb.ilt.faaast.service.starter.util.ServiceConfigHelper;
 import eu.bi0space.aas.templating.TemplatingEngine;
 import eu.bi0space.aas.templating.context.Constants;
+import eu.bi0space.aas.templating.context.EvaluationContext;
 import eu.bi0space.aas.templating.context.EvaluationContextImpl;
 import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.context.scope.TemplateContext;
@@ -116,7 +117,7 @@ public class AasExpressionTest {
 
 
     private Object eval(TemplateContext templateContext, String source) throws Exception {
-        EvaluationContextImpl context = new EvaluationContextImpl(templateContext, new Service(ServiceConfigHelper.getDefaultServiceConfig()));
+        EvaluationContext context = new EvaluationContextImpl(templateContext, new Service(ServiceConfigHelper.getDefaultServiceConfig()));
         context.registerService("weather", variables -> {
             lastServiceArguments.clear();
             lastServiceArguments.putAll(toMap(variables));
