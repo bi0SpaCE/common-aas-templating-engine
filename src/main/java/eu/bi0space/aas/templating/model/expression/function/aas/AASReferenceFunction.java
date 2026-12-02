@@ -64,7 +64,6 @@ public record AASReferenceFunction(AasContext context, AttributePath path) imple
                 case BATCH -> evaluationContext.getFromBatch(reference, attribute);
                 case DPP -> evaluationContext.getFromDPP(reference, attribute);
                 case THIS -> evaluationContext.getFromSelf(reference, attribute);
-                case VAR -> throw new UnsupportedOperationException("Not supported yet");
             };
         }
         catch (PersistenceException e) {

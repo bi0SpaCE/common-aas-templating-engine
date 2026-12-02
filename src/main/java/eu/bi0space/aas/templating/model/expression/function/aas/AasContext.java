@@ -21,6 +21,5 @@ public enum AasContext {
     PROCESS,
     THIS,
     BATCH,
-    DPP,
-    VAR
+    DPP
 }

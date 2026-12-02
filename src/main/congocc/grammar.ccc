@@ -22,7 +22,6 @@ TOKEN :
   | <KW_PROCESS : "process">
   | <KW_BATCH   : "batch">
   | <KW_DPP     : "dpp">
-  | <KW_VAR     : "var">
   | <BIF_YEAR     : "YEAR">
   | <BIF_MONTH    : "MONTH">
   | <BIF_DAY      : "DAY">
@@ -189,7 +188,7 @@ IdShortPath :
 // Keywords are valid idShorts, e.g. ${this:in}.
 IdShort :
     <IDENTIFIER> | <KW_FOREACH> | <KW_IN> | <KW_TRUE> | <KW_FALSE> | <KW_THIS>
-  | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <KW_VAR> | <BIF_YEAR> | <BIF_MONTH>
+  | <KW_PROCESS> | <KW_BATCH> | <KW_DPP> | <BIF_YEAR> | <BIF_MONTH>
   | <BIF_DAY> | <BIF_HOURS> | <BIF_MINUTES> | <BIF_SECONDS> | <BIF_NOW> | <BIF_ID>
   | <BIF_MIN> | <BIF_MAX> | <BIF_AVG> | <BIF_TIME_AVG> | <BIF_CONCAT>
 ;
