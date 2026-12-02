@@ -89,7 +89,8 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullab
         return switch (result) {
             case SubmodelElementValue(SubmodelElement element) -> retrieve(element);
             case TimeSeriesValue series -> retrieve(series.toSubmodelElement());
-            default -> result;
+            default -> throw new MalformedTemplateExpressionException(
+                    String.format("Cannot apply path %s to result of %s: %s", path.idShortPath(), name, result));
         };
     }
 

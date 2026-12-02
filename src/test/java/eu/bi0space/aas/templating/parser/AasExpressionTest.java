@@ -331,4 +331,10 @@ public class AasExpressionTest {
     public void testShortCircuitSkipsReference() throws Exception {
         assertEquals(true, eval("true | ${process:Missing#value}"));
     }
+
+
+    @Test
+    public void testServiceCallPathOnPrimitiveRejected() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> eval("${service:answer():Temperature#value}"));
+    }
 }
