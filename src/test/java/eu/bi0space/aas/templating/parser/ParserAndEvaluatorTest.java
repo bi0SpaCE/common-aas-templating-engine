@@ -153,7 +153,7 @@ public class ParserAndEvaluatorTest {
 
     @Test
     public void testMinAggregate() throws EnvironmentCommunicationException {
-        assertEquals(1.5, eval("MIN(1.5, 2, 3, 4)"));
+        assertEquals(-5.0, eval("MIN(1.5, 2, 3, 4, -5)"));
     }
 
 
