@@ -65,10 +65,10 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     // TODO later: function registry
     private final Map<String, Function<OperationVariable[], Value>> serviceRegistry = new ConcurrentHashMap<>();
-    private final Map<ReferenceFieldTuple, Value> transitiveValueCache = new ConcurrentHashMap<>();
-    private final ThreadLocal<Set<ReferenceFieldTuple>> inProgress = ThreadLocal.withInitial(HashSet::new);
+    private final Map<Reference, Value> transitiveValueCache = new ConcurrentHashMap<>();
+    private final ThreadLocal<Set<Reference>> inProgress = ThreadLocal.withInitial(HashSet::new);
 
-    private Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
+    private volatile Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
         throw new UnsupportedOperationException("No OperationVariable[] mapper registered.");
     };
 
@@ -80,13 +80,15 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     @Override
     public void registerService(String serviceName, Function<OperationVariable[], Value> function) {
+        Objects.requireNonNull(serviceName, "serviceName must not be null");
+        Objects.requireNonNull(function, "function must not be null");
         serviceRegistry.put(serviceName, function);
     }
 
 
     @Override
     public void registerOperationVariableArrayToValueMapper(Function<OperationVariable[], Value> mapper) {
-        this.operationVariableArrayMapper = mapper;
+        this.operationVariableArrayMapper = Objects.requireNonNull(mapper, "mapper must not be null");
     }
 
 
@@ -128,13 +130,15 @@ public class EvaluationContextImpl implements EvaluationContext {
         // InOutputVariables unsupported
         LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
-        if (serviceRegistry.containsKey(serviceIdentifier)) {
-            return serviceRegistry.get(serviceIdentifier).apply(OperationArguments.toVariables(arguments));
+        Function<OperationVariable[], Value> registered = serviceRegistry.get(serviceIdentifier);
+        if (registered != null) {
+            return registered.apply(OperationArguments.toVariables(arguments));
         }
-        else if (serviceContext.getAssetConnectionManager().hasOperationProvider(toReference(serviceIdentifier))) {
+        Reference serviceReference = toReference(serviceIdentifier);
+        if (serviceContext.getAssetConnectionManager().hasOperationProvider(serviceReference)) {
             try {
                 return serviceContext.getAssetConnectionManager()
-                        .invoke(toReference(serviceIdentifier), OperationArguments.toVariables(arguments), new OperationVariable[] {})
+                        .invoke(serviceReference, OperationArguments.toVariables(arguments), new OperationVariable[] {})
                         .map(operationVariableArrayMapper)
                         .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
             }
@@ -154,24 +158,31 @@ public class EvaluationContextImpl implements EvaluationContext {
                 .idShortPath(IdShortPath.fromReference(reference))
                 .build();
 
-        if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
-            return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));
+        boolean valueAccess = field == null || "value".equals(field);
+        if (valueAccess) {
+            Value cached = transitiveValueCache.get(referenceWithParent);
+            if (cached != null) {
+                return cached;
+            }
         }
         Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
 
-        Optional<String> expression = field == null || "value".equals(field) ? templateExpression(resolved) : Optional.empty();
+        Optional<String> expression = valueAccess ? templateExpression(resolved) : Optional.empty();
         if (expression.isPresent()) {
-            ReferenceFieldTuple key = new ReferenceFieldTuple(referenceWithParent, field);
-            if (!inProgress.get().add(key)) {
+            Set<Reference> active = inProgress.get();
+            if (!active.add(referenceWithParent)) {
                 throw new MalformedTemplateExpressionException(String.format("Cyclic template expression at %s", IdShortPath.fromReference(reference)));
             }
             try {
                 Value evaluated = evaluate(expression.get());
-                transitiveValueCache.put(key, evaluated);
+                transitiveValueCache.put(referenceWithParent, evaluated);
                 return evaluated;
             }
             finally {
-                inProgress.get().remove(key);
+                active.remove(referenceWithParent);
+                if (active.isEmpty()) {
+                    inProgress.remove();
+                }
             }
         }
 
@@ -223,6 +234,4 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
         return submodel;
     }
-
-    private record ReferenceFieldTuple(Reference reference, String field) {}
 }

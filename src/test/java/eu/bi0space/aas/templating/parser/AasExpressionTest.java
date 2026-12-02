@@ -126,7 +126,8 @@ public class AasExpressionTest {
                 submodel("batch",
                         collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1")),
                         list("Items", property(null, DataTypeDefXsd.INT, "10"), property(null, DataTypeDefXsd.INT, "20"))),
-                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"), computed("Loop", "${dpp:Loop#value}")));
+                submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"),
+                        computed("Generated", "ID()"), computed("Loop", "${dpp:Loop#value}")));
     }
 
 
@@ -358,5 +359,11 @@ public class AasExpressionTest {
     public void testSubmodelElementListIndex() throws Exception {
         assertEquals(10L, eval("${batch:Items[0]#value}"));
         assertEquals(20L, eval("${batch:Items[1]#value}"));
+    }
+
+
+    @Test
+    public void testTransitiveExpressionCachedAcrossBareAndValueReference() throws Exception {
+        assertEquals(true, eval("${dpp:Generated} = ${dpp:Generated#value}"));
     }
 }

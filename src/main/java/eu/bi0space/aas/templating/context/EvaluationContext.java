@@ -73,10 +73,10 @@ public interface EvaluationContext {
      * expression qualifier, the expression is evaluated using
      * this context and stored in the context cache.
      *
-     * @param reference Reference of the element within the batch DT.
+     * @param reference Reference of the element within the DPP.
      * @param field Field name of the field within the referred element.
      * @return Value containing the current or evaluated field value.
-     * @throws ResourceNotFoundException If the batch DT or the referred element is not found.
+     * @throws ResourceNotFoundException If the DPP or the referred element is not found.
      * @throws PersistenceException If calling the persistence failed.
      * @throws NoSuchFieldException If the specified field cannot be accessed due to it not being found.
      * @throws IllegalAccessException If the specified field cannot be accessed.
@@ -114,11 +114,10 @@ public interface EvaluationContext {
      * @param arguments The arguments with which to call the service, by name. See {@link OperationArguments} for how they
      *            are passed.
      * @return The result of the service call.
-     * @throws ResourceNotFoundException If the service was not found in either the serviceRegistry or the
-     *             AssetConnectionManager.
+     * @throws ResourceNotFoundException If the service operation element was not found in the process submodel.
      * @throws AmbiguousElementException If there are multiple matching elements in the persistence.
      * @throws EnvironmentCommunicationException If an exception occurs during evaluation of a transitive expression.
-     * @throws TemplatingEngineException If any other exception is thrown before, during or after calling the service.
+     * @throws TemplatingEngineException If no operation provider is registered for the service or invocation fails.
      */
     Value invoke(String serviceIdentifier, Map<String, Value> arguments)
             throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException;
