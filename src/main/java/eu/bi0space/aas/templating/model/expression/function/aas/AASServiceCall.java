@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 
 
@@ -44,7 +43,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
  * @param arguments the arguments, evaluated as {@link #children()}
  * @param path the path into the result, or {@code null} for the whole result
  */
-public record AASServiceCall(String name, List<NamedArgument> arguments, @Nullable AttributePath path) implements ContextFunction {
+public record AASServiceCall(String name, List<NamedArgument> arguments, AttributePath path) implements ContextFunction {
 
     public AASServiceCall {
         Objects.requireNonNull(name, "name must not be null");

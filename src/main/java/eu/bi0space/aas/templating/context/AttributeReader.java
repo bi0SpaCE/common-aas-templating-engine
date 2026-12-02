@@ -23,7 +23,6 @@ import eu.bi0space.aas.templating.model.expression.OtherValue;
 import eu.bi0space.aas.templating.model.expression.StringValue;
 import eu.bi0space.aas.templating.model.expression.Value;
 import java.time.format.DateTimeParseException;
-import javax.annotation.Nullable;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
@@ -69,7 +68,7 @@ public final class AttributeReader {
      * @param text the value as text
      * @return the typed value
      */
-    public static Value fromXsd(@Nullable DataTypeDefXsd type, String text) {
+    public static Value fromXsd(DataTypeDefXsd type, String text) {
         if (type == null) {
             return new StringValue(text);
         }
@@ -90,7 +89,7 @@ public final class AttributeReader {
     }
 
 
-    private static <T> T require(@Nullable T value, Referable element, String attributeName) {
+    private static <T> T require(T value, Referable element, String attributeName) {
         if (value == null) {
             throw new MalformedTemplateExpressionException(String.format("%s#%s is not set", element.getIdShort(), attributeName));
         }

@@ -11,7 +11,6 @@
         <aas4j.version>2.0.3</aas4j.version>
         <checkstyle.version>14.4.0</checkstyle.version>
         <faaast-service.version>1.4.0-SNAPSHOT</faaast-service.version>
-        <jsr305.version>3.0.2</jsr305.version>
         <junit.version>6.2.0-M1</junit.version>
         <logback.version>1.6.8</logback.version>
         <maven.compiler.release>21</maven.compiler.release>
@@ -31,11 +30,6 @@
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.google.code.findbugs</groupId>
-            <artifactId>jsr305</artifactId>
-            <version>${jsr305.version}</version>
         </dependency>
         <dependency>
             <groupId>de.fraunhofer.iosb.ilt.faaast.service</groupId>

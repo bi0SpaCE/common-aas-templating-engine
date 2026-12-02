@@ -16,7 +16,6 @@ package eu.bi0space.aas.templating.model.expression.function.aas;
 
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import java.util.Objects;
-import javax.annotation.Nullable;
 
 
 /**
@@ -25,7 +24,7 @@ import javax.annotation.Nullable;
  * @param idShortPath path to the element
  * @param attributeName name of the attribute to read, or {@code null} for the element itself
  */
-public record AttributePath(IdShortPath idShortPath, @Nullable String attributeName) {
+public record AttributePath(IdShortPath idShortPath, String attributeName) {
     public AttributePath {
         Objects.requireNonNull(idShortPath, "idShortPath must not be null");
     }
