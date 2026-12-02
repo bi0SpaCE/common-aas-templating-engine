@@ -88,6 +88,12 @@ public record NumberValue(Number value) implements Value {
         if (Double.isNaN(l) || Double.isNaN(r)) {
             return OptionalInt.empty();
         }
+        if (left.isIntegral() && Double.isFinite(r)) {
+            return OptionalInt.of(BigDecimal.valueOf(left.value.longValue()).compareTo(new BigDecimal(r)));
+        }
+        if (right.isIntegral() && Double.isFinite(l)) {
+            return OptionalInt.of(new BigDecimal(l).compareTo(BigDecimal.valueOf(right.value.longValue())));
+        }
         return OptionalInt.of(l < r ? -1 : (l > r ? 1 : 0));
     }
 }

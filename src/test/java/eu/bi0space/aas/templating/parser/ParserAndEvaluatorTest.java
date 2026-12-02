@@ -478,4 +478,11 @@ public class ParserAndEvaluatorTest {
     public void testDateTimeStringWithTimezoneOffset() throws EnvironmentCommunicationException {
         assertEquals(10L, eval("HOURS('2020-01-01T12:00:00+02:00')"));
     }
+
+
+    @Test
+    public void testLargeIntegerComparedToDouble() throws EnvironmentCommunicationException {
+        assertEquals(false, eval("9007199254740993 = 9007199254740992.0"));
+        assertEquals(true, eval("9007199254740993 > 9007199254740992.0"));
+    }
 }
