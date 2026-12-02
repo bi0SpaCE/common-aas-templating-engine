@@ -496,4 +496,16 @@ public class ParserAndEvaluatorTest {
                 Instant.parse("2026-01-01T00:00:00.000000300Z"), 3.0));
         assertEquals(2.0, new TimeAverage(List.of(series)).apply(List.of(series)).value());
     }
+
+
+    @Test
+    public void testNullExpressionRejected() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> new TemplateExpressionParser(null));
+    }
+
+
+    @Test
+    public void testArrayIndexOverflowRejected() {
+        assertThrows(MalformedTemplateExpressionException.class, () -> parse("${this:a[999999999999]}"));
+    }
 }

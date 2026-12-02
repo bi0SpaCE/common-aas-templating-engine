@@ -41,7 +41,6 @@ import eu.bi0space.aas.templating.parser.ast.DOT;
 import eu.bi0space.aas.templating.parser.ast.DateTimeBuiltIn;
 import eu.bi0space.aas.templating.parser.ast.ForEach;
 import eu.bi0space.aas.templating.parser.ast.FunctionCall;
-import eu.bi0space.aas.templating.parser.ast.IDENTIFIER;
 import eu.bi0space.aas.templating.parser.ast.INTEGER;
 import eu.bi0space.aas.templating.parser.ast.IdShort;
 import eu.bi0space.aas.templating.parser.ast.IdShortPath;
@@ -80,6 +79,9 @@ public class TemplateExpressionParser {
     private final Node root;
 
     public TemplateExpressionParser(String expressionString) {
+        if (expressionString == null) {
+            throw new MalformedTemplateExpressionException("Expression must not be null");
+        }
         GrammarParser grammarParser = new GrammarParser(expressionString);
         try {
             grammarParser.Template();
@@ -203,12 +205,12 @@ public class TemplateExpressionParser {
         NamedArgumentList argumentList = node.firstChildOfType(NamedArgumentList.class);
         List<NamedArgument> argumentNodes = argumentList == null ? List.of() : argumentList.childrenOfType(NamedArgument.class);
         List<eu.bi0space.aas.templating.model.expression.function.aas.NamedArgument> arguments = argumentNodes.stream()
-                // IDENTIFIER = Expression
+                // IdShort = Expression
                 .map(argument -> new eu.bi0space.aas.templating.model.expression.function.aas.NamedArgument(
-                        argument.getFirst().toString(), build(argument.get(2))))
+                        argument.getFirst().getFirst().toString(), build(argument.get(2))))
                 .toList();
         AttributePath path = node.firstChildOfType(AttributePath.class);
-        return new AASServiceCall(node.firstChildOfType(IDENTIFIER.class).toString(), arguments, path == null ? null : attributePath(path));
+        return new AASServiceCall(node.firstChildOfType(IdShort.class).getFirst().toString(), arguments, path == null ? null : attributePath(path));
     }
 
 
@@ -226,7 +228,7 @@ public class TemplateExpressionParser {
         for (Node element: node.children()) {
             switch (element) {
                 case IdShort idShort -> builder.idShort(idShort.getFirst().toString());
-                case ARRAY_INDEX index -> builder.index(Integer.parseInt(index.toString().substring(1, index.toString().length() - 1)));
+                case ARRAY_INDEX index -> builder.index(parseArrayIndex(index.toString()));
                 case DOT dot -> {
                     // separator
                 }
@@ -234,6 +236,16 @@ public class TemplateExpressionParser {
             }
         }
         return builder.build();
+    }
+
+
+    private static int parseArrayIndex(String arrayIndex) {
+        try {
+            return Integer.parseInt(arrayIndex.substring(1, arrayIndex.length() - 1));
+        }
+        catch (NumberFormatException e) {
+            throw new MalformedTemplateExpressionException(String.format("Array index %s is out of range", arrayIndex), e);
+        }
     }
 
 

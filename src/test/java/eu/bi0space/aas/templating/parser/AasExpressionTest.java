@@ -374,4 +374,11 @@ public class AasExpressionTest {
     public void testDateTimePropertyWithTimezoneOffset() throws Exception {
         assertEquals(11L, eval("HOURS(${process:OffsetStart#value})"));
     }
+
+
+    @Test
+    public void testServiceCallKeywordArgumentName() throws Exception {
+        eval("${service:weather(in='Berlin', MIN=1)}");
+        assertEquals(Map.of("in", "Berlin", "MIN", "1"), lastPropertyValues());
+    }
 }
