@@ -20,6 +20,7 @@ import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.Value;
 import eu.bi0space.aas.templating.model.expression.Values;
 import eu.bi0space.aas.templating.model.expression.VariadicFunction;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -58,15 +59,21 @@ public record TimeAverage(List<TemplateExpression> arguments) implements Variadi
         double result = 0.0;
 
         // use the relative time slot between two measurements as width.
-        double totalTime = sortedTs.getLast().getKey().toEpochMilli() - sortedTs.getFirst().getKey().toEpochMilli();
+        double totalTime = secondsBetween(sortedTs.getFirst().getKey(), sortedTs.getLast().getKey());
         for (int i = 0; i < sortedTs.size() - 1; i++) {
             Map.Entry<Instant, Double> tZero = sortedTs.get(i);
             Map.Entry<Instant, Double> tOne = sortedTs.get(i + 1);
-            double x = (tOne.getKey().toEpochMilli() - tZero.getKey().toEpochMilli()) / totalTime;
+            double x = secondsBetween(tZero.getKey(), tOne.getKey()) / totalTime;
             double y = (tOne.getValue() + tZero.getValue()) / 2.0;
             result += x * y;
         }
 
         return new NumberValue(result);
+    }
+
+
+    private static double secondsBetween(Instant start, Instant end) {
+        Duration duration = Duration.between(start, end);
+        return duration.getSeconds() + duration.getNano() * 1e-9;
     }
 }

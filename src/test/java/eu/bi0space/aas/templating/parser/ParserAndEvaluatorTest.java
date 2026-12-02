@@ -28,7 +28,9 @@ import eu.bi0space.aas.templating.context.scope.DppContext;
 import eu.bi0space.aas.templating.exception.EnvironmentCommunicationException;
 import eu.bi0space.aas.templating.exception.MalformedTemplateExpressionException;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
+import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.Value;
+import eu.bi0space.aas.templating.model.expression.function.aggregate.TimeAverage;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import java.time.Instant;
 import java.util.List;
@@ -484,5 +486,14 @@ public class ParserAndEvaluatorTest {
     public void testLargeIntegerComparedToDouble() throws EnvironmentCommunicationException {
         assertEquals(false, eval("9007199254740993 = 9007199254740992.0"));
         assertEquals(true, eval("9007199254740993 > 9007199254740992.0"));
+    }
+
+
+    @Test
+    public void testTimeAverageSubMillisecond() {
+        TimeSeriesValue series = new TimeSeriesValue(Map.of(
+                Instant.parse("2026-01-01T00:00:00.000000100Z"), 1.0,
+                Instant.parse("2026-01-01T00:00:00.000000300Z"), 3.0));
+        assertEquals(2.0, new TimeAverage(List.of(series)).apply(List.of(series)).value());
     }
 }
