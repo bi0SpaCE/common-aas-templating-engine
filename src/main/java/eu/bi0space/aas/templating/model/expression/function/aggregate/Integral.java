@@ -27,19 +27,19 @@ import java.util.Map;
 
 
 /**
- * Time-weighted average of a time series: the area under the series according to the <a
- * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">trapezoidal rule</a>, divided by the covered time span.
+ * Computes the integral of a time series over time (in milliseconds) according to the <a
+ * href="https://en.wikipedia.org/wiki/Trapezoidal_rule">trapezoidal rule</a>.
  */
-public record TimeAverage(List<TemplateExpression> arguments) implements VariadicFunction {
+public record Integral(List<TemplateExpression> arguments) implements VariadicFunction {
 
-    public TimeAverage {
+    public Integral {
         arguments = List.copyOf(arguments);
     }
 
 
     @Override
     public String name() {
-        return "TIME_AVG";
+        return "INTEGRAL";
     }
 
 
@@ -52,18 +52,12 @@ public record TimeAverage(List<TemplateExpression> arguments) implements Variadi
         List<Map.Entry<Instant, Double>> sortedTs = series.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
-        if (sortedTs.size() == 1) {
-            return new NumberValue(sortedTs.getFirst().getValue());
-        }
 
         double result = 0.0;
-
-        // use the relative time slot between two measurements as width.
-        double totalTime = secondsBetween(sortedTs.getFirst().getKey(), sortedTs.getLast().getKey());
         for (int i = 0; i < sortedTs.size() - 1; i++) {
             Map.Entry<Instant, Double> tZero = sortedTs.get(i);
             Map.Entry<Instant, Double> tOne = sortedTs.get(i + 1);
-            double x = secondsBetween(tZero.getKey(), tOne.getKey()) / totalTime;
+            double x = millisBetween(tZero.getKey(), tOne.getKey());
             double y = (tOne.getValue() + tZero.getValue()) / 2.0;
             result += x * y;
         }
@@ -72,8 +66,8 @@ public record TimeAverage(List<TemplateExpression> arguments) implements Variadi
     }
 
 
-    private static double secondsBetween(Instant start, Instant end) {
+    private static double millisBetween(Instant start, Instant end) {
         Duration duration = Duration.between(start, end);
-        return duration.getSeconds() + duration.getNano() * 1e-9;
+        return duration.getSeconds() * 1e3 + duration.getNano() * 1e-6;
     }
 }

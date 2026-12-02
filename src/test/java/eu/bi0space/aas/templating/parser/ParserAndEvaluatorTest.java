@@ -31,7 +31,7 @@ import eu.bi0space.aas.templating.helper.DPPHelper;
 import eu.bi0space.aas.templating.model.expression.TemplateExpression;
 import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.Value;
-import eu.bi0space.aas.templating.model.expression.function.aggregate.TimeAverage;
+import eu.bi0space.aas.templating.model.expression.function.aggregate.Integral;
 import eu.bi0space.aas.templating.visitor.TemplateExpressionEvaluator;
 import java.time.Instant;
 import java.util.List;
@@ -164,18 +164,19 @@ public class ParserAndEvaluatorTest {
 
 
     @Test
-    public void testTimeAverage() throws EnvironmentCommunicationException {
-        assertEquals(2.375, eval("TIME_AVG([(2026-01-01T00:00:00Z, 0.0), (2026-01-02T00:00:00Z, 2.0), (2026-01-04T00:00:00Z, 4.0), (2026-01-05T00:00:00Z, 1.0)])"));
+    public void testIntegral() throws EnvironmentCommunicationException {
+        double dayMillis = 86_400_000.0;
+        double expected = (1.0 + 6.0 + 2.5) * dayMillis;
+        assertEquals(expected, eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-02T00:00:00Z, 2.0), (2026-01-04T00:00:00Z, 4.0), (2026-01-05T00:00:00Z, 1.0)])"));
     }
 
 
     @Test
-    public void testTimeAverageWithDateTimes() throws EnvironmentCommunicationException {
-        double actual = (double) eval("TIME_AVG([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
+    public void testIntegralWithDateTimes() throws EnvironmentCommunicationException {
+        double actual = (double) eval("INTEGRAL([(2026-01-01T00:00:00Z, 0.0), (2026-01-01T23:59:59Z, 1.0),(2026-01-02T00:00:00Z, 999.0), (2026-12-31T23:59:59Z, "
                 + "999.0)])");
-        double expected = 0.5 / 365 + (364 * 999.0) / 365;
-        // Due to rounding errors and the step from 2026-01-01T23:59:59Z to 2026-01-02T00:00:00Z, we only look at two digits after the decimal point
-        assertEquals(Math.round(expected * 100), Math.round(actual * 100));
+        double expected = 86_399_000.0 * 0.5 + 1_000.0 * 500.0 + (364L * 86_400_000L - 1_000L) * 999.0;
+        assertEquals(expected, actual, 1e-3);
     }
 
 
@@ -397,8 +398,8 @@ public class ParserAndEvaluatorTest {
 
 
     @Test
-    public void testTimeAverageOfSingleSample() throws EnvironmentCommunicationException {
-        assertEquals(42.0, eval("TIME_AVG([(2026-01-01T00:00:00Z, 42.0)])"));
+    public void testIntegralOfSingleSample() throws EnvironmentCommunicationException {
+        assertEquals(0.0, eval("INTEGRAL([(2026-01-01T00:00:00Z, 42.0)])"));
     }
 
 
@@ -491,11 +492,11 @@ public class ParserAndEvaluatorTest {
 
 
     @Test
-    public void testTimeAverageSubMillisecond() {
+    public void testIntegralSubMillisecond() {
         TimeSeriesValue series = new TimeSeriesValue(Map.of(
                 Instant.parse("2026-01-01T00:00:00.000000100Z"), 1.0,
                 Instant.parse("2026-01-01T00:00:00.000000300Z"), 3.0));
-        assertEquals(2.0, new TimeAverage(List.of(series)).apply(List.of(series)).value());
+        assertEquals(0.0004, (double) new Integral(List.of(series)).apply(List.of(series)).value(), 1e-12);
     }
 
 

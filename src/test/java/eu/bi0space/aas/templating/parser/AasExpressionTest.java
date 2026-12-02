@@ -245,7 +245,7 @@ public class AasExpressionTest {
 
     @Test
     public void testTypeErrors() {
-        for (String source: List.of("1 + 'a'", "!5", "-'a'", "'a' < 'b'", "1 & true", "5 ? 1 : 2", "MAX('a', 'b')", "TIME_AVG(1)", "YEAR(1)")) {
+        for (String source: List.of("1 + 'a'", "!5", "-'a'", "'a' < 'b'", "1 & true", "5 ? 1 : 2", "MAX('a', 'b')", "INTEGRAL(1)", "YEAR(1)")) {
             assertThrows(MalformedTemplateExpressionException.class, () -> eval(source), source);
         }
     }
