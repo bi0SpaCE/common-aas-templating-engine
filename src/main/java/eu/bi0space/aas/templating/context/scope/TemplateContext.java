@@ -14,7 +14,6 @@
  */
 package eu.bi0space.aas.templating.context.scope;
 
-import java.util.List;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 
 
@@ -33,8 +32,8 @@ public class TemplateContext {
     }
 
 
-    public List<Submodel> getSelf() {
-        return getBatch() == null ? List.of() : List.of(getBatch());
+    public Submodel getSelf() {
+        return getBatch();
     }
 
 

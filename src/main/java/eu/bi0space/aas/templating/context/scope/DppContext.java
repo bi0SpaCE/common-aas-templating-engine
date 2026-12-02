@@ -14,15 +14,13 @@
  */
 package eu.bi0space.aas.templating.context.scope;
 
-import de.fraunhofer.iosb.ilt.faaast.service.model.dpp.DigitalProductPassport;
-import java.util.List;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 
 
-public class DPPContext extends TemplateContext {
-    private final DigitalProductPassport dpp;
+public class DppContext extends TemplateContext {
+    private final Submodel dpp;
 
-    public DPPContext(Submodel process, Submodel batch, DigitalProductPassport dpp) {
+    public DppContext(Submodel process, Submodel batch, Submodel dpp) {
         super(process, batch);
         this.dpp = dpp;
     }
@@ -34,27 +32,27 @@ public class DPPContext extends TemplateContext {
 
 
     @Override
-    public List<Submodel> getSelf() {
-        return getDpp() == null ? List.of() : getDpp().getContents();
+    public Submodel getSelf() {
+        return getDpp();
     }
 
 
-    public DigitalProductPassport getDpp() {
+    public Submodel getDpp() {
         return dpp;
     }
 
     public static class Builder extends TemplateContext.Builder<Builder> {
-        private DigitalProductPassport dpp;
+        private Submodel dpp;
 
-        public Builder dpp(DigitalProductPassport dpp) {
+        public Builder dpp(Submodel dpp) {
             this.dpp = dpp;
             return this;
         }
 
 
         @Override
-        public DPPContext build() {
-            return new DPPContext(process, batch, dpp);
+        public DppContext build() {
+            return new DppContext(process, batch, dpp);
         }
     }
 }
