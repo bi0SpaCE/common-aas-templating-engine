@@ -149,7 +149,10 @@ public class EvaluationContextImpl implements EvaluationContext {
     private Value resolve(Reference reference, Submodel submodel, String field)
             throws ResourceNotFoundException, NoSuchFieldException, IllegalAccessException, EnvironmentCommunicationException {
         LOGGER.debug("Get field '{}'#'{}' from '{}'", reference, field, submodel.getId());
-        Reference referenceWithParent = ReferenceBuilder.forSubmodel(submodel, IdShortPath.fromReference(reference).getElements().toArray(String[]::new));
+        Reference referenceWithParent = new ReferenceBuilder()
+                .submodel(submodel)
+                .idShortPath(IdShortPath.fromReference(reference))
+                .build();
 
         if (transitiveValueCache.containsKey(new ReferenceFieldTuple(referenceWithParent, field))) {
             return transitiveValueCache.get(new ReferenceFieldTuple(referenceWithParent, field));

@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.eclipse.digitaltwin.aas4j.v3.model.AasSubmodelElements;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.KeyTypes;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
@@ -49,6 +50,7 @@ import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultQualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultReference;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementList;
 import org.junit.jupiter.api.Test;
 
 
@@ -98,6 +100,16 @@ public class AasExpressionTest {
     }
 
 
+    private static SubmodelElementList list(String idShort, SubmodelElement... elements) {
+        return new DefaultSubmodelElementList.Builder()
+                .idShort(idShort)
+                .orderRelevant(true)
+                .typeValueListElement(AasSubmodelElements.PROPERTY)
+                .value(List.of(elements))
+                .build();
+    }
+
+
     private static Submodel submodel(String id, SubmodelElement... elements) {
         return new DefaultSubmodel.Builder()
                 .id(id)
@@ -111,7 +123,9 @@ public class AasExpressionTest {
         return new DppContext(
                 submodel("process", property("Temperature", DataTypeDefXsd.DOUBLE, "21.5"), property("Ok", DataTypeDefXsd.BOOLEAN, "true"),
                         property("Start", DataTypeDefXsd.DATE_TIME, "2026-07-30T11:17:18Z"), property("Broken", DataTypeDefXsd.INT, "x")),
-                submodel("batch", collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1"))),
+                submodel("batch",
+                        collection("Info", property("Lot", "L-42"), property("in", "keyword"), property("MIN", DataTypeDefXsd.INT, "1")),
+                        list("Items", property(null, DataTypeDefXsd.INT, "10"), property(null, DataTypeDefXsd.INT, "20"))),
                 submodel("dpp", property("Temperature", DataTypeDefXsd.INT, "30"), computed("Computed", "1 + 2"), computed("Loop", "${dpp:Loop#value}")));
     }
 
@@ -337,5 +351,12 @@ public class AasExpressionTest {
     @Test
     public void testServiceCallPathOnPrimitiveRejected() {
         assertThrows(MalformedTemplateExpressionException.class, () -> eval("${service:answer():Temperature#value}"));
+    }
+
+
+    @Test
+    public void testSubmodelElementListIndex() throws Exception {
+        assertEquals(10L, eval("${batch:Items[0]#value}"));
+        assertEquals(20L, eval("${batch:Items[1]#value}"));
     }
 }
