@@ -8,7 +8,40 @@ Template expressions resolve values from AAS submodels (`this`, `process`, `batc
 
 Normally, this will be used as a library in something like a submodel template processor.
 
-Add the dependency and build:
+The artifact is published to [GitHub Packages](https://github.com/bi0SpaCE/batch-dt-creator/pkgs/maven/batch-dt-creator). To use it in another Maven project, add the repository to your `pom.xml`:
+
+```xml
+<repositories>
+	<repository>
+		<id>github</id>
+		<url>https://maven.pkg.github.com/bi0SpaCE/common-aas-templating-engine</url>
+	</repository>
+</repositories>
+```
+
+GitHub Packages requires authentication, even for public packages. Create a [personal access token](https://github.com/settings/tokens) with the `read:packages` scope and add the credentials to the `<servers>` section of your `~/.m2/settings.xml` (the server `id` must match the repository `id` above):
+
+```xml
+<servers>
+	<server>
+		<id>github</id>
+		<username>YOUR_GITHUB_USERNAME</username>
+		<password>YOUR_PERSONAL_ACCESS_TOKEN</password>
+	</server>
+</servers>
+```
+
+Then add the dependency to your project:
+
+```xml
+<dependency>
+	<groupId>eu.bi0space</groupId>
+	<artifactId>common-aas-templating-engine</artifactId>
+	<version>1.0.0-SNAPSHOT</version>
+</dependency>
+```
+
+To build:
 
 ```bash
 mvn clean install
