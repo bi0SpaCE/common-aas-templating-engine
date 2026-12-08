@@ -11,7 +11,7 @@
         <repository>
             <id>github</id>
             <name>GitHub bi0SpaCE Apache Maven Packages</name>
-            <url>https://maven.pkg.github.com/bi0space/common-aas-templating-engine</url>
+            <url>https://maven.pkg.github.com/bi0space/aas-templating-engine</url>
         </repository>
     </distributionManagement>
     <properties>

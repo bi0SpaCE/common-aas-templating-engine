@@ -14,7 +14,7 @@ The artifact is published to [GitHub Packages](https://github.com/bi0SpaCE/batch
 <repositories>
 	<repository>
 		<id>github</id>
-		<url>https://maven.pkg.github.com/bi0SpaCE/common-aas-templating-engine</url>
+		<url>https://maven.pkg.github.com/bi0SpaCE/aas-templating-engine</url>
 	</repository>
 </repositories>
 ```
@@ -36,8 +36,8 @@ Then add the dependency to your project:
 ```xml
 <dependency>
 	<groupId>eu.bi0space</groupId>
-	<artifactId>common-aas-templating-engine</artifactId>
-	<version>1.0.0-SNAPSHOT</version>
+	<artifactId>aas-templating-engine</artifactId>
+	<version>0.5.0-SNAPSHOT</version>
 </dependency>
 ```
 
