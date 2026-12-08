@@ -14,7 +14,7 @@ The artifact is published to [GitHub Packages](https://github.com/bi0SpaCE/batch
 <repositories>
 	<repository>
 		<id>github</id>
-		<url>https://maven.pkg.github.com/bi0SpaCE/aas-templating-engine</url>
+		<url>https://maven.pkg.github.com/bi0SpaCE/common-aas-templating-engine</url>
 	</repository>
 </repositories>
 ```
