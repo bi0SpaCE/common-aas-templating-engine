@@ -15,44 +15,25 @@
         </repository>
     </distributionManagement>
     <properties>
-        <aas4j.version>2.0.3</aas4j.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
-        <faaast-service.version>1.4.0-SNAPSHOT</faaast-service.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+        <faaast-service.version>2.0.0</faaast-service.version>
         <junit.version>6.2.0-M1</junit.version>
-        <logback.version>1.6.8</logback.version>
         <maven.compiler.release>21</maven.compiler.release>
         <maven.plugin.build-helper.version>3.6.1</maven.plugin.build-helper.version>
         <maven.plugin.checkstyle.version>3.6.0</maven.plugin.checkstyle.version>
         <maven.plugin.compiler.version>3.11.0</maven.plugin.compiler.version>
-        <maven.plugin.congocc.version>2.1.0</maven.plugin.congocc.version>
+        <maven.plugin.congocc.version>2.2.0</maven.plugin.congocc.version>
         <maven.plugin.javadoc.version>3.12.0</maven.plugin.javadoc.version>
-        <maven.plugin.spotless.version>3.10.2</maven.plugin.spotless.version>
-        <maven.plugin.versions.version>2.17.1</maven.plugin.versions.version>
-        <mockito.version>5.24.0</mockito.version>
+        <maven.plugin.spotless.version>3.12.0</maven.plugin.spotless.version>
+        <maven.plugin.versions.version>2.26.0</maven.plugin.versions.version>
+        <mockito.version>5.25.0</mockito.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <slf4j.version>2.0.18</slf4j.version>
     </properties>
     <dependencies>
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <version>${logback.version}</version>
-        </dependency>
         <dependency>
             <groupId>de.fraunhofer.iosb.ilt.faaast.service</groupId>
             <artifactId>starter</artifactId>
             <version>${faaast-service.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.digitaltwin.aas4j</groupId>
-            <artifactId>aas4j-model</artifactId>
-            <version>${aas4j.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.mycila</groupId>
-                    <artifactId>license-maven-plugin</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -60,30 +41,7 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>${mockito.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-            <version>${slf4j.version}</version>
-        </dependency>
     </dependencies>
-    <repositories>
-        <repository>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-            <id>central-snapshots</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots</url>
-        </repository>
-    </repositories>
     <build>
         <pluginManagement>
             <plugins>
