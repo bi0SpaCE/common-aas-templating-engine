@@ -19,7 +19,6 @@ import static eu.bi0space.aas.templating.context.Constants.TEMPLATE_EXPRESSION_Q
 import de.fraunhofer.iosb.ilt.faaast.service.ServiceContext;
 import de.fraunhofer.iosb.ilt.faaast.service.assetconnection.AssetConnectionException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
-import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
 import de.fraunhofer.iosb.ilt.faaast.service.util.ReferenceBuilder;
@@ -34,21 +33,27 @@ import eu.bi0space.aas.templating.exception.TemplatingEngineException;
 import eu.bi0space.aas.templating.model.expression.OtherValue;
 import eu.bi0space.aas.templating.model.expression.SubmodelElementValue;
 import eu.bi0space.aas.templating.model.expression.Value;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import org.eclipse.digitaltwin.aas4j.v3.model.Operation;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Property;
 import org.eclipse.digitaltwin.aas4j.v3.model.Qualifiable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Qualifier;
 import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.Reference;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultSubmodelElementCollection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,14 +68,11 @@ public class EvaluationContextImpl implements EvaluationContext {
     private final TemplateContext templateContext;
     private final ServiceContext serviceContext;
 
-    // TODO later: function registry
     private final Map<String, Function<OperationVariable[], Value>> serviceRegistry = new ConcurrentHashMap<>();
     private final Map<Reference, Value> transitiveValueCache = new ConcurrentHashMap<>();
     private final ThreadLocal<Set<Reference>> inProgress = ThreadLocal.withInitial(HashSet::new);
 
-    private volatile Function<OperationVariable[], Value> operationVariableArrayMapper = x -> {
-        throw new UnsupportedOperationException("No OperationVariable[] mapper registered.");
-    };
+    private volatile Function<OperationVariable[], Value> operationVariableArrayMapper = this::wrapInto;
 
     public EvaluationContextImpl(TemplateContext templateContext, ServiceContext serviceContext) {
         this.templateContext = Objects.requireNonNull(templateContext, "templateContext must not be null");
@@ -126,27 +128,73 @@ public class EvaluationContextImpl implements EvaluationContext {
 
     @Override
     public Value invoke(String serviceIdentifier, Map<String, Value> arguments)
-            throws ResourceNotFoundException, AmbiguousElementException, TemplatingEngineException {
-        // InOutputVariables unsupported
+            throws TemplatingEngineException, ResourceNotFoundException {
         LOGGER.debug("Invoke service '{}' with arguments '{}'", serviceIdentifier, arguments);
 
         Function<OperationVariable[], Value> registered = serviceRegistry.get(serviceIdentifier);
         if (registered != null) {
             return registered.apply(OperationArguments.toVariables(arguments));
         }
-        Reference serviceReference = toReference(serviceIdentifier);
-        if (serviceContext.getAssetConnectionManager().hasOperationProvider(serviceReference)) {
-            try {
-                return serviceContext.getAssetConnectionManager()
-                        .invoke(serviceReference, OperationArguments.toVariables(arguments), new OperationVariable[] {})
-                        .map(operationVariableArrayMapper)
-                        .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
-            }
-            catch (AssetConnectionException e) {
-                throw new EnvironmentCommunicationException("Calling the service failed.", e);
-            }
+
+        Submodel process = require(templateContext.getProcess(), "process");
+        Reference serviceReference = toReference(process, serviceIdentifier);
+        if (!serviceContext.getAssetConnectionManager().hasOperationProvider(serviceReference)) {
+            throw new TemplatingEngineException(String.format("Operation provider not found: %s", serviceIdentifier));
         }
-        throw new TemplatingEngineException(String.format("Operation provider not found: %s", serviceIdentifier));
+
+        Referable operationReferable = EnvironmentHelper.resolve(serviceReference, process);
+        if (!(operationReferable instanceof Operation operation)) {
+            throw new MalformedTemplateExpressionException("Tried to call service that is not an AAS operation");
+        }
+
+        try {
+            OperationVariable[] inputs = resolveTemplateExpressions(operation.getInputVariables(), arguments, serviceIdentifier);
+            OperationVariable[] inoutputs = resolveTemplateExpressions(operation.getInoutputVariables(), arguments, serviceIdentifier);
+            return serviceContext.getAssetConnectionManager()
+                    .invoke(serviceReference, inputs, inoutputs)
+                    .map(operationVariableArrayMapper)
+                    .orElseThrow(() -> new TemplatingEngineException(String.format("Operation provider unexpectedly could not be invoked: %s", serviceIdentifier)));
+        }
+        catch (AssetConnectionException e) {
+            throw new EnvironmentCommunicationException("Calling the service failed.", e);
+        }
+    }
+
+
+    private OperationVariable[] resolveTemplateExpressions(List<OperationVariable> variables, Map<String, Value> arguments,
+                                                           String serviceIdentifier) {
+        return OperationArguments.assign(variables, arguments)
+                .stream()
+                .map(OperationVariable::getValue)
+                .filter(Objects::nonNull)
+                .filter(variable -> !arguments.containsKey(variable.getIdShort()))
+                .map(variable -> applyTemplateExpression(variable, serviceIdentifier))
+                .map(value -> new DefaultOperationVariable.Builder().value(value).build())
+                .toArray(OperationVariable[]::new);
+    }
+
+
+    // TODO maybe each Value impl can provide a toSubmodelElement()? -> DoubleValue -> Property, etc.
+    private SubmodelElement applyTemplateExpression(SubmodelElement variable, String serviceIdentifier) {
+        Optional<String> expression = templateExpression(variable);
+        if (expression.isEmpty()) {
+            return variable;
+        }
+        try {
+            Value evaluated = evaluate(expression.get());
+            if (evaluated instanceof SubmodelElementValue(SubmodelElement value)) {
+                return value;
+            }
+            if (variable instanceof Property property) {
+                property.setValue(evaluated.value().toString());
+                return variable;
+            }
+            throw new RuntimeException(
+                    String.format("Could not evaluate %s as argument for %s: CURRENTLY NOT IMPLEMENTED", expression.get(), serviceIdentifier));
+        }
+        catch (EnvironmentCommunicationException e) {
+            throw new RuntimeException(String.format("Could not evaluate %s as argument for %s", expression.get(), serviceIdentifier), e);
+        }
     }
 
 
@@ -222,9 +270,32 @@ public class EvaluationContextImpl implements EvaluationContext {
     }
 
 
-    private Reference toReference(String serviceIdentifier) throws ResourceNotFoundException, AmbiguousElementException {
-        Submodel process = require(templateContext.getProcess(), "process");
-        return EnvironmentHelper.asReference(EnvironmentHelper.resolve(IdShortPath.parse(serviceIdentifier).toReference(), process), process);
+    private Reference toReference(Submodel process, String serviceIdentifier) {
+        return new ReferenceBuilder()
+                .submodel(process)
+                .idShortPath(buildIdShortPath("Services", serviceIdentifier))
+                .build();
+    }
+
+
+    private IdShortPath buildIdShortPath(String... idShorts) {
+        IdShortPath.Builder builder = IdShortPath.builder();
+        for (String idShort: idShorts) {
+            builder.idShort(idShort);
+        }
+
+        return builder.build();
+    }
+
+
+    private SubmodelElementValue wrapInto(OperationVariable[] variables) {
+        return new SubmodelElementValue(
+                new DefaultSubmodelElementCollection.Builder()
+                        .idShort(UUID.randomUUID().toString())
+                        .value(Arrays.stream(variables)
+                                .map(OperationVariable::getValue)
+                                .toList())
+                        .build());
     }
 
 
@@ -234,4 +305,5 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
         return submodel;
     }
+
 }

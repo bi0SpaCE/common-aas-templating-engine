@@ -14,6 +14,7 @@
  */
 package eu.bi0space.aas.templating.model.expression.function.aas;
 
+import de.fraunhofer.iosb.ilt.faaast.service.model.IdShortPath;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.AmbiguousElementException;
 import de.fraunhofer.iosb.ilt.faaast.service.model.exception.ResourceNotFoundException;
 import de.fraunhofer.iosb.ilt.faaast.service.util.EnvironmentHelper;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
+import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElementCollection;
 
 
 /**
@@ -83,7 +85,7 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, Attribu
             return result;
         }
         return switch (result) {
-            case SubmodelElementValue(SubmodelElement element) -> retrieve(element);
+            case SubmodelElementValue(SubmodelElementCollection element) -> retrieve(element);
             case TimeSeriesValue series -> retrieve(series.toSubmodelElement());
             default -> throw new MalformedTemplateExpressionException(
                     String.format("Cannot apply path %s to result of %s: %s", path.idShortPath(), name, result));
@@ -93,11 +95,16 @@ public record AASServiceCall(String name, List<NamedArgument> arguments, Attribu
 
     private Value retrieve(SubmodelElement resultingElement) {
         SubmodelElement retrieved;
+        IdShortPath idShortPath = path.idShortPath();
         try {
-            retrieved = (SubmodelElement) EnvironmentHelper.resolve(path.idShortPath().toReference(), resultingElement);
+            // If the evaluation context wrapped an array of OperationVariables into a collection, we need to index that.
+            if (resultingElement instanceof SubmodelElementCollection && !Objects.equals(resultingElement.getIdShort(), idShortPath.getElements().getFirst())) {
+                idShortPath = IdShortPath.combine(IdShortPath.parse(resultingElement.getIdShort()), idShortPath);
+            }
+            retrieved = (SubmodelElement) EnvironmentHelper.resolve(idShortPath.toReference(), resultingElement);
         }
         catch (ResourceNotFoundException e) {
-            throw new MalformedTemplateExpressionException(String.format("Could not find idShortPath %s", path.idShortPath()), e);
+            throw new MalformedTemplateExpressionException(String.format("Could not find idShortPath %s", idShortPath), e);
         }
         if (path.attributeName() == null) {
             return new SubmodelElementValue(retrieved);

@@ -26,9 +26,12 @@ import eu.bi0space.aas.templating.model.expression.TimeSeriesValue;
 import eu.bi0space.aas.templating.model.expression.Value;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
 import org.eclipse.digitaltwin.aas4j.v3.model.OperationVariable;
+import org.eclipse.digitaltwin.aas4j.v3.model.Referable;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelElement;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultOperationVariable;
 import org.eclipse.digitaltwin.aas4j.v3.model.impl.DefaultProperty;
@@ -42,6 +45,27 @@ public final class OperationArguments {
     private OperationArguments() {}
 
 
+    public static List<OperationVariable> assign(List<OperationVariable> toAssign, Map<String, Value> values) {
+        List<OperationVariable> assigned = new ArrayList<>(toAssign);
+
+        values.forEach((name, value) -> {
+            if (contains(toAssign, name)) {
+                assigned.add(toVariable(name, value));
+            }
+        });
+
+        return assigned;
+    }
+
+
+    private static boolean contains(List<OperationVariable> container, String name) {
+        return container.stream()
+                .map(OperationVariable::getValue)
+                .map(Referable::getIdShort)
+                .anyMatch(name::equals);
+    }
+
+
     /**
      * Converts named arguments into input variables. Each variable carries the argument name as idShort.
      *
@@ -51,10 +75,15 @@ public final class OperationArguments {
      */
     public static OperationVariable[] toVariables(Map<String, Value> arguments) {
         return arguments.entrySet().stream()
-                .map(argument -> new DefaultOperationVariable.Builder()
-                        .value(toSubmodelElement(argument.getKey(), argument.getValue()))
-                        .build())
+                .map(arg -> toVariable(arg.getKey(), arg.getValue()))
                 .toArray(OperationVariable[]::new);
+    }
+
+
+    private static OperationVariable toVariable(String name, Value value) {
+        return new DefaultOperationVariable.Builder()
+                .value(toSubmodelElement(name, value))
+                .build();
     }
 
 
