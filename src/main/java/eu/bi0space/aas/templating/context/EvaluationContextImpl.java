@@ -215,7 +215,7 @@ public class EvaluationContextImpl implements EvaluationContext {
         }
         Referable resolved = EnvironmentHelper.resolve(referenceWithParent, submodel);
 
-        Optional<String> expression = valueAccess ? templateExpression(resolved) : Optional.empty();
+        Optional<String> expression = valueAccess ? getExpressionIfRequired(submodel, resolved) : Optional.empty();
         if (expression.isPresent()) {
             Set<Reference> active = inProgress.get();
             if (!active.add(referenceWithParent)) {
@@ -242,6 +242,16 @@ public class EvaluationContextImpl implements EvaluationContext {
             return new SubmodelElementValue(submodelElement);
         }
         return new OtherValue(resolved);
+    }
+
+
+    private Optional<String> getExpressionIfRequired(Submodel parent, Referable referable) {
+
+        if (templateContext.getSelf() != templateContext.getBatch() && parent == templateContext.getBatch()) {
+            // This is a DPP creation process calling its batch
+            return Optional.empty();
+        }
+        return templateExpression(referable);
     }
 
 
